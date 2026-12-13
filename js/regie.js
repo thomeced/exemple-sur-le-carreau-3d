@@ -98,7 +98,7 @@ function gridView(g){
   const btn=(txt,cl,f,on)=>{const b=el('button',txt,cl);b.type='button';b.dataset.f=f;b.onclick=on;return b};
   // Mini-plateau aux couleurs de la TV (story 5.4) : où sont le joueur en cours et ses adversaires possibles.
   if(g.mini){
-    const m=el('div',null,'rmini'),foes=(g.foes||[]).map(x=>x[0]);m.style.gridTemplateColumns='repeat('+g.mini.n+',minmax(0,1fr))';
+    const m=el('div',null,'rmini'),foes=(g.foes||[]).map(x=>x[0]);m.style.gridTemplateColumns='repeat('+g.mini.n+',minmax(0,1fr))';m.style.aspectRatio=g.mini.n+' / '+(g.mini.r||g.mini.n);
     m.setAttribute('role','img');m.setAttribute('aria-label',g.attente?'Plateau : '+g.nb+' candidats':'Plateau : '+g.name+' en violet, adversaires possibles en bleu clair');
     g.mini.c.forEach(o=>{const c=el('span');c.className=o===g.ch?'me':o===g.sel?'sel':g.mini.or[o]?'or':foes.includes(o)?'foe':'';m.append(c)});
     const top=el('div',null,'rgtop');top.append(m);
@@ -232,7 +232,7 @@ if(isArb){
     const s=$(sel),box=document.createElement('div');box.className='seg segw';box.setAttribute('role','group');box.setAttribute('aria-label',lab);
     s.classList.add('sr');s.closest('label').after(box);
     const build=()=>{box.textContent='';[...s.options].forEach(o=>{
-      const b=document.createElement('button');b.type='button';b.textContent=sel==='gsize'?o.value+'×'+o.value:o.textContent;b.disabled=o.disabled;
+      const b=document.createElement('button');b.type='button';b.textContent=sel==='gsize'?gdimNom(o.value):o.textContent;b.disabled=o.disabled;
       b.setAttribute('aria-pressed',String(o.value===s.value));
       b.onclick=()=>{if(s.value===o.value)return;s.value=o.value;s.dispatchEvent(new Event('change'));build()};box.append(b)})};
     s.addEventListener('change',build);new MutationObserver(build).observe(s,{childList:true});build();

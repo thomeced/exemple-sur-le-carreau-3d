@@ -32,7 +32,7 @@ lancer('regie-ui',async env=>{
   etape('configuration compacte');
   attendu((await regie.textContent('#sh1'))==='Préparez la partie'&&await regie.isHidden('#lead'),'Titre de la configuration');
   const seg=s=>regie.locator('#setup .segw[aria-label="'+s+'"] button');
-  attendu(await seg('Mode de jeu').count()===2&&await seg('Taille de la grille').count()===3,'Boutons de mode ou de taille absents');
+  attendu(await seg('Mode de jeu').count()===2&&await seg('Taille de la grille').count()===4,'Boutons de mode ou de taille absents');
   await seg('Taille de la grille').filter({hasText:'3×3'}).click();
   attendu(await regie.inputValue('#gsize')==='3'&&await seg('Taille de la grille').filter({hasText:'3×3'}).getAttribute('aria-pressed')==='true','Taille 3×3 pas appliquée');
   attendu(await regie.isHidden('#gnames'),'Noms dépliés par défaut');

@@ -129,6 +129,13 @@ Choix de Ced du 9 décembre 2026 (plan `plans/epic-10-nouvelles-categories.md` d
 | [10.3](10.3-expressions.md) | « Expressions à compléter » (association, 60) | — | En revue (PR #73) |
 | [10.4](10.4-panneaux.md) | « Panneaux du code de la route » (photo, 40) | — | En revue (PR #74) |
 
+## E12 Grille de 12 joueurs
+Demande de Ced du 13 décembre 2026 : jouer à 12. Grille 4 colonnes × 3 rangs, en plus des grilles carrées.
+
+| Story | Titre | Dépend de | Statut |
+|---|---|---|---|
+| [12.1](12.1-grille-12-joueurs.md) | Grille 4×3 (12 joueurs) : configuration, plateau, régie | — | En revue |
+
 ## Ordre de passage
 0.1 → 0.2 → 0.3 → 1.1 → 1.2 → 1.3 → 1.4 → E2 → E3 (3.1 seule) → E4.
 Les stories 1.4 et 0.3 sont indépendantes et peuvent être glissées plus tôt.

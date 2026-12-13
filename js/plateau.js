@@ -11,15 +11,15 @@ const sv=(tag,at,par)=>{const e=document.createElementNS(GNS,tag);for(const k in
 function grng(seed){let s=(seed>>>0)||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296}}
 function gshape(){
   if(G.shape)return G.shape;
-  const n=G.size,P=[],H=[],V=[];
-  for(let y=0;y<=n;y++){P[y]=[];H[y]=[];V[y]=[];for(let x=0;x<=n;x++){P[y][x]=[x,y];H[y][x]=V[y][x]=[0,0]}}
+  const nx=G.size,ny=G.rows||G.size,P=[],H=[],V=[];
+  for(let y=0;y<=ny;y++){P[y]=[];H[y]=[];V[y]=[];for(let x=0;x<=nx;x++){P[y][x]=[x,y];H[y][x]=V[y][x]=[0,0]}}
   return G.shape={P,H,V};
 }
-/* Projection en perspective d'un point (x, y) de la grille n×n (0 à n, y = 0 au fond) vers l'écran (largeur Wd au
+/* Projection en perspective d'un point (x, y) de la grille nx×ny (x de 0 à nx, y de 0 à ny, y = 0 au fond) vers l'écran (largeur Wd au
    premier rang, hauteur Ht). K : profondeur (le fond est 1+K fois plus étroit que le premier rang). */
-function gproj(n,Wd,Ht,K){
+function gproj(nx,ny,Wd,Ht,K){
   const s=v=>1/(1+K*(1-v)),s0=s(0);
-  return q=>{const u=q[0]/n,v=q[1]/n,k=s(v);return[Wd/2+(u-.5)*Wd*k,Ht*(k-s0)/(1-s0)]};
+  return q=>{const u=q[0]/nx,v=q[1]/ny,k=s(v);return[Wd/2+(u-.5)*Wd*k,Ht*(k-s0)/(1-s0)]};
 }
 /* Couleurs du plateau : un bleu unique pour toutes les cases, violet pour le joueur en cours,
    bleu clair pour les adversaires qu'il peut défier, plus clair encore pour l'adversaire choisi. */
@@ -54,17 +54,21 @@ function gwrap(t,px,w,max,lines){
 /* Dessin complet du plateau. own(i) donne le propriétaire affiché de la case i (pendant une capture,
    les cases prises gardent l'ancien propriétaire jusqu'au passage de la vague). */
 function gboardBuild(tg){
-  const box=$('gboard'),n=G.size,{P,H,V}=gshape();
-  const Wd=Math.max(260,Math.round(box.clientWidth||700)),narrow=Wd<560,Ht=Math.round(Wd*(narrow?.85:.5));
-  const sx=Wd/n,sy=Ht/n,pt=gproj(n,Wd,Ht,narrow?.35:.6),f=v=>Math.round(v*10)/10;
+  const box=$('gboard'),n=G.size,ny=G.rows||n,{P,H,V}=gshape();
+  /* Grille moins profonde que large (4×3) : plateau moins haut qu'en 4×4 (rapport (ny/n)^0,3, cases un peu plus profondes
+     pour remplir l'écran 16:9) ; --gr (style.css) règle sa largeur maximale d'après sa hauteur. */
+  const prof=Math.pow(ny/n,.3);
+  box.style.setProperty('--gr',(.04+.5*prof).toFixed(3));
+  const Wd=Math.max(260,Math.round(box.clientWidth||700)),narrow=Wd<560,Ht=Math.round(Wd*(narrow?.85:.5)*prof);
+  const sx=Wd/n,sy=Ht/ny,pt=gproj(n,ny,Wd,Ht,narrow?.35:.6),f=v=>Math.round(v*10)/10;
   // Un bord : de A à B, deux points de contrôle décalés perpendiculairement (forme en S).
   const edge=(A,B,o)=>{const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1,px=-dy/L,py=dx/L;
     return[A,[A[0]+dx/3+px*o[0],A[1]+dy/3+py*o[0]],[A[0]+2*dx/3+px*o[1],A[1]+2*dy/3+py*o[1]],B].map(pt)};
-  const E=[],cellE=[...Array(n*n)].map(()=>[]);
+  const E=[],cellE=[...Array(n*ny)].map(()=>[]);
   const addE=(c,a,b)=>{const e={c,a,b,d:'M'+c[0].map(f)+'C'+c[1].map(f)+' '+c[2].map(f)+' '+c[3].map(f)};E.push(e);if(a>=0)cellE[a].push(e);if(b>=0)cellE[b].push(e);return e};
   const hE=[],vE=[];
-  for(let y=0;y<=n;y++){hE[y]=[];for(let x=0;x<n;x++)hE[y][x]=addE(edge(P[y][x],P[y][x+1],H[y][x]),y>0?(y-1)*n+x:-1,y<n?y*n+x:-1)}
-  for(let y=0;y<n;y++){vE[y]=[];for(let x=0;x<=n;x++)vE[y][x]=addE(edge(P[y][x],P[y+1][x],V[y][x]),x>0?y*n+x-1:-1,x<n?y*n+x:-1)}
+  for(let y=0;y<=ny;y++){hE[y]=[];for(let x=0;x<n;x++)hE[y][x]=addE(edge(P[y][x],P[y][x+1],H[y][x]),y>0?(y-1)*n+x:-1,y<ny?y*n+x:-1)}
+  for(let y=0;y<ny;y++){vE[y]=[];for(let x=0;x<=n;x++)vE[y][x]=addE(edge(P[y][x],P[y+1][x],V[y][x]),x>0?y*n+x-1:-1,x<n?y*n+x:-1)}
   const seg=(e,rev)=>{const c=rev?[...e.c].reverse():e.c;return'C'+c[1].map(f)+' '+c[2].map(f)+' '+c[3].map(f)};
   const cells=G.cells.map((_,i)=>{
     const y=Math.floor(i/n),x=i%n,co=[P[y][x],P[y][x+1],P[y+1][x+1],P[y+1][x]].map(pt);
@@ -84,7 +88,7 @@ function gboardBuild(tg){
   const lg=sv('linearGradient',{id:'gsheen',x1:0,y1:0,x2:0,y2:1},defs);
   sv('stop',{offset:0,'stop-color':'#03040E','stop-opacity':.5},lg);sv('stop',{offset:.45,'stop-color':'#03040E','stop-opacity':0},lg);
   // Liseré violet néon autour du sol (halo flou hors mode allégé).
-  const poly=m=>[[-m,-m],[n+m,-m],[n+m,n+m],[-m,n+m]].map(q=>pt(q).map(f).join(',')).join(' ');
+  const poly=m=>[[-m,-m],[n+m,-m],[n+m,ny+m],[-m,ny+m]].map(q=>pt(q).map(f).join(',')).join(' ');
   sv('polygon',{points:poly(.12),fill:'none',stroke:'#A24DFF','stroke-width':Math.max(8,Wd*.012),'stroke-opacity':.85,filter:'url(#gglow)',class:'gneon',pathLength:1},svg);
   sv('polygon',{points:poly(.12),fill:'#0E1E66',stroke:'#C07BFF','stroke-width':Math.max(3,Wd*.004),'stroke-linejoin':'round',class:'gbed',pathLength:1},svg);
   const gz=sv('g',{},svg),gsh=sv('polygon',{points:poly(0),fill:'url(#gsheen)','pointer-events':'none'},svg);
@@ -108,7 +112,7 @@ function gboardBuild(tg){
 }
 // Couleurs, frontières, contours et étiquettes, d'après own(i).
 // Allumage (story 7.1) : une case est encore éteinte tant que son rang n'est pas allumé (G.litRows rangs, depuis l'avant).
-const gdark=i=>G.lit===false&&Math.floor(i/G.size)<G.size-(G.litRows||0);
+const gdark=i=>G.lit===false&&Math.floor(i/G.size)<(G.rows||G.size)-(G.litRows||0);
 function gedges(own){
   const lit=G.lit===true;
   GV.E.forEach(e=>{
@@ -225,7 +229,7 @@ function gdrawOpen(){
    mouvement réduit : plateau entier en fondu de 0,3 s. */
 const LIT={noir:800,pause:500,trace:950,rang:320,fin:500};
 function gallumage(){
-  const g0=G,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,n=G.size,noir=$('gnoir');
+  const g0=G,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,n=G.rows||G.size,nx=G.size,noir=$('gnoir');
   G.lit=false;G.litRows=0;G.litTrace=false;
   const ok=()=>G===g0&&G.lit===false;
   const at=(ms,f)=>{G.litT=setTimeout(()=>{if(ok())f()},ms)};
@@ -242,8 +246,8 @@ function gallumage(){
       at(LIT.trace,()=>{
         const rang=()=>{
           const y=n-1-G.litRows,V0=GV;G.litRows++;
-          for(let x=0;x<n;x++){
-            const i=y*n+x,o=G.cells[i].owner;
+          for(let x=0;x<nx;x++){
+            const i=y*nx+x,o=G.cells[i].owner;
             V0.zones[i].setAttribute('fill',gfill(o,[]));
             if(V0.fl){const f=V0.fl[i];f.classList.remove('on');f.getBoundingClientRect();f.classList.add('on')}
             const t=V0.gl.querySelector('[data-i="'+i+'"]');if(t)t.style.opacity='';

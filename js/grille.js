@@ -11,6 +11,12 @@ let G=null;
 const GOLD_STREAK=3,GOLD_SEC=5;
 // Le gagnant de ce duel obtiendrait-il la case d'or ? (Pas lors du dernier duel : la partie est finie.)
 function goldEarns(w){if(!G||w==null)return false;const p=G.players[w],spent=S&&S.goldUse&&S.goldUse.includes(w);return(!p.gold||spent)&&(p.streak||0)+1>=GOLD_STREAK&&G.players.filter(q=>q.alive).length>2}
+/* Tailles de grille : valeur de #gsize → [colonnes, rangs]. 4×3 = 12 joueurs (4 colonnes, 3 rangs, plus large que
+   profonde : elle remplit mieux un écran 16:9). G.size = nombre de colonnes (longueur d'un rang), G.rows = nombre de rangs ;
+   la case i est au rang floor(i / G.size), colonne i % G.size. */
+const GTAILLES={'2':[2,2],'3':[3,3],'4x3':[4,3],'4':[4,4]},GORDRE=['2','3','4x3','4']; // ordre d'affichage (les clés numériques passent sinon en tête)
+const gdim=v=>GTAILLES[String(v)]||null;
+const gdimNom=v=>{const d=gdim(v)||[2,2];return d[0]+'×'+d[1]};
 const gadj=(size,a,b)=>Math.abs(Math.floor(a/size)-Math.floor(b/size))+Math.abs(a%size-b%size)===1;
 // Adversaires possibles : joueurs dont le territoire touche celui du joueur en cours.
 function gfoes(){const f=new Set();G.cells.forEach((c,i)=>{if(c.owner!==G.ch&&G.cells.some((d,j)=>d.owner===G.ch&&gadj(G.size,i,j)))f.add(c.owner)});return[...f]}
@@ -29,7 +35,7 @@ try{const m=JSON.parse(localStorage.getItem('slc-joueurs')||'null');
   if(m&&Array.isArray(m.spec))SPEC=Array.from({length:GMAX},(_,i)=>typeof m.spec[i]==='string'?m.spec[i]:'');
 }catch(e){}
 function joueursSave(){try{localStorage.setItem('slc-joueurs',JSON.stringify({names:NOMS,spec:SPEC}))}catch(e){}}
-const gnb=()=>(+$('gsize').value||2)**2;
+const gnb=()=>{const d=gdim($('gsize').value)||[2,2];return d[0]*d[1]};
 const nomDe=i=>NOMS[i].trim()||'Joueur '+(i+1);
 // Spécialités en jeu : une par joueur affiché, catégorie connue ici, la première attribution d'une catégorie l'emporte.
 function specs(){
