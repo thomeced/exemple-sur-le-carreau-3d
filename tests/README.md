@@ -28,6 +28,7 @@ node tests/association.js
 node tests/silhouette.js
 node tests/specialistes.js
 node tests/lancement.js
+node tests/douze.js
 node tests/liaison.js
 ```
 

@@ -107,7 +107,7 @@ html{overflow-x:hidden}
 #dgold{margin:4px 0;font-weight:700;color:var(--p1)}
 #dgold:empty{display:none}
 #dcat{font-weight:600}
-.gboard{position:relative;width:min(100%,88vw,calc((100vh - 52px - 40px)/.54));margin:clamp(10px,1.6vw,30px) auto 0}
+.gboard{position:relative;width:min(100%,88vw,calc((100vh - 52px - 40px)/var(--gr,.54)));margin:clamp(10px,1.6vw,30px) auto 0}
 .gboard svg{display:block;width:100%;height:auto;overflow:visible;font-family:var(--disp);-webkit-tap-highlight-color:transparent}
 .gz{stroke:none;transition:fill .45s ease;outline:none}
 .gz.t{cursor:pointer}

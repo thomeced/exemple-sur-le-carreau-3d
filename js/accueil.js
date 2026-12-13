@@ -204,7 +204,7 @@ function gridState(){
   if(!G||$('grid').hidden&&G.lit!==false)return null;
   if(G.over)return{over:1};
   // Ouverture du plateau (story 7.1) : allumage (pret 0), puis attente de « Lancer le tirage » (pret 1).
-  if(G.lit!==true)return{attente:1,pret:G.lit==='attente'?1:0,nb:G.players.length,mini:{n:G.size,c:G.cells.map(c=>c.owner),or:G.players.map(()=>0)},
+  if(G.lit!==true)return{attente:1,pret:G.lit==='attente'?1:0,nb:G.players.length,mini:{n:G.size,r:G.rows,c:G.cells.map(c=>c.owner),or:G.players.map(()=>0)},
     spec:G.players.map((p,i)=>p.spec?[p.name,(DATA[G.cells[i].cat]||{}).label||'']:null).filter(Boolean)}; // spécialistes à présenter (story 9.1)
   if(G.draw)return{draw:1};
   const P=G.players,cat=q=>{const c=DATA[G.cells[q].cat]||{};return[c.label||'',c.type?(TYPES[c.type]||{}).icone||'':'']};
@@ -212,7 +212,7 @@ function gridState(){
     foes:gfoes().map(q=>[q,P[q].name,...cat(q),!!P[q].gold]),
     gold:G.sel==null?[]:[G.ch,G.sel].filter(q=>P[q].gold).map(q=>[q,P[q].name,G.use.has(q)]),
     sol:G.sel==null&&gdrawPool().pool.length>0,hold:!!P[G.ch].gold,streak:P[G.ch].streak||0,
-    mini:{n:G.size,c:G.cells.map(c=>c.owner),or:P.map(p=>p.alive&&p.gold?1:0)}}; // mini-plateau de la régie (story 5.4)
+    mini:{n:G.size,r:G.rows,c:G.cells.map(c=>c.owner),or:P.map(p=>p.alive&&p.gold?1:0)}}; // mini-plateau de la régie (story 5.4)
 }
 const persoList=()=>Object.keys(DATA).filter(k=>DATA[k].perso).map(k=>[k,DATA[k].label,DATA[k].type,DATA[k].items.length]);
 let GSK='',GST=0;
@@ -276,7 +276,7 @@ function startDuel(o){
 }
 // Configuration lue sur le formulaire de départ (le même sur l'écran du jeu et sur la régie).
 function formCfg(){
-  if($('gmode').value==='grid')return{mode:'grid',size:+$('gsize').value,names:[...$('gnames').querySelectorAll('input')].map(x=>x.value.trim()),keys:PICK.slice(),spec:specs()};
+  if($('gmode').value==='grid')return{mode:'grid',size:$('gsize').value,names:[...$('gnames').querySelectorAll('input')].map(x=>x.value.trim()),keys:PICK.slice(),spec:specs()};
   return{mode:'duel',names:[$('n0').value.trim(),$('n1').value.trim()],cat:$('cat').value};
 }
 // Vérifie une configuration et lance la partie. Renvoie un message d'erreur, ou '' si tout va bien.
@@ -284,19 +284,20 @@ function applyCfg(c){
   if(!c||typeof c!=='object')return'Configuration illisible.';
   const nm=(a,n)=>Array.from({length:n},(_,i)=>(Array.isArray(a)&&typeof a[i]==='string'?a[i].replace(/\s+/g,' ').trim().slice(0,14):'')||'Joueur '+(i+1));
   if(c.mode==='grid'){
-    const size=+c.size;if(![2,3,4].includes(size))return'Taille de grille inconnue.';
+    const dim=gdim(c.size);if(!dim)return'Taille de grille inconnue.';
+    const size=String(c.size),nb=dim[0]*dim[1];
     const keys=Array.isArray(c.keys)?[...new Set(c.keys)]:[];
     const miss=keys.filter(k=>!hasCat(k));
     if(miss.length)return'Catégorie inconnue sur l’écran du jeu : '+miss.join(', ')+'. Rechargez les deux appareils.';
-    if(keys.length!==size*size)return'Il faut '+size*size+' catégories pour une grille '+size+'×'+size+' ('+keys.length+' reçues).';
+    if(keys.length!==nb)return'Il faut '+nb+' catégories pour une grille '+gdimNom(size)+' ('+keys.length+' reçues).';
     // Spécialistes (story 9.1) : une catégorie de la partie par joueur au plus, et pas deux joueurs sur la même.
-    const spec=Array.from({length:size*size},(_,i)=>Array.isArray(c.spec)&&typeof c.spec[i]==='string'&&c.spec[i]?c.spec[i]:null);
+    const spec=Array.from({length:nb},(_,i)=>Array.isArray(c.spec)&&typeof c.spec[i]==='string'&&c.spec[i]?c.spec[i]:null);
     const lab=k=>DATA[k]?DATA[k].label:k;
     for(const k of spec.filter(Boolean)){
       if(!keys.includes(k))return'La spécialité '+lab(k)+' n’est pas dans les catégories de la partie.';
       if(spec.indexOf(k)!==spec.lastIndexOf(k))return lab(k)+' est attribuée à deux joueurs.';
     }
-    avecIntro(()=>startGrid({size,names:nm(c.names,size*size),keys,spec}));return'';
+    avecIntro(()=>startGrid({size,names:nm(c.names,nb),keys,spec}));return'';
   }
   if(c.mode==='duel'){
     const d=hasCat(c.cat)&&DATA[c.cat];if(!d)return'Catégorie inconnue sur l’écran du jeu. Rechargez les deux appareils.';

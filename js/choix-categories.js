@@ -6,8 +6,8 @@
 let PICK=[],PTOUCH=false,PNOTE='';
 const POPEN=new Set();
 const PFEW=15; // en dessous, avertissement : des éléments risquent de revenir pendant un duel
-const psize=()=>{const k=+$('gsize').value||2;return k+'×'+k};
-const pneed=()=>(+$('gsize').value||2)**2;
+const psize=()=>gdimNom($('gsize').value);
+const pneed=()=>gnb();
 const ptypes=()=>{const o=Object.keys(TYPES),u=[...new Set(Object.values(DATA).map(v=>v.type))];return u.sort((a,b)=>o.indexOf(a)-o.indexOf(b))};
 const pkeys=(t,keys)=>(keys||Object.keys(DATA)).filter(k=>DATA[k].type===t).sort((a,b)=>DATA[a].label.localeCompare(DATA[b].label,'fr'));
 const plabel=k=>DATA[k].label+(DATA[k].perso?' (perso)':'');
@@ -169,8 +169,9 @@ function catsUI(){
   }
   if(cur&&DATA[cur])$('cat').value=cur;
   const prev=$('gsize').value;
-  $('gsize').innerHTML=[2,3,4].map(k=>'<option value="'+k+'"'+(k*k>nCat?' disabled':'')+'>'+k+'×'+k+' ('+k*k+' joueurs)'+(k*k>nCat?' : pas assez de catégories':'')+'</option>').join('');
-  $('gsize').value=prev&&(+prev)**2<=nCat?prev:nCat>=16?'4':nCat>=9?'3':'2';
+  const nb=v=>gdim(v)[0]*gdim(v)[1];
+  $('gsize').innerHTML=GORDRE.map(v=>'<option value="'+v+'"'+(nb(v)>nCat?' disabled':'')+'>'+gdimNom(v)+' ('+nb(v)+' joueurs)'+(nb(v)>nCat?' : pas assez de catégories':'')+'</option>').join('');
+  $('gsize').value=prev&&gdim(prev)&&nb(prev)<=nCat?prev:nCat>=16?'4':nCat>=12?'4x3':nCat>=9?'3':'2';
   const none=!nCat;$('cerr').hidden=!none;
   if(none)$('cerr').textContent='Les catégories n’ont pas pu être chargées : le fichier categories.js est introuvable ou vide.';
   $('form').querySelector('button[type=submit]').disabled=none;
@@ -187,15 +188,15 @@ $('gsize').onchange=()=>{
 gmodeRender();
 catsUI();
 if(window.SLC_PERSO&&!isArb)SLC_PERSO.load().then(p=>{if(Object.keys(p).length){addCats(p);catsUI()}}).catch(e=>console.warn('Catégories perso indisponibles :',e));
-// o = {size, names, keys} : depuis l'écran de départ (gridFromForm) ou depuis la régie (cfg).
+// o = {size, names, keys} (size : valeur de #gsize, '2', '3', '4x3' ou '4', voir GTAILLES) : depuis l'écran de départ (gridFromForm) ou depuis la régie (cfg).
 function startGrid(o){
   if(S){clearInterval(S.h);clearInterval(S.cd)}
   aideCartesStop();
-  const size=o.size,n=size*size,names=o.names;
+  const d=gdim(o.size)||[2,2],size=d[0],rows=d[1],n=size*rows,names=o.names;
   // Spécialistes (story 9.1) : chacun reçoit sa catégorie sur sa case ; les autres catégories sont mélangées sur les autres.
   const spec=Array.isArray(o.spec)?o.spec:[],keys=shuffle(o.keys.filter(k=>!spec.includes(k)));
   const cat=names.map((_,i)=>spec[i]||keys.shift());
-  G={size,n,players:names.map((name,i)=>({name,alive:true,streak:0,gold:false,spec:!!spec[i]})),cells:names.map((_,i)=>({cat:cat[i],owner:i})),
+  G={size,rows,n,players:names.map((name,i)=>({name,alive:true,streak:0,gold:false,spec:!!spec[i]})),cells:names.map((_,i)=>({cat:cat[i],owner:i})),
      ch:0,sel:null,anim:null,draw:false,drawOpen:false,drawT:null,played:new Set(),use:new Set(),note:'',seed:Math.floor(Math.random()*4294967296),shape:null,over:false,T:DUEL_SEC*1000,oral:true,lit:false,litRows:0,litT:null};
   S=null;
   gallumage(); // le plateau s'allume rang par rang, puis attend « Lancer le tirage » (story 7.1) avant le tirage du premier attaquant (gdrawOpen)
