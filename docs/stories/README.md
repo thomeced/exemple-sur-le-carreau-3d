@@ -149,7 +149,7 @@ Demande de Ced du 13 décembre 2026 : jouer à 12. Grille 4 colonnes × 3 rangs,
 | [12.1](12.1-grille-12-joueurs.md) | Grille 4×3 (12 joueurs) : configuration, plateau, régie | — | En revue |
 
 ## E13 Édition anglaise
-Idée de Ced du 9 décembre 2026, cadrée le 14/12 (plan `plans/epic-13-edition-anglaise.md` du projet claude.ai) : jouer une soirée entière en anglais avec la famille anglaise. Décisions de Ced (13.1, 14/12) : interface et contenu traduits, langue de la régie distincte de celle de l'écran, anglais britannique (orthographe américaine en variante), nom « Sur le carreau » gardé en v1, Pro et catégories perso hors périmètre, lot 1 de 20 catégories, relecture par Ced. Ordre : 13.2 → 13.3 → 13.4, puis contenu (13.5, 13.6), test réel (13.10), lot 2 (13.7), finitions (13.8, 13.9).
+Idée de Ced du 9 décembre 2026, cadrée le 14/12 (plan `plans/epic-13-edition-anglaise.md` du projet claude.ai) : jouer une soirée entière en anglais avec la famille anglaise. Décisions de Ced (13.1, 14/12) : interface et contenu traduits, langue de la régie distincte de celle de l'écran, anglais britannique (orthographe américaine en variante), nom « Sur le carreau » gardé en v1, Pro et catégories perso hors périmètre, lot 1 de 20 catégories, relecture par Ced. Ordre : 13.2 → 13.3 → 13.4, puis contenu (13.5, 13.6), lot 2 (13.7), finitions (13.8, 13.9). Test réel avec la famille anglaise (13.10) abandonné par Ced le 14/12 : on avance sans, les niveaux se recaleront à l'usage.
 
 | Story | Titre | Dépend de | Statut |
 |---|---|---|---|
@@ -158,11 +158,11 @@ Idée de Ced du 9 décembre 2026, cadrée le 14/12 (plan `plans/epic-13-edition-
 | [13.3](13.3-moteur-langue.md) | Moteur de langue (écran, régie, `?lang=`, catalogue par langue, 2 premières catégories anglaises) | 13.2 | Faite (PR #86) |
 | [13.4](13.4-interface-anglais.md) | Interface en anglais (`TXT.en`, sous-titre « the category duel game ») | 13.3 | Faite (PR #87) |
 | [13.5](13.5-contenu-lot1.md) | Contenu, lot 1 : les 10 catégories texte (Countries in silhouette, emojis, Baby animals, Who wrote…?, Opposite titles, Scrambled) ; les 10 photo viennent avec la 13.6 | 13.3 | Faite (PR #88) |
-| [13.6](13.6-photos-anglais.md) | Photos en anglais et UK road signs : 1re passe faite (10 catégories du lot 1, mêmes images) ; 2e passe avec la 13.7 | 13.3 | En revue (1re passe, PR #89) |
+| [13.6](13.6-photos-anglais.md) | Photos en anglais et UK road signs : 1re passe faite (10 catégories du lot 1, mêmes images) ; 2e passe avec la 13.7 | 13.3 | 1re passe faite (PR #89) ; 2e passe avec la 13.7 |
 | 13.7 | Contenu, lot 2 | 13.5 | Brouillon |
 | 13.8 | Aide à l'animation en anglais | 13.4 | Brouillon |
 | 13.9 | Nom et logo (facultatif) | — | Brouillon |
-| 13.10 | Test réel avec la famille anglaise (Ced) | 13.5, 13.6 | Brouillon |
+| 13.10 | Test réel avec la famille anglaise (Ced) | 13.5, 13.6 | Abandonnée (Ced, 14/12 : on avance sans) |
 
 ## Ordre de passage
 0.1 → 0.2 → 0.3 → 1.1 → 1.2 → 1.3 → 1.4 → E2 → E3 (3.1 seule) → E4.
