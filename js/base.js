@@ -99,6 +99,7 @@ addCats(typeof CATEGORIES_PHOTOS==='undefined'?null:CATEGORIES_PHOTOS); // photo
 addCats(typeof CATEGORIES_PRO==='undefined'?null:CATEGORIES_PRO,'pro'); // édition Pro (packs/pro.js, story 11.2)
 addCats(typeof CATEGORIES_PHOTOS_PRO==='undefined'?null:CATEGORIES_PHOTOS_PRO,'pro'); // photos de l'édition Pro (photos.js, story 11.5)
 addCats(typeof CATEGORIES_EN==='undefined'?null:CATEGORIES_EN,'famille','en'); // édition Famille en anglais (langues/en.js, story 13.3)
+addCats(typeof CATEGORIES_PHOTOS_EN==='undefined'?null:CATEGORIES_PHOTOS_EN,'famille','en'); // photos en anglais (langues/photos-en.js, story 13.6)
 /* ---------- Éditions Famille et Pro (story 11.2) ----------
    Toutes les catégories sont dans DATA ; l'édition en cours (PACK) dit lesquelles se jouent : catalogue() est la
    seule source des listes (tirage, ajout, spécialistes, duel simple) et de la vérification d'une configuration.

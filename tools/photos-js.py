@@ -18,6 +18,8 @@ Chaque photo est réduite à 640 px (JPEG qualité 70, PNG optimisé pour les dr
 une image à fond transparent est posée sur un fond blanc (aplatir). Une photo
 déjà dans le dépôt et venant de la même page Commons (d'après l'ancien photos.js) n'est pas réécrite : on
 évite ainsi de réencoder les photos inchangées à chaque passage.
+Ensuite, relancer python3 tools/photos-en.py : les catégories anglaises (langues/photos-en.js, story 13.6)
+reprennent ces photos par leur nom de fichier.
 """
 import json, os, re, sys
 

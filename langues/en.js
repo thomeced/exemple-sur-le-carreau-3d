@@ -1,6 +1,7 @@
 /* Sur le carreau : catégories en anglais (epic E13, édition anglaise ; story 13.3, puis lots de contenu 13.5 à 13.7).
    Même format que categories.js : {clé: {label, type, consigne?, items}}. Clés « en_* » obligatoires (une autre clé est
-   ignorée avec un avertissement). Chargé par index.html après packs/pro.js (et après silhouettes.js, pour SILHOUETTES_PAYS_EN), validé par addCats(…, 'famille', 'en') :
+   ignorée avec un avertissement). Chargé par index.html après packs/pro.js (et après silhouettes.js, pour SILHOUETTES_PAYS_EN, et langues/photos-en.js,
+   catégories photo générées par tools/photos-en.py, story 13.6, dont les domaines sont repris dans DOM_CAT_EN), validé par addCats(…, 'famille', 'en') :
    DATA[k].langue = 'en'. Ces catégories ne se jouent que quand l'écran du jeu est en anglais (LANGC), jamais mêlées
    aux catégories françaises. Domaines : les 11 de DOMAINES (categories.js), dans DOM_CAT_EN.
    Contenu relu et validé par Ced dans plans/epic-13-contenu/ (projet claude.ai) : anglais britannique, variantes
@@ -156,7 +157,7 @@ const CATEGORIES_EN={
     ['weightlifting',5],['skateboarding',5],['snowboarding',5],['trampolining',5],['orienteering',5],['mountaineering',5],['artistic swimming',5],['steeplechase',5],['figure skating',5],['Nordic combined',5],['rhythmic gymnastics',5],['cross-country skiing',5]
   ]}
 };
-const DOM_CAT_EN={
+const DOM_CAT_EN=Object.assign({
   en_capitales:'geo',en_pays_silhouette:'geo',en_contraires:'langue',en_metiers:'quotidien',en_corps:'sciences',
   en_petits:'animaux',en_vrac_animaux:'animaux',en_auteurs:'arts',en_envers_films:'cinema',en_vrac_sports:'sport'
-};
+},typeof DOM_CAT_PHOTOS_EN!=='undefined'?DOM_CAT_PHOTOS_EN:{}); // catégories photo : domaines de langues/photos-en.js (story 13.6)

@@ -68,7 +68,7 @@ def main():
             sys.exit('Version ' + v + ' : pas à jour dans ' + ', '.join(faux) + ' (lancer python3 tools/version.py ' + v + ')')
         print('Version ' + v + ' : à jour dans ' + ', '.join(PAGES))
         return
-    if len(args) > 1 or (args and not re.fullmatch(r'[0-9A-Za-z.-]+', args[0])):
+    if len(args) > 1 or (args and (args[0].startswith('-') or not re.fullmatch(r'[0-9A-Za-z.-]+', args[0]))):
         sys.exit(__doc__)
     v = args[0] if args else suivante(actuelle())
     for p, t in appliquer(v).items():

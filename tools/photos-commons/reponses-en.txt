@@ -1,0 +1,428 @@
+# Réponses anglaises des catégories photo (story 13.6, édition anglaise) : mêmes images que les catégories françaises.
+# Lu par tools/photos-en.py, qui écrit langues/photos-en.js (CATEGORIES_PHOTOS_EN). Rien n'est téléchargé ni recopié :
+# chaque ligne renvoie à une photo de la catégorie française, par son nom de fichier dans assets/photos/<catégorie>/.
+# « ## clé anglaise | Libellé | catégorie française | domaine » ouvre une catégorie ; puis une ligne par photo :
+# « fichier ; niveau ; réponse|variantes » (anglais britannique d'abord, variantes américaines ensuite).
+# Contenu validé par Ced le 14/12/2026 (plans/epic-13-contenu/photos-lot-1-a.md et -b.md, projet claude.ai) ;
+# niveaux repris du français, sauf les échanges notés dans ces docs pour un public britannique.
+# Après chaque passage de tools/photos-js.py (photos renommées ou remplacées), relancer tools/photos-en.py.
+
+## en_pho_animaux | Animals | pho_animaux | animaux
+elephant.jpg ; 1 ; elephant
+lion.jpg ; 1 ; lion
+girafe.jpg ; 1 ; giraffe
+chat.jpg ; 1 ; cat
+cheval.jpg ; 1 ; horse
+chien.jpg ; 1 ; dog
+vache.jpg ; 1 ; cow
+mouton.jpg ; 1 ; sheep
+zebre.jpg ; 2 ; zebra
+kangourou.jpg ; 2 ; kangaroo
+panda.jpg ; 2 ; panda|giant panda
+dauphin.jpg ; 2 ; dolphin
+herisson.jpg ; 2 ; hedgehog
+tigre.jpg ; 2 ; tiger
+ours-blanc.jpg ; 2 ; polar bear
+gorille.jpg ; 2 ; gorilla
+hippopotame.jpg ; 3 ; hippo|hippopotamus
+rhinoceros.jpg ; 3 ; rhino|rhinoceros
+koala.jpg ; 3 ; koala
+flamant-rose.jpg ; 3 ; flamingo
+dromadaire.jpg ; 3 ; camel|dromedary
+crocodile.jpg ; 3 ; crocodile
+cameleon.jpg ; 3 ; chameleon
+paresseux.jpg ; 3 ; sloth
+tapir.jpg ; 4 ; tapir
+fourmilier.jpg ; 4 ; anteater
+suricate.jpg ; 4 ; meerkat
+tatou.jpg ; 4 ; armadillo
+morse.jpg ; 4 ; walrus
+lama.jpg ; 4 ; llama
+capybara.jpg ; 4 ; capybara
+raton-laveur.jpg ; 4 ; raccoon
+okapi.jpg ; 5 ; okapi
+pangolin.jpg ; 5 ; pangolin
+axolotl.jpg ; 5 ; axolotl
+tarsier.jpg ; 5 ; tarsier
+ornithorynque.jpg ; 5 ; platypus|duck-billed platypus
+narval.jpg ; 5 ; narwhal
+fennec.jpg ; 5 ; fennec|fennec fox
+maki.jpg ; 5 ; lemur
+
+## en_pho_fruits | Fruit and veg | pho_fruits | cuisine
+pomme.jpg ; 1 ; apple
+banane.jpg ; 1 ; banana
+fraise.jpg ; 1 ; strawberry
+carotte.jpg ; 1 ; carrot
+tomate.jpg ; 1 ; tomato
+orange.jpg ; 1 ; orange
+raisin.jpg ; 1 ; grapes|grape
+pomme-de-terre.jpg ; 1 ; potato
+ananas.jpg ; 2 ; pineapple
+cerise.jpg ; 2 ; cherry|cherries
+poire.jpg ; 2 ; pear
+citron.jpg ; 2 ; lemon
+brocoli.jpg ; 2 ; broccoli
+pasteque.jpg ; 2 ; watermelon
+concombre.jpg ; 2 ; cucumber
+poivron.jpg ; 2 ; pepper|bell pepper
+aubergine.jpg ; 3 ; aubergine|eggplant
+kiwi.jpg ; 3 ; kiwi|kiwi fruit
+panais.jpg ; 3 ; parsnip
+poireau.jpg ; 3 ; leek
+framboise.jpg ; 3 ; raspberry
+noix-de-coco.jpg ; 3 ; coconut
+avocat.jpg ; 3 ; avocado
+radis.jpg ; 3 ; radish
+grenade.jpg ; 4 ; pomegranate
+fenouil.jpg ; 4 ; fennel
+figue.jpg ; 4 ; fig
+betterave.jpg ; 4 ; beetroot|beet
+mangue.jpg ; 4 ; mango
+asperge.jpg ; 4 ; asparagus
+myrtille.jpg ; 4 ; blueberry
+groseille.jpg ; 4 ; redcurrant|redcurrants
+kaki.jpg ; 5 ; persimmon|sharon fruit
+chou-romanesco.jpg ; 5 ; romanesco
+navet.jpg ; 5 ; turnip
+litchi.jpg ; 5 ; lychee|litchi
+pitaya.jpg ; 5 ; dragon fruit|pitaya
+artichaut.jpg ; 5 ; artichoke
+physalis.jpg ; 5 ; physalis|cape gooseberry
+ramboutan.jpg ; 5 ; rambutan
+
+## en_pho_transports | Transport | pho_transports | quotidien
+voiture.jpg ; 1 ; car
+velo.jpg ; 1 ; bike|bicycle
+avion.jpg ; 1 ; plane|aeroplane|airplane
+bus.jpg ; 1 ; bus
+train.jpg ; 1 ; train
+metro.jpg ; 1 ; Tube|underground|metro
+ambulance.jpg ; 1 ; ambulance
+scooter.jpg ; 1 ; scooter|moped
+moto.jpg ; 2 ; motorbike|motorcycle
+helicoptere.jpg ; 2 ; helicopter
+tracteur.jpg ; 2 ; tractor
+camion.jpg ; 2 ; lorry|truck
+voilier.jpg ; 2 ; sailing boat|yacht
+paquebot.jpg ; 2 ; cruise ship|ocean liner
+taxi.jpg ; 2 ; taxi|cab
+camping-car.jpg ; 2 ; camper van|motorhome
+trottinette.jpg ; 3 ; scooter|kick scooter
+tramway.jpg ; 3 ; tram
+montgolfiere.jpg ; 3 ; hot-air balloon
+sous-marin.jpg ; 3 ; submarine
+peniche.jpg ; 3 ; barge|narrowboat
+gondole.jpg ; 3 ; gondola
+monocycle.jpg ; 3 ; unicycle
+char-d-assaut.jpg ; 3 ; tank
+telepherique.jpg ; 4 ; cable car
+aeroglisseur.jpg ; 4 ; hovercraft
+side-car.jpg ; 4 ; sidecar
+catamaran.jpg ; 4 ; catamaran
+chasse-neige.jpg ; 4 ; snowplough|snowplow
+deltaplane.jpg ; 4 ; hang glider
+pedalo.jpg ; 4 ; pedalo|pedal boat
+caleche.jpg ; 4 ; horse-drawn carriage|carriage
+dirigeable.jpg ; 5 ; airship|blimp
+funiculaire.jpg ; 5 ; funicular|funicular railway
+pousse-pousse.jpg ; 5 ; rickshaw
+draisienne.jpg ; 5 ; dandy horse|hobby horse|draisine
+trimaran.jpg ; 5 ; trimaran
+hydravion.jpg ; 5 ; seaplane
+brise-glace.jpg ; 5 ; icebreaker
+tuk-tuk.jpg ; 5 ; tuk-tuk|auto rickshaw
+
+## en_pho_drapeaux | Flags | pho_drapeaux | geo
+france.png ; 1 ; France
+italie.png ; 1 ; Italy
+japon.png ; 1 ; Japan
+royaume-uni.png ; 1 ; United Kingdom|UK|Union Jack|Great Britain
+etats-unis.png ; 1 ; United States|USA|US|America
+russie.png ; 1 ; Russia
+pays-bas.png ; 1 ; Netherlands|Holland
+maroc.png ; 1 ; Morocco
+allemagne.png ; 2 ; Germany
+espagne.png ; 2 ; Spain
+canada.png ; 2 ; Canada
+bresil.png ; 2 ; Brazil
+belgique.png ; 2 ; Belgium
+irlande.png ; 2 ; Ireland
+australie.png ; 2 ; Australia
+algerie.png ; 2 ; Algeria
+suisse.png ; 3 ; Switzerland
+portugal.png ; 3 ; Portugal
+chine.png ; 3 ; China
+mexique.png ; 3 ; Mexico
+grece.png ; 3 ; Greece
+jamaique.png ; 3 ; Jamaica
+egypte.png ; 3 ; Egypt
+danemark.png ; 3 ; Denmark
+inde.png ; 4 ; India
+argentine.png ; 4 ; Argentina
+suede.png ; 4 ; Sweden
+coree-du-sud.png ; 4 ; South Korea|Korea
+turquie.png ; 4 ; Turkey|Türkiye
+norvege.png ; 4 ; Norway
+afrique-du-sud.png ; 4 ; South Africa
+perou.png ; 4 ; Peru
+nepal.png ; 5 ; Nepal
+kenya.png ; 5 ; Kenya
+pologne.png ; 5 ; Poland
+sri-lanka.png ; 5 ; Sri Lanka
+bhoutan.png ; 5 ; Bhutan
+mongolie.png ; 5 ; Mongolia
+viet-nam.png ; 5 ; Vietnam|Viet Nam
+kazakhstan.png ; 5 ; Kazakhstan
+
+## en_pho_sports | Sport and games | pho_sports | sport
+ballon-de-football.jpg ; 1 ; football
+ballon-de-basket.png ; 1 ; basketball
+raquette-de-tennis.jpg ; 1 ; tennis racket|racquet
+patins-a-roulettes.jpg ; 1 ; roller skates|rollerblades
+balancoire.jpg ; 1 ; swing
+patins-a-glace.jpg ; 1 ; ice skates|skates
+cartes-a-jouer.jpg ; 1 ; playing cards|cards
+de.jpg ; 1 ; dice|die
+skateboard.jpg ; 2 ; skateboard
+luge.jpg ; 2 ; sledge|sled|toboggan
+cerf-volant.jpg ; 2 ; kite
+flechettes.jpg ; 2 ; darts
+echiquier.jpg ; 2 ; chessboard|chess
+puzzle.jpg ; 2 ; jigsaw|jigsaw puzzle|puzzle
+raquette-de-ping-pong.jpg ; 2 ; table tennis bat|ping-pong paddle
+canne-a-peche.jpg ; 2 ; fishing rod
+volant-de-badminton.jpg ; 3 ; shuttlecock|shuttle
+gants-de-boxe.jpg ; 3 ; boxing gloves
+haltere.png ; 3 ; dumbbell
+ballon-de-rugby.jpg ; 3 ; rugby ball
+trampoline.jpg ; 3 ; trampoline
+dominos.jpg ; 3 ; dominoes
+arc.jpg ; 3 ; bow and arrow|bow
+boule-de-bowling.jpg ; 3 ; bowling ball
+crosse-de-hockey.jpg ; 4 ; hockey stick
+kayak.jpg ; 4 ; kayak|canoe
+planche-de-surf.jpg ; 4 ; surfboard
+boules-de-petanque.jpg ; 4 ; boules|pétanque
+club-de-golf.jpg ; 4 ; golf club
+palmes.jpg ; 4 ; flippers|fins
+baby-foot.jpg ; 4 ; table football|foosball
+raquettes-a-neige.jpg ; 4 ; snowshoes
+boomerang.jpg ; 5 ; boomerang
+bilboquet.jpg ; 5 ; cup and ball
+toupie.jpg ; 5 ; spinning top|top
+diabolo.jpg ; 5 ; diabolo
+osselets.jpg ; 5 ; knucklebones|jacks
+fleuret.jpg ; 5 ; fencing foil|foil|sword
+mah-jong.jpg ; 5 ; mahjong
+curling.jpg ; 5 ; curling stone|curling
+
+## en_pho_musique | Musical instruments | pho_musique | musique
+guitare.jpg ; 1 ; guitar
+piano.png ; 1 ; piano
+violon.png ; 1 ; violin|fiddle
+batterie.jpg ; 1 ; drums|drum kit
+trompette.png ; 1 ; trumpet
+guitare-electrique.jpg ; 1 ; electric guitar
+flute-a-bec.jpg ; 1 ; recorder
+tambourin.jpg ; 1 ; tambourine
+flute-traversiere.jpg ; 2 ; flute
+tambour.jpg ; 2 ; drum
+harpe.jpg ; 2 ; harp
+accordeon.jpg ; 2 ; accordion
+saxophone.jpg ; 2 ; saxophone|sax
+violoncelle.png ; 2 ; cello
+trombone.jpg ; 2 ; trombone
+orgue.jpg ; 2 ; organ
+xylophone.jpg ; 3 ; xylophone
+clarinette.jpg ; 3 ; clarinet
+maracas.jpg ; 3 ; maracas
+triangle.jpg ; 3 ; triangle
+ukulele.png ; 3 ; ukulele|uke
+cornemuse.jpg ; 3 ; bagpipes
+cymbales.jpg ; 3 ; cymbals|cymbal
+synthetiseur.jpg ; 3 ; synthesizer|synthesiser|synth|keyboard
+contrebasse.jpg ; 4 ; double bass
+tuba.jpg ; 4 ; tuba
+banjo.png ; 4 ; banjo
+harmonica.jpg ; 4 ; harmonica|mouth organ
+cor.png ; 4 ; French horn|horn
+hautbois.jpg ; 4 ; oboe
+basson.jpg ; 4 ; bassoon
+mandoline.jpg ; 4 ; mandolin
+castagnettes.jpg ; 5 ; castanets
+sitar.jpg ; 5 ; sitar
+didgeridoo.jpg ; 5 ; didgeridoo
+theremine.jpg ; 5 ; theremin
+vielle-a-roue.jpg ; 5 ; hurdy-gurdy
+balalaika.jpg ; 5 ; balalaika
+steel-drum.jpg ; 5 ; steel drum|steelpan
+kora.jpg ; 5 ; kora
+
+## en_pho_nature | Nature and weather | pho_nature | sciences
+arc-en-ciel.jpg ; 1 ; rainbow
+volcan.jpg ; 1 ; volcano
+cascade.jpg ; 1 ; waterfall
+eclair.jpg ; 1 ; lightning
+neige.jpg ; 1 ; snow
+plage.jpg ; 1 ; beach
+montagne.jpg ; 1 ; mountain
+nuage.jpg ; 1 ; cloud
+tornade.jpg ; 2 ; tornado
+desert.jpg ; 2 ; desert
+glacier.jpg ; 2 ; glacier
+cactus.jpg ; 2 ; cactus
+champignon.jpg ; 2 ; mushroom|toadstool
+grotte.jpg ; 2 ; cave
+lac.jpg ; 2 ; lake
+ile.jpg ; 2 ; island
+aurore-boreale.jpg ; 3 ; northern lights|aurora|aurora borealis
+geyser.jpg ; 3 ; geyser
+grele.jpg ; 3 ; hail|hailstones
+brouillard.jpg ; 3 ; fog|mist
+iceberg.jpg ; 3 ; iceberg
+canyon.jpg ; 3 ; canyon
+marais.jpg ; 3 ; marsh|swamp|bog
+falaise.jpg ; 3 ; cliff|cliffs
+stalactite.jpg ; 4 ; stalactite
+dune.jpg ; 4 ; dune|sand dune
+lagune.jpg ; 4 ; lagoon
+fjord.jpg ; 4 ; fjord
+givre.jpg ; 4 ; frost
+cumulonimbus.jpg ; 4 ; thundercloud|cumulonimbus
+oasis.jpg ; 4 ; oasis
+banquise.jpg ; 4 ; pack ice|sea ice
+atoll.jpg ; 5 ; atoll
+mangrove.jpg ; 5 ; mangrove
+cirrus.jpg ; 5 ; cirrus
+delta.jpg ; 5 ; delta
+toundra.jpg ; 5 ; tundra
+meandre.jpg ; 5 ; meander
+cheminee-de-fee.jpg ; 5 ; hoodoo|fairy chimney
+halo.jpg ; 5 ; halo
+
+## en_pho_espace | Space and science | pho_espace | sciences
+lune.jpg ; 1 ; Moon
+soleil.jpg ; 1 ; Sun
+terre.jpg ; 1 ; Earth
+fusee.jpg ; 1 ; rocket
+telescope.png ; 1 ; telescope
+thermometre.jpg ; 1 ; thermometer
+globe-terrestre.jpg ; 1 ; globe
+ampoule.jpg ; 1 ; light bulb|bulb
+saturne.jpg ; 2 ; Saturn
+microscope.jpg ; 2 ; microscope
+aimant.jpg ; 2 ; magnet
+satellite.png ; 2 ; satellite
+mars.png ; 2 ; Mars
+venus.jpg ; 2 ; Venus
+prisme.jpg ; 2 ; prism
+navette-spatiale.jpg ; 2 ; space shuttle
+jupiter.png ; 3 ; Jupiter
+comete.jpg ; 3 ; comet
+eclipse.jpg ; 3 ; eclipse|solar eclipse
+loupe.jpg ; 3 ; magnifying glass
+voie-lactee.jpg ; 3 ; Milky Way
+mercure.jpg ; 3 ; Mercury
+trou-noir.jpg ; 3 ; black hole
+sablier.jpg ; 3 ; hourglass|egg timer
+nebuleuse.jpg ; 4 ; nebula
+station-spatiale.jpg ; 4 ; space station|ISS
+tube-a-essai.jpg ; 4 ; test tube
+boussole.jpg ; 4 ; compass
+meteorite.jpg ; 4 ; meteorite
+uranus.png ; 4 ; Uranus
+pluton.jpg ; 4 ; Pluto
+barometre.jpg ; 4 ; barometer
+neptune.png ; 5 ; Neptune
+cratere.jpg ; 5 ; crater
+galaxie-d-andromede.jpg ; 5 ; Andromeda|Andromeda Galaxy
+astrolabe.jpg ; 5 ; astrolabe
+adn.png ; 5 ; DNA
+sismographe.jpg ; 5 ; seismograph
+phobos.jpg ; 5 ; Phobos
+pendule-de-foucault.jpg ; 5 ; Foucault pendulum|pendulum
+
+## en_pho_vetements | Clothes and accessories | pho_vetements | quotidien
+chapeau.jpg ; 1 ; hat
+chaussette.jpg ; 1 ; sock|socks
+lunettes.jpg ; 1 ; glasses|spectacles
+echarpe.jpg ; 1 ; scarf
+parapluie.jpg ; 1 ; umbrella|brolly
+tee-shirt.jpg ; 1 ; T-shirt|tee shirt
+pantalon.jpg ; 1 ; trousers|pants
+robe.jpg ; 1 ; dress
+casquette.jpg ; 2 ; cap|baseball cap
+cravate.jpg ; 2 ; tie
+gants.jpg ; 2 ; gloves|glove
+bottes.jpg ; 2 ; boots|wellies|wellington boots
+ceinture.jpg ; 2 ; belt
+short.jpg ; 2 ; shorts
+pull.jpg ; 2 ; jumper|sweater|pullover
+jupe.jpg ; 2 ; skirt
+n-ud-papillon.jpg ; 3 ; bow tie
+bonnet.jpg ; 3 ; beanie|woolly hat|bobble hat
+sandales.jpg ; 3 ; sandals|sandal
+montre.jpg ; 3 ; watch
+kilt.jpg ; 3 ; kilt
+tablier.jpg ; 3 ; apron
+pyjama.jpg ; 3 ; pyjamas|pajamas
+cape.jpg ; 3 ; cape|cloak
+bretelles.jpg ; 4 ; braces|suspenders
+beret.jpg ; 4 ; beret
+mocassins.jpg ; 4 ; moccasins|loafers
+kimono.jpg ; 4 ; kimono
+sabots.jpg ; 4 ; clogs
+salopette.jpg ; 4 ; dungarees|overalls
+sombrero.jpg ; 4 ; sombrero
+tutu.jpg ; 4 ; tutu
+haut-de-forme.jpg ; 5 ; top hat
+espadrilles.jpg ; 5 ; espadrilles
+poncho.jpg ; 5 ; poncho
+eventail.jpg ; 5 ; fan
+monocle.jpg ; 5 ; monocle
+jabot.jpg ; 5 ; jabot|ruffle
+fez.jpg ; 5 ; fez
+sari.jpg ; 5 ; sari
+
+## en_pho_insectes | Insects | pho_insectes | animaux
+abeille.jpg ; 1 ; bee|honeybee
+papillon.jpg ; 1 ; butterfly
+coccinelle.jpg ; 1 ; ladybird|ladybug
+fourmi.jpg ; 1 ; ant
+mouche.jpg ; 1 ; fly|housefly
+cafard.jpg ; 1 ; cockroach
+grillon.jpg ; 1 ; cricket
+criquet.jpg ; 1 ; grasshopper|locust
+libellule.jpg ; 2 ; dragonfly
+moustique.jpg ; 2 ; mosquito|gnat
+sauterelle.jpg ; 2 ; bush cricket|katydid|grasshopper
+guepe.jpg ; 2 ; wasp
+chenille.jpg ; 2 ; caterpillar
+phasme.jpg ; 2 ; stick insect
+frelon.jpg ; 2 ; hornet
+pou.jpg ; 2 ; louse|head louse|nit
+mante-religieuse.jpg ; 3 ; praying mantis|mantis
+luciole.jpg ; 3 ; firefly|glow-worm
+bourdon.jpg ; 3 ; bumblebee|bee
+puce.jpg ; 3 ; flea
+scarabee.jpg ; 3 ; beetle|scarab
+bousier.jpg ; 3 ; dung beetle
+lucane.jpg ; 3 ; stag beetle
+charancon.jpg ; 3 ; weevil
+cigale.jpg ; 4 ; cicada
+perce-oreille.jpg ; 4 ; earwig
+puceron.jpg ; 4 ; aphid|greenfly
+termite.jpg ; 4 ; termite
+hanneton.jpg ; 4 ; cockchafer|maybug
+paon-du-jour.jpg ; 4 ; peacock butterfly|peacock
+taon.jpg ; 4 ; horsefly|cleg
+carabe.jpg ; 4 ; ground beetle
+gendarme.jpg ; 5 ; firebug
+doryphore.jpg ; 5 ; Colorado beetle|potato beetle
+cetoine.jpg ; 5 ; rose chafer
+punaise.jpg ; 5 ; shield bug|stink bug
+ephemere.jpg ; 5 ; mayfly
+fourmilion.jpg ; 5 ; antlion
+gyrin.jpg ; 5 ; whirligig beetle
+criocere.jpg ; 5 ; lily beetle
