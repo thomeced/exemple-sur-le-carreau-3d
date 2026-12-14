@@ -118,6 +118,56 @@ const ANIM_TYPE={
   assoc:['Un mot va apparaître, et la règle est simple : {consigne} Pas le temps de réfléchir !'],
   silhouette:['Une forme va apparaître à l’écran : c’est un pays, vu du ciel, sans aucun nom. À vous de le reconnaître !']
 };
+/* Édition Pro (story 11.6) : répliques en plus, par étape et par groupe ([1re réplique, 2e réplique]), ajoutées devant
+   les répliques habituelles quand l'édition de l'écran est Pro (PACK, calé sur gs.pack). Jamais en Famille.
+   Humour sur les situations de bureau, jamais sur des personnes. Pour « avant », le 2e groupe s'ajoute à la phrase du type. */
+const ANIM_PRO={
+  prep:[[
+    'Bonsoir et bienvenue dans l’édition Pro de Sur le carreau ! Ce soir, pas de petits des animaux : du jargon, des mails et des réunions. Une journée normale, mais avec un chrono.',
+    'Bienvenue à cette réunion que personne n’a demandée : Sur le carreau, édition Pro ! Ordre du jour : s’éliminer entre collègues, dans la bonne humeur.'
+  ],[
+    'Rappel des règles, pour ceux qui n’ont pas lu le mail : on attaque un voisin, dans SA catégorie, quarante secondes chacun.',
+    'Ce qui se passe sur le carreau reste sur le carreau : rien de ce soir ne sera retenu à l’entretien annuel.'
+  ]],
+  attente:[[
+    'Le plateau est allumé, l’open space est prêt. Petit tour de table : prénom et catégorie, on n’est pas en séminaire !'
+  ],[
+    'Pas de blocage ? Alors on y va : lancez le tirage !'
+  ]],
+  choix:[[
+    '{ch}, prenez le lead : qui challengez-vous parmi {foes} ?'
+  ],[
+    'On n’attaque pas un collègue, on saisit une opportunité.'
+  ]],
+  choixSol:[[],[
+    'Continuer ou retourner sur le sol ? Vous pouvez aussi proposer de « reprogrammer ». Non ? Dommage.'
+  ]],
+  or:[[],[
+    'Trois duels d’affilée : ça s’appelle dépasser ses objectifs. La case d’or, c’est votre prime.'
+  ]],
+  dernier:[[],[
+    'Plus que deux : arbitrage final. Pas de comité, pas d’escalade, juste quarante secondes.'
+  ]],
+  defi:[[],[
+    'C’est un sujet. On le traite maintenant, en quarante secondes, sans point de suivi.'
+  ]],
+  avant:[[],[
+    'Petit point rapide de quarante secondes chacun. Pas de slides, pas de questions diverses.'
+  ]],
+  fin:[[
+    '{win} a livré ! Dans les temps, et sans dépasser le budget.'
+  ],[
+    '{lose}, merci pour votre contribution. On garde ça en tête.'
+  ]],
+  tirage:[[],[
+    'Le hasard tranche. Comme en comité, mais en plus rapide.'
+  ]],
+  sacre:[[
+    'Livré en production, et sans régression ! {win}, vous êtes le grand vainqueur de Sur le carreau, édition Pro !'
+  ],[
+    'Merci à tous pour cette réunion très productive. Le compte rendu suivra. Ou pas.'
+  ]]
+};
 /* Étape de l'animation et valeurs des modèles, d'après l'état reçu de l'écran du jeu.
    null = rien à dire (pas de partie, ou compte à rebours et duel en cours). */
 function animCtx(){
@@ -165,6 +215,12 @@ function animLignes(c){
   const e=ANIM[c.k];if(!e)return[];
   const grp=[e[0],e[1]===null?(ANIM_TYPE[c.type]||[]):e[1]];
   if(c.suite&&ANIM[c.suite])grp[1]=ANIM[c.suite][0]; // case d'or : l'annonce passe d'abord, puis le choix habituel
+  // Édition Pro (story 11.6) : répliques Pro devant les habituelles (pour une suite, celles de la 1re réplique de la suite).
+  if(typeof PACK!=='undefined'&&PACK==='pro'){
+    const p=ANIM_PRO[c.k]||[],ps=c.suite&&ANIM_PRO[c.suite]?ANIM_PRO[c.suite][0]:null;
+    grp[0]=(p[0]||[]).concat(grp[0]||[]);
+    grp[1]=(ps||p[1]||[]).concat(grp[1]||[]);
+  }
   const out=[];
   for(const p of grp){
     const ok=(p||[]).map(m=>animFill(m,c)).filter(Boolean);if(!ok.length)continue;
@@ -261,11 +317,19 @@ const ANIM_SCRIPT=[
   ['12. La clôture',[
     ['q','C’est la fin de cette partie de Sur le carreau. Merci à nos candidats, merci à notre arbitre, et merci au public, qui a crié juste ce qu’il fallait. Revanche dans cinq minutes pour ceux qui ont des comptes à régler ! Bonne soirée à tous… et à bientôt sur le carreau !']]]
 ];
+// Édition Pro (story 11.6) : une partie de plus à la fin du script, seulement quand l'écran est en Pro.
+const ANIM_SCRIPT_PRO=['13. Édition Pro',[
+  ['p','Quand l’écran est en édition Pro, l’encadré « À dire » ajoute ces répliques aux habituelles. Humour sur les situations de bureau, jamais sur un collègue.'],
+  ['q',ANIM_PRO.prep[0][0]],['q',ANIM_PRO.prep[1][1]],
+  ['ul',[ANIM_PRO.attente[1][0],ANIM_PRO.choix[1][0],ANIM_PRO.avant[1][0],ANIM_PRO.defi[1][0],ANIM_PRO.or[1][0],ANIM_PRO.tirage[1][0],ANIM_PRO.fin[1][0].replace('{lose}','[Prénom]')]],
+  ['q',ANIM_PRO.sacre[0][0].replace('{win}','[Prénom]')],['q',ANIM_PRO.sacre[1][0]]]];
 const SCRIPT={ouvert:false,retour:null,fait:false};
 function scriptConstruire(){
-  if(SCRIPT.fait)return;SCRIPT.fait=true;
+  const ed=typeof PACK!=='undefined'?PACK:'famille';
+  if(SCRIPT.fait===ed)return;SCRIPT.fait=ed;
   const b=$('rscbody'),el=(t,x,cl)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(cl)e.className=cl;return e};
-  for(const[titre,blocs]of ANIM_SCRIPT){
+  b.textContent='';
+  for(const[titre,blocs]of ed==='pro'?ANIM_SCRIPT.concat([ANIM_SCRIPT_PRO]):ANIM_SCRIPT){
     const s=el('section');s.append(el('h3',titre));
     for(const[t,x]of blocs){
       if(t==='ul'){const u=el('ul');x.forEach(l=>u.append(el('li',l)));s.append(u)}

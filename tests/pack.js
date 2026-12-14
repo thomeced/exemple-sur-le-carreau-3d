@@ -103,6 +103,14 @@ lancer('pack',async env=>{
   attendu(!r.cats.includes('perso_test')&&!r.spec.includes('perso_test'),'Catégorie perso visible en Pro');
   attendu(r.size==='2','Taille : '+r.size);
 
+  etape('répliques Pro dans « À dire » (story 11.6)');
+  let vuPro=false;
+  for(let i=0;i<4&&!vuPro;i++){
+    vuPro=await regie.evaluate(()=>{const t=document.getElementById('ranl').textContent;return ANIM_PRO.prep.flat().some(m=>t.includes(m.slice(0,30)))});
+    if(!vuPro)await regie.click('#ranext');
+  }
+  attendu(vuPro,'Aucune réplique Pro proposée pendant la préparation en Pro');
+
   etape('spécialités par édition');
   await regie.click('#gnbtn');
   await regie.fill('#gn0','Léa');await regie.dispatchEvent('#gn0','change');
