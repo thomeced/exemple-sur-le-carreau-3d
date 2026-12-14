@@ -661,3 +661,88 @@
 5|distance de sécurité|intervalle obligatoire|interdiction de circuler sans intervalle > File:France road sign B17.svg
 5|chaînes à neige obligatoires|chaînes obligatoires|équipements spéciaux obligatoires > File:France road sign B26.svg
 5|tramway|traversée de voies de tramway|passage de tramway > File:France road sign A9.svg
+## pro_objets | Les objets du bureau | P18
+# Story 11.5 : édition Pro (clés pro_*, versées dans CATEGORIES_PHOTOS_PRO par tools/photos-js.py, jamais en Famille).
+# Homonymes à surveiller à la relecture : trombone (instrument), punaise (insecte), massicot (minéral), fontaine.
+1|agrafeuse > Agrafeuse
+1|trombone > Trombone (papeterie)
+1|ciseaux > Ciseaux
+1|stylo à bille|stylo > Stylo à bille
+1|calculatrice > Calculatrice
+1|Post-it|note autocollante > Post-it
+1|classeur > Classeur (papeterie)
+1|ordinateur portable > Ordinateur portable
+2|perforatrice|perforateur > Perforatrice (bureau)
+2|tableau blanc > Tableau blanc
+2|paperboard|tableau de conférence > Tableau de conférence
+2|clé USB > Clé USB
+2|casque audio > Casque audio
+2|machine à café|machine à expresso > Machine à expresso
+2|multiprise > Multiprise
+2|tapis de souris > Tapis de souris
+3|broyeuse|destructeur de documents > Destructeur de documents
+3|plastifieuse > Plastifieuse
+3|tampon encreur > Tampon encreur
+3|vidéoprojecteur > Vidéoprojecteur
+3|fontaine à eau > Fontaine réfrigérée
+3|punaise > Punaise (fourniture)
+3|fauteuil de bureau > Chaise de bureau
+3|webcam > Webcam
+4|massicot > Massicot (papeterie)
+4|dévidoir de ruban adhésif|dévidoir > Dévidoir de ruban adhésif
+4|relieuse > Relieuse (machine)
+4|pèse-lettre > Pèse-lettre
+4|sous-main > Sous-main
+4|corbeille à papier > Corbeille à papier
+4|tampon dateur|dateur > Tampon dateur
+4|téléphone de bureau|téléphone fixe > Téléphone fixe
+5|étiqueteuse > Étiqueteuse
+5|Rolodex|fichier rotatif > Rolodex
+5|pince double clip > Pince double clip
+5|boîte d'archives > Boîte d'archives
+5|attache parisienne > Attache parisienne
+5|porte-copie > Porte-copie
+5|dégrafeuse > Dégrafeuse
+5|repose-pieds > Repose-pieds
+## pro_musee | Musée de l'informatique | P18
+# Story 11.5 : édition Pro. Marques autorisées, mais l'objet en photo, pas un logo seul (BlackBerry, iPod, Game Boy).
+1|disquette > Disquette
+1|Minitel > Minitel
+1|Game Boy > Game Boy
+1|Tamagotchi > Tamagotchi
+1|CD-ROM|CD > CD-ROM
+1|écran cathodique > Moniteur à tube cathodique
+1|souris à boule > Souris (informatique)
+1|Nokia 3310 > Nokia 3310
+2|modem > Modem
+2|machine à écrire > Machine à écrire
+2|télécopieur|fax > Télécopie
+2|BlackBerry > BlackBerry Curve
+2|iPod > iPod Classic
+2|PalmPilot|assistant personnel > Palm Pilot
+2|rétroprojecteur > Rétroprojecteur
+2|imprimante matricielle > Imprimante matricielle
+3|carte perforée > Carte perforée
+3|bande magnétique > Bande magnétique
+3|Macintosh 128K|premier Macintosh > Macintosh 128K
+3|Commodore 64 > Commodore 64
+3|Amstrad CPC 464 > Amstrad CPC 464
+3|Thomson MO5 > Thomson MO5
+3|Atari ST > Atari ST
+3|lecteur Zip > Iomega Zip
+4|ENIAC > ENIAC
+4|IBM PC > IBM PC
+4|Apple II > Apple II
+4|Altair 8800 > Altair 8800
+4|Osborne 1|premier ordinateur portable > Osborne 1
+4|borne Pong|Pong > Pong
+4|TRS-80 > TRS-80
+4|ZX81 > ZX81
+5|machine Enigma|Enigma > Enigma (machine)
+5|Colossus > Colossus (ordinateur)
+5|UNIVAC I > UNIVAC I
+5|mémoire à tores de ferrite|mémoire à tores > Mémoire à tores magnétiques
+5|Xerox Alto > Xerox Alto
+5|Cray-1 > Cray-1
+5|Pascaline > Pascaline
+5|métier Jacquard > Métier Jacquard

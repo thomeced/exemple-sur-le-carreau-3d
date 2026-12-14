@@ -45,11 +45,13 @@ lancer('pack',async env=>{
   await regie.setViewportSize({width:390,height:844});
   const cat=await jeu.evaluate(()=>({
     pro:catalogue('pro').sort(),famille:catalogue('famille'),pack:PACK,
+    // Attendu : packs/pro.js et les photos Pro de photos.js (story 11.5), plus les 2 catégories de test.
+    attendu:Object.keys(CATEGORIES_PRO).filter(k=>k.startsWith('pro_')).concat(Object.keys(typeof CATEGORIES_PHOTOS_PRO==='undefined'?{}:CATEGORIES_PHOTOS_PRO)).sort(),
     dom:catalogue('pro').map(k=>[k,domaineDe(k)]),sans:hasCat('sans_prefixe'),
     domPro:Object.keys(DOMAINES_PRO)
   }));
   attendu(cat.pack==='famille','Édition par défaut : '+cat.pack);
-  attendu(cat.pro.length===18&&cat.pro.every(k=>k.startsWith('pro_'))&&cat.pro.includes('pro_t1')&&cat.pro.includes('pro_t2'),'Catalogue Pro : '+cat.pro);
+  attendu(JSON.stringify(cat.pro)===JSON.stringify(cat.attendu)&&cat.pro.includes('pro_t1')&&cat.pro.includes('pro_t2'),'Catalogue Pro : '+cat.pro+' / attendu : '+cat.attendu);
   attendu(!cat.famille.some(k=>k.startsWith('pro_'))&&cat.famille.length>=50,'Le catalogue Famille contient des catégories Pro');
   attendu(!cat.sans,'Une clé sans « pro_ » est entrée dans le pack');
   attendu(cat.dom.every(([k,d])=>cat.domPro.includes(d)),'Domaines du pack : '+JSON.stringify(cat.dom));
@@ -99,7 +101,7 @@ lancer('pack',async env=>{
     note:document.getElementById('pnote').textContent,cats:[...document.getElementById('cat').options].map(o=>o.value),
     spec:[...document.querySelectorAll('#gs0 option[data-l]')].map(o=>o.value),size:document.getElementById('gsize').value}));
   attendu(r.pick.length===4&&r.pick.every(k=>k.startsWith('pro_')),'Tirage Pro : '+r.pick);
-  attendu(r.pool.every(k=>k.startsWith('pro_'))&&r.cats.every(k=>k.startsWith('pro_'))&&r.spec.every(k=>k.startsWith('pro_'))&&r.spec.length===18,'Listes hors du pack : '+JSON.stringify(r));
+  attendu(r.pool.every(k=>k.startsWith('pro_'))&&r.cats.every(k=>k.startsWith('pro_'))&&r.spec.every(k=>k.startsWith('pro_'))&&r.spec.length===cat.pro.length,'Listes hors du pack : '+JSON.stringify(r));
   attendu(!r.cats.includes('perso_test')&&!r.spec.includes('perso_test'),'Catégorie perso visible en Pro');
   attendu(r.size==='2','Taille : '+r.size);
 
