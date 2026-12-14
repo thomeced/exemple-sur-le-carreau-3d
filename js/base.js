@@ -24,7 +24,7 @@ if(LITE)document.documentElement.classList.add('lite');
    « assoc » (association) et « silhouette » (pays, story 8.4). Chaque élément est ramené à [clé unique, "réponse|variante", niveau, {img, thumb} pour une
    photo, {clues} pour des indices, {env} pour un titre à l'envers, {aso} pour une association, {sil} pour une silhouette]. Pour un mot à trous,
    ce que voient les joueurs est calculé à chaque tirage (lettres cachées au hasard). */
-const TYPES=(window.SLC_PERSO&&SLC_PERSO.TYPES)||{emoji:{nom:'Images',consigne:'Nommez ce que montre l’image.'}};
+const TYPES=(window.SLC_PERSO&&SLC_PERSO.TYPES)||{emoji:{get nom(){return T('type.emoji.nom')},get consigne(){return T('type.emoji.consigne')}}};
 const typeName=t=>t&&t!=='emoji'&&TYPES[t]?TYPES[t].nom:'';
 // Consigne à annoncer pour une catégorie (DATA[k]) : la sienne si elle en a une (story 8.1), sinon celle de son type.
 const consigneDe=c=>c&&c.consigne||(TYPES[c&&c.type]||TYPES.emoji).consigne;
@@ -101,7 +101,7 @@ addCats(typeof CATEGORIES_PHOTOS_PRO==='undefined'?null:CATEGORIES_PHOTOS_PRO,'p
    En Pro : seulement les catégories du pack (DATA[k].pack === 'pro'), donc ni les catégories Famille ni les perso.
    Écran du jeu : édition retenue sur l'appareil (localStorage slc-pack, « famille » par défaut), ?pack=pro ou
    ?pack=famille l'impose et la retient. Régie : elle suit l'écran auquel elle est reliée (gs.pack), sans rien retenir. */
-const PACKS={famille:'Famille',pro:'Pro'};
+const PACKS={get famille(){return T('edition.famille')},get pro(){return T('edition.pro')}};
 const PACK_PARAM=/[?&]pack=(famille|pro)(&|$)/.exec(location.search);
 let PACK=(()=>{
   if(location.hash.startsWith('#arbitre'))return'famille';

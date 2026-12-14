@@ -148,6 +148,22 @@ Demande de Ced du 13 décembre 2026 : jouer à 12. Grille 4 colonnes × 3 rangs,
 |---|---|---|---|
 | [12.1](12.1-grille-12-joueurs.md) | Grille 4×3 (12 joueurs) : configuration, plateau, régie | — | En revue |
 
+## E13 Édition anglaise
+Idée de Ced du 9 décembre 2026, cadrée le 14/12 (plan `plans/epic-13-edition-anglaise.md` du projet claude.ai) : jouer une soirée entière en anglais avec la famille anglaise. Décisions de Ced (13.1, 14/12) : interface et contenu traduits, langue de la régie distincte de celle de l'écran, anglais britannique (orthographe américaine en variante), nom « Sur le carreau » gardé en v1, Pro et catégories perso hors périmètre, lot 1 de 20 catégories, relecture par Ced. Ordre : 13.2 → 13.3 → 13.4, puis contenu (13.5, 13.6), test réel (13.10), lot 2 (13.7), finitions (13.8, 13.9).
+
+| Story | Titre | Dépend de | Statut |
+|---|---|---|---|
+| 13.1 | Décisions de cadrage (Ced) | — | Faite (14/12) |
+| [13.2](13.2-textes-interface.md) | Textes de l'interface regroupés dans `js/textes.js` (français seulement, comportement identique) | — | En revue (PR #85) |
+| 13.3 | Moteur de langue (écran, régie, `?lang=`, catalogue par langue) | 13.2 | Brouillon |
+| 13.4 | Interface en anglais (`TXT.en`) | 13.3 | Brouillon |
+| 13.5 | Contenu, lot 1 (20 catégories) | 13.3 | Brouillon |
+| 13.6 | Photos en anglais et UK road signs | 13.3 | Brouillon |
+| 13.7 | Contenu, lot 2 | 13.5 | Brouillon |
+| 13.8 | Aide à l'animation en anglais | 13.4 | Brouillon |
+| 13.9 | Nom et logo (facultatif) | — | Brouillon |
+| 13.10 | Test réel avec la famille anglaise (Ced) | 13.5, 13.6 | Brouillon |
+
 ## Ordre de passage
 0.1 → 0.2 → 0.3 → 1.1 → 1.2 → 1.3 → 1.4 → E2 → E3 (3.1 seule) → E4.
 Les stories 1.4 et 0.3 sont indépendantes et peuvent être glissées plus tôt.

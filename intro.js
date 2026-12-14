@@ -79,7 +79,7 @@
   const KEY='slc-intro-son';
   const getPref=()=>{try{return localStorage.getItem(KEY)!=='0'}catch(e){return true}}; // musique par défaut (story 2.9), sauf si coupée à la main
   const setPref=v=>{try{localStorage.setItem(KEY,v?'1':'0')}catch(e){}};
-  function showSnd(on){if(!sndBtn)return;sndBtn.setAttribute('aria-pressed',on?'true':'false');sndBtn.textContent=on?'🔊 Son':'🔇 Son';sndBtn.setAttribute('aria-label',on?'Couper le son':'Activer le son')}
+  function showSnd(on){if(!sndBtn)return;sndBtn.setAttribute('aria-pressed',on?'true':'false');sndBtn.textContent=on?T('intro.son.on'):T('intro.son.off');sndBtn.setAttribute('aria-label',on?T('intro.son.couper'):T('intro.son.activer'))}
   function fadeOut(ms){
     if(!audio||audio.paused)return;const a=audio,v0=a.volume,s=performance.now();
     const f=()=>{const k=Math.min(1,(performance.now()-s)/ms);a.volume=v0*(1-k);if(k<1)requestAnimationFrame(f);else{a.pause();a.volume=1}};f();
@@ -283,7 +283,7 @@
       '</div>'+
       '<div class="slci-vign" aria-hidden="true"></div>'+
       '<div class="slci-black" aria-hidden="true"></div>'+
-      '<div class="slci-ctrl">'+(MUSIC?'<button type="button" class="slci-snd" aria-pressed="false">🔇 Son</button>':'')+'<button type="button" class="slci-skip">Passer l’intro</button></div>';
+      '<div class="slci-ctrl">'+(MUSIC?'<button type="button" class="slci-snd" aria-pressed="false">'+T('intro.son.off')+'</button>':'')+'<button type="button" class="slci-skip">'+T('intro.passer')+'</button></div>';
     document.body.appendChild(box);
     box.querySelector('.slci-skip').onclick=end;
     sndBtn=box.querySelector('.slci-snd');if(sndBtn){sndBtn.onclick=toggleSnd;showSnd(false);mkAudio()}

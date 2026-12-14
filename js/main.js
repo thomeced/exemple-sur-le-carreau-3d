@@ -1,8 +1,9 @@
 // Sur le carreau : démarrage, chargé en dernier (régie ou écran du jeu selon l'adresse).
+textesAppliquer(); // textes du balisage dans la langue en cours (js/textes.js, story 13.2)
 if(isArb){
   document.documentElement.classList.add('slc-arb');
   ['lead','toedit','tocredits','tophone'].forEach(id=>$(id).hidden=true);
-  $('sh1').textContent='Préparez la partie'; // story 5.4
+  $('sh1').textContent=T('prep.titre'); // story 5.4
   $('arb').insertBefore($('setup'),$('rl'));
   show('arb');
   let saved='';try{saved=localStorage.getItem('slc-arb-code')||''}catch(e){}

@@ -99,7 +99,7 @@ async function link(code,role,onmsg,onstat){
   },close(){closed=true;clearInterval(timer);arreter();try{if(bc)bc.close()}catch(e){}try{if(room)room.leave()}catch(e){}try{if(peer)peer.destroy()}catch(e){}conns=[]}}
 }
 const linkMsg=(mode,st)=>{
-  if(mode==='claude')return'Liaison entre appareils : active';
-  if(mode==='peer')return{ok:'Liaison entre appareils : active',wait:'Liaison entre appareils : prête, en attente de l’arbitre',search:'Liaison entre appareils : recherche de l’écran… vérifiez le code, et que le téléphone est sur le même wifi que l’écran',down:'Liaison entre appareils : interrompue, nouvelle tentative…',blocked:'Jeu trouvé, mais la connexion directe n’aboutit pas (réseau bloquant) : essayez le même wifi pour les deux appareils'}[st]||'Liaison entre appareils : connexion…';
-  return'Liaison entre appareils : indisponible (seuls les onglets du même navigateur se voient)';
+  if(mode==='claude')return T('liaison.ok');
+  if(mode==='peer')return{ok:T('liaison.ok'),wait:T('liaison.wait'),search:T('liaison.search'),down:T('liaison.down'),blocked:T('liaison.blocked')}[st]||T('liaison.connexion');
+  return T('liaison.locale');
 };

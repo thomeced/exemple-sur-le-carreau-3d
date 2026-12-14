@@ -32,6 +32,7 @@ node tests/douze.js
 node tests/liaison.js
 node tests/pack.js
 node tests/raccourcis.js
+node tests/textes.js
 ```
 
 Chaque test sert lui-même le dépôt (`python3 -m http.server` sur un port libre), affiche `OK …` ou `ÉCHEC …` avec la raison, et rend un code de sortie 0 ou 1. `VERBEUX=1 node tests/regie.js` affiche les étapes, pour voir où un test bloque.
@@ -67,6 +68,7 @@ Chaque test sert lui-même le dépôt (`python3 -m http.server` sur un port libr
 | `pack.js` | Éditions Famille et Pro (story 11.2), écran en 1920×1080 et régie en 390×844, avec 2 catégories de test ajoutées à `packs/pro.js` servi par le test (et une clé sans `pro_`, ignorée) : catalogue Pro séparé de la Famille, domaines du pack, chaque catégorie du pack préparée en duel simple (story 11.3) ; une réplique Pro dans « À dire » sur la régie en Pro (story 11.6) ; bascule « Édition » de l'accueil (Famille par défaut, ≥ 28 px, sans défiler, ni badge ni message) ; « Pro » choisi sur la régie : appliqué et retenu par l'écran (`slc-pack`), badges, tirage neuf, listes (ajout, spécialistes, duel simple) limitées au pack, catégorie perso cachée puis de retour en Famille ; spécialités par édition et noms communs (`slc-joueurs`) ; `applyCfg` refuse une autre édition et une catégorie hors de l'édition ; partie Pro 2×2 depuis la régie : bascules grisées, message, changement refusé (régie et écran), puis de nouveau possible après « Arrêter la partie » ; choix sur l'écran suivi par la régie ; `?pack=pro`, rechargement, `?pack=famille` ; reprise de l'ancien format de `slc-joueurs`. | ~5 s |
 | `raccourcis.js` | Raccourcis clavier en touches (story 11.4), écran en 1920×1080 et régie en 390×844 : lecture du texte (`SLC_PERSO.touches` : touche simple, « Ctrl (⌘) », « Alt + Tab (⌘ + Tab) », touche de plusieurs mots) ; champ `affichage` ignoré hors association ou avec une autre valeur (avertissement) ; les 40 raccourcis sur l'écran du duel (une tuile par touche, ligne Mac, rien hors du grand écran, aucune touche coupée, 48 px de texte au moins), aussi en mode allégé ; « Sigles du métier » inchangé ; duel réel depuis la régie : consigne annoncée, touches dans la vignette, dans son cadre, même élément que l'écran. | ~5 s |
 | `serveur.js` | Pas un test : utilitaire commun (serveur local, navigateur, collecte des erreurs, ouverture de l'écran et de la régie reliée). | |
+| `textes.js` | Textes de l'interface (story 13.2) : aucune clé en double dans `js/textes.js` ; chaque clé de `T('…')`, `TB('…')`, `data-t` et `data-ta` (dans `index.html`, `perso.js`, `sons.js`, `intro.js`, `js/*.js`) existe dans `TXT.fr`, et chaque texte de `TXT.fr` sert quelque part ; `index.html` garde le texte français de chaque `data-t` (`textesAppliquer()` passé sur la page envoyée par le serveur ne change rien, sur l'écran et sur la régie) ; `AIDE_TXT`, `ANIM`, `ANIM_TYPE`, `ANIM_SCRIPT`, `ANIM_SCRIPT_PRO`, `TYPES` et `PACKS` se lisent, constantes remplies ; `T()` remplace ses paramètres et laisse les autres. Une clé inconnue fait un `console.error`, donc échouer tous les tests. | ~1 s |
 
 Les deux tests **échouent à la moindre erreur JavaScript ou `console.error`**, dans l'écran comme dans la régie.
 

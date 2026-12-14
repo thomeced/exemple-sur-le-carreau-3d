@@ -77,7 +77,7 @@ function gboardBuild(tg){
       w:(co[1][0]-co[0][0]+co[2][0]-co[3][0])/2,h:co[3][1]-co[0][1]}; // largeur et hauteur de la case à l'écran
   });
   box.textContent='';
-  const M=Math.round(Wd*.03),svg=sv('svg',{viewBox:(-M)+' '+(-M)+' '+(Wd+2*M)+' '+(Ht+2*M),role:'group','aria-label':'Plateau de jeu'},box);
+  const M=Math.round(Wd*.03),svg=sv('svg',{viewBox:(-M)+' '+(-M)+' '+(Wd+2*M)+' '+(Ht+2*M),role:'group','aria-label':T('plateau.aria')},box);
   // Allumage (story 7.1) : liseré pas encore tracé (goff), puis liseré qui « respire » une fois le plateau allumé (gresp).
   svg.setAttribute('class',G.lit===false&&!G.litTrace?'goff':G.lit===false?'gtrace':!G.draw&&!G.over?'gresp':'');
   const defs=sv('defs',{},svg);
@@ -133,7 +133,7 @@ function gpaint(own){
   const near=V0.Wd/G.size,base=Math.min(48,near*.115);
   G.cells.forEach((c,i)=>{
     const o=own(i);
-    V0.zones[i].setAttribute('aria-label',G.players[o].name+', '+DATA[G.cells[o].cat].label+(G.players[o].gold?', case d’or':'')+(V0.zones[i].classList.contains('t')?', adversaire possible':''));
+    V0.zones[i].setAttribute('aria-label',G.players[o].name+', '+DATA[G.cells[o].cat].label+(G.players[o].gold?T('plateau.case.or'):'')+(V0.zones[i].classList.contains('t')?T('plateau.case.adversaire'):''));
     if(o!==i)return;
     const C=V0.cells[i],k=Math.pow(C.w/near,.6),max=C.w*.84;
     const cp=Math.max(11,Math.min(C.h*.17,base*.68*k)),cat=gwrap(DATA[c.cat].label,cp,500,max,2);
@@ -269,7 +269,7 @@ function gallumageStop(){
 function gtirage(pool,fresh,ouv){
   const g0=G,pick=pool[Math.floor(Math.random()*pool.length)],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   G.draw=true;G.drawOpen=ouv;G.drawFresh=fresh;G.sel=null;gridRender();
-  const V0=GV,T=reduce?600:6000,H=2000,t0=performance.now();
+  const V0=GV,DUREE=reduce?600:6000,H=2000,t0=performance.now();
   const cellsOf=o=>G.cells.map((c,i)=>c.owner===o?i:-1).filter(i=>i>=0);
   const paint=(o,col)=>cellsOf(o).forEach(i=>{const z=V0.zones[i];z.style.transition='none';z.setAttribute('fill',col)});
   const clear=()=>V0.zones.forEach((z,i)=>{z.style.transition='none';z.setAttribute('fill',G.players[G.cells[i].owner].gold?GC.gold:GC.base)});
@@ -279,7 +279,7 @@ function gtirage(pool,fresh,ouv){
     if(!alive())return;
     clear();paint(pick,GC.pick);cellsOf(pick).forEach(i=>V0.zones[i].classList.add('pick'));
     V0.E.forEach(e=>{const a=e.a>=0&&G.cells[e.a].owner===pick,b=e.b>=0&&G.cells[e.b].owner===pick;e.ol.classList.toggle('on',a!==b)});
-    $('gtitle').textContent=G.players[pick].name+(ouv?' commence !':' prend la main !');
+    $('gtitle').textContent=T(ouv?'tirage.commence':'tirage.main',{nom:G.players[pick].name});
     aideBandeau([ouv?AIDE_TXT.bandeau.commence:AIDE_TXT.bandeau.main,G.players[pick].name]);
     if(typeof gsSend==='function')gsSend();
     snd('impact');
@@ -287,8 +287,8 @@ function gtirage(pool,fresh,ouv){
   };
   const step=()=>{
     if(!alive())return;
-    const el=performance.now()-t0;if(el>=T)return land();
-    if(reduce){G.drawT=setTimeout(step,T-el);return} // mouvement réduit : pas de clignotement, la phrase du tirage reste 0,6 s
+    const el=performance.now()-t0;if(el>=DUREE)return land();
+    if(reduce){G.drawT=setTimeout(step,DUREE-el);return} // mouvement réduit : pas de clignotement, la phrase du tirage reste 0,6 s
     clear();
     const n=pool.length>3&&Math.random()<.35?2:1,lit=[];
     for(let m=0;m<n;m++){
@@ -296,15 +296,15 @@ function gtirage(pool,fresh,ouv){
       lit.push(o);paint(o,GC.flash[Math.floor(Math.random()*GC.flash.length)]);
     }
     last=lit[0];snd(k++%2?'tock':'tick');
-    const p=el/T;G.drawT=setTimeout(step,75+185*p*p);
+    const p=el/DUREE;G.drawT=setTimeout(step,75+185*p*p);
   };
   step();
 }
 function gbtn(txt,cls,fn){const b=document.createElement('button');b.type='button';b.textContent=txt;if(cls)b.className=cls;b.onclick=fn;return b}
 function gridRender(){
   const alive=G.players.filter(p=>p.alive).length,tg=G.over||G.draw||G.lit!==true?[]:gtargets();
-  $('gtitle').textContent=G.lit===false?'Le plateau s’allume…':G.lit==='attente'?'Le plateau est prêt':G.over?G.players[G.ch].name+' a conquis tout le sol !':G.draw?(G.drawOpen?'Tirage au sort : qui commence ?':'Retour sur le sol…'):G.players[G.ch].name+' choisit son adversaire';
-  $('ghint').textContent=G.lit!==true?'Présentez les joueurs, puis lancez le tirage au sort du premier attaquant.':G.over?'Toutes les cases lui appartiennent.':G.draw?(G.drawOpen?'Tirage au sort du premier attaquant parmi tous les candidats.':'Tirage au sort parmi les candidats '+(G.drawFresh?'qui n’ont pas encore joué.':'en lice.')):'Territoire de '+G.players[G.ch].name+' : '+(G.players[G.ch].gold?'jaune (case d’or)':'violet')+'. Adversaires possibles : bleu clair.'+G.players.filter((q,i)=>q.alive&&q.gold&&i!==G.ch).map(q=>' En jaune : '+q.name+' (case d’or).').join('');
+  $('gtitle').textContent=G.lit===false?T('plateau.allume'):G.lit==='attente'?T('plateau.pret'):G.over?T('plateau.conquis',{nom:G.players[G.ch].name}):G.draw?(G.drawOpen?T('tirage.qui'):T('tirage.sol')):T('plateau.choisit',{nom:G.players[G.ch].name});
+  $('ghint').textContent=G.lit!==true?T('plateau.presentez'):G.over?T('plateau.toutes'):G.draw?(G.drawOpen?T('tirage.legende.ouverture'):G.drawFresh?T('tirage.legende.frais'):T('tirage.legende.lice')):T(G.players[G.ch].gold?'plateau.legende.or':'plateau.legende',{nom:G.players[G.ch].name})+G.players.filter((q,i)=>q.alive&&q.gold&&i!==G.ch).map(q=>T('plateau.legende.jaune',{nom:q.name})).join('');
   if(G.sel==null)G.use.clear();else for(const q of G.use)if(q!==G.ch&&q!==G.sel)G.use.delete(q);
   // Sons (sons.js) : adversaire choisi, case d'or mise en jeu (+5 s), quel que soit l'endroit du choix (écran ou régie).
   if(G.sel!=null&&G.sel!==G.sndSel&&!G.draw&&!G.over)snd('select');G.sndSel=G.sel;
@@ -317,36 +317,36 @@ function gridRender(){
   gpaint(A?i=>A.cells.includes(i)?A.old:G.cells[i].owner:i=>G.cells[i].owner);
   if(A&&!G.hold)gcapture(A);
   const p=$('gpanel');p.textContent='';
-  const sol=()=>gdrawPool().pool.length?gbtn('Retourner sur le sol','alt',gdraw):null;
+  const sol=()=>gdrawPool().pool.length?gbtn(T('plateau.sol'),'alt',gdraw):null;
   if(G.lit!==true){
-    const t=document.createElement('p');t.textContent=G.lit===false?'Le plateau s’allume…':'Présentez les joueurs, puis lancez le tirage au sort du premier attaquant.';p.append(t);
-    if(G.lit==='attente'){const b=gbtn('🎲 Lancer le tirage','',gdrawOpen);b.id='gtirage';p.append(b)}
+    const t=document.createElement('p');t.textContent=G.lit===false?T('plateau.allume'):T('plateau.presentez');p.append(t);
+    if(G.lit==='attente'){const b=gbtn(T('tirage.lancer'),'',gdrawOpen);b.id='gtirage';p.append(b)}
   }else if(G.over){
-    p.append(gbtn('Nouvelle partie','',gnouvelle)); // fondu au noir et logo, puis préparation (story 7.3)
+    p.append(gbtn(T('partie.nouvelle'),'',gnouvelle)); // fondu au noir et logo, puis préparation (story 7.3)
   }else if(G.draw){
-    const t=document.createElement('p');t.textContent=G.drawOpen?'Tirage au sort du premier attaquant…':'Tirage au sort d’un candidat…';p.append(t);
+    const t=document.createElement('p');t.textContent=G.drawOpen?T('tirage.attaquant'):T('tirage.candidat');p.append(t);
   }else if(G.sel!=null){
     const a=G.players[G.ch],d=G.players[G.sel],t=document.createElement('p');
     const dc=DATA[G.cells[G.sel].cat];
-    t.textContent=a.name+' défie '+d.name+' en « '+dc.label+' »'+(typeName(dc.type)?' ('+typeName(dc.type).toLowerCase()+')':'')+'.';
+    t.textContent=typeName(dc.type)?T('plateau.defie.type',{a:a.name,b:d.name,cat:dc.label,type:typeName(dc.type).toLowerCase()}):T('plateau.defie',{a:a.name,b:d.name,cat:dc.label});
     p.append(t);
     // Case d'or : chaque détenteur concerné décide avant le duel s'il l'utilise.
     [G.ch,G.sel].forEach(q=>{
       if(!G.players[q].gold)return;
-      const on=G.use.has(q),b=gbtn((on?'★ ':'☆ ')+G.players[q].name+' utilise sa case d’or (+'+GOLD_SEC+' s)','alt',()=>{G.use.has(q)?G.use.delete(q):G.use.add(q);gridRender();const f=[...$('gpanel').querySelectorAll('button')].find(x=>x.dataset.q==q);if(f)f.focus()});
+      const on=G.use.has(q),b=gbtn((on?'★ ':'☆ ')+T('or.utilise',{nom:G.players[q].name,s:GOLD_SEC}),'alt',()=>{G.use.has(q)?G.use.delete(q):G.use.add(q);gridRender();const f=[...$('gpanel').querySelectorAll('button')].find(x=>x.dataset.q==q);if(f)f.focus()});
       b.dataset.q=q;b.setAttribute('aria-pressed',on?'true':'false');p.append(b);
     });
-    p.append(gbtn('Lancer le duel','',startGridDuel),gbtn('Changer d’adversaire','alt',()=>{G.sel=null;gridRender()}));
+    p.append(gbtn(T('prep.lancer.duel'),'',startGridDuel),gbtn(T('regie.changeradv'),'alt',()=>{G.sel=null;gridRender()}));
   }else{
-    const t=document.createElement('p');t.textContent='Choisissez l’adversaire sur le téléphone de l’arbitre (ou touchez une case bleu clair), ou retournez sur le sol pour laisser la main à un autre candidat.';
+    const t=document.createElement('p');t.textContent=T('plateau.choisissez');
     p.append(t);
     const me=G.players[G.ch],k=me.streak||0,s=document.createElement('p');
-    s.textContent=(me.gold?'★ '+me.name+' détient la case d’or (+'+GOLD_SEC+' s, à utiliser avant un duel). ':'')+
-      (k&&!me.gold?'Série : '+k+' victoire'+(k>1?'s':'')+' d’affilée, encore '+(GOLD_STREAK-k)+' pour la case d’or. Retourner sur le sol remet la série à zéro.':'');
+    s.textContent=(me.gold?T('or.detient',{nom:me.name,s:GOLD_SEC}):'')+
+      (k&&!me.gold?T(k>1?'or.serie.n':'or.serie',{k,reste:GOLD_STREAK-k}):'');
     if(s.textContent)p.append(s);
     const b=sol();if(b)p.append(b);
   }
-  $('gstat').textContent=alive+' joueur'+(alive>1?'s':'')+' en lice';
+  $('gstat').textContent=T(alive>1?'plateau.enlice.n':'plateau.enlice',{n:alive});
   aideBandeau(aideTexteGrille()); // bandeau d'aide (js/aide.js)
   gsSend(); // la régie suit les choix en grille (story 2.8)
 }
@@ -354,11 +354,11 @@ function startGridDuel(){
   // On attaque un joueur : le duel se joue dans sa catégorie d'origine (celle de sa case de départ).
   const a=G.ch,d=G.sel,cat=DATA[G.cells[d].cat];
   const use=[a,d].filter(q=>G.use.has(q)&&G.players[q].gold);
-  const gold=use.map(q=>G.players[q].name).join(' et ');
+  const gold=use.map(q=>G.players[q].name).join(T('et'));
   G.note='';
   startDuel({names:[G.players[a].name,G.players[d].name],pid:[a,d],src:cat.items,cat:cat.label,type:cat.type,consigne:cat.consigne,affichage:cat.affichage,T:G.T,oral:G.oral,
     bonus:[a,d].map(q=>use.includes(q)?GOLD_SEC*1000:0),goldUse:use,
-    gold:gold?'★ Case d’or : '+gold+(use.length>1?' commencent':' commence')+' avec +'+GOLD_SEC+' s':''});
+    gold:gold?T(use.length>1?'or.commencent':'or.commence',{noms:gold,s:GOLD_SEC}):''});
 }
 function gridAfterDuel(){
   if(!S||!G||S.retourFait)return; // une seule fois : minuterie de 4 s ou « Retour à la grille » (story 7.2)
@@ -374,7 +374,7 @@ function gridAfterDuel(){
   G.players[l].alive=false;G.players[l].gold=false;G.players[l].streak=0;G.ch=w;G.sel=null;G.use.clear();
   G.over=G.players.filter(p=>p.alive).length===1;
   W.streak=(W.streak||0)+1;G.note='';
-  if(W.streak>=GOLD_STREAK){W.streak=0;if(earn){W.gold=true;G.note='★ '+W.name+' gagne la case d’or : '+GOLD_STREAK+' victoires d’affilée, +'+GOLD_SEC+' s à utiliser au début d’un prochain duel.'}}
+  if(W.streak>=GOLD_STREAK){W.streak=0;if(earn){W.gold=true;G.note=T('or.gagne',{nom:W.name,n:GOLD_STREAK,s:GOLD_SEC})}}
   aideVictoire(w);
   const D=gretour(); // transition vers le plateau, puis la vague de capture
   if(earn){const g0=G;setTimeout(()=>{if(G===g0)snd('gold')},D+900)}
@@ -447,7 +447,7 @@ $('gquit').onclick=backToStart;
 let GDET=false;
 function gdetRender(){
   $('gdetails').hidden=!GDET;$('gdet').setAttribute('aria-expanded',String(GDET));
-  $('gdett').textContent=GDET?'Masquer les détails':'Détails';$('gdet').classList.toggle('on',GDET);
+  $('gdett').textContent=GDET?T('plateau.details.masquer'):T('plateau.details');$('gdet').classList.toggle('on',GDET);
 }
 $('gdet').onclick=()=>{GDET=!GDET;gdetRender()};
 gdetRender();
@@ -459,7 +459,7 @@ $('f2').onsubmit=e=>{
   if(!S.started||S.lock||S.over)return;
   const v=$('ans').value;$('ans').value='';
   if(isOk(v,S.cur[1].split('|')))good();
-  else{if(v.trim())flash('ko','Non, réessayez');render()}
+  else{if(v.trim())flash('ko',T('clavier.non'));render()}
 };
 $('pass').onclick=skip;
 $('go').onclick=launch;

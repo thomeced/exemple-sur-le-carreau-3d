@@ -36,7 +36,7 @@ function paintCard(el,type,disp,img,cons,aff){
   if((type==='trous'||type==='melange')&&window.SLC_PERSO)return SLC_PERSO.renderMot(el,disp);
   if(type==='envers'&&window.SLC_PERSO)return SLC_PERSO.renderEnv(el,disp);
   if(type==='indices'&&window.SLC_PERSO)return SLC_PERSO.renderInd(el,disp);
-  if(type==='photo'){el.textContent='';if(img){const im=new Image();im.src=img;im.alt='Photo à nommer';el.appendChild(im)}else el.textContent='📷';return}
+  if(type==='photo'){el.textContent='';if(img){const im=new Image();im.src=img;im.alt=T('duel.photo.alt');el.appendChild(im)}else el.textContent='📷';return}
   el.textContent=disp;
 }
 function showCard(){
@@ -48,11 +48,11 @@ function render(){
   for(let i=0;i<2;i++){
     $('nm'+i).textContent=S.names[i];
     $('tm'+i).textContent=Math.ceil(Math.max(0,S.t[i])/1000);
-    const n=S.sc[i];$('sc'+i).textContent=n+' trouvé'+(n>1?'s':'');
+    const n=S.sc[i];$('sc'+i).textContent=T(n>1?'duel.trouves':'duel.trouve',{n});
     $('s'+i).classList.toggle('on',S.turn===i);
     $('s'+i).classList.toggle('low',S.t[i]<=5000);
   }
-  $('who').textContent=S.counting?'Départ dans '+S.count+'…':'À '+S.names[S.turn]+' de jouer (niveau '+S.lvl+')';
+  $('who').textContent=S.counting?T('duel.depart',{n:S.count}):T('duel.ajouer',{nom:S.names[S.turn],niveau:S.lvl});
   dphase();bandRender();
 }
 /* Duel en bandeau (story 5.2, docs/ux.md §5.5). Étape du duel en classe sur #game (ph-wait, ph-cd, ph-run, ph-end) ;
@@ -72,11 +72,11 @@ function bandSet(k,tag,txt,ms){
 function bandRender(){
   if(!S)return;
   const b=S.band;let k='',tag='',txt='';
-  if(S.over){k='end';tag='Fin du duel';txt=S.names[S.turn^1]+' gagne'}
+  if(S.over){k='end';tag=T('duel.fin');txt=T('duel.gagne',{nom:S.names[S.turn^1]})}
   else if(b){k=b.k;tag=b.tag;txt=b.txt}
-  else if(S.counting)txt='Départ dans '+S.count+'…';
-  else if(!S.started)txt='Prêts ?';
-  else{k='run';txt='Niveau '+S.lvl+' · à '+S.names[S.turn]+' de répondre'}
+  else if(S.counting)txt=T('duel.depart',{n:S.count});
+  else if(!S.started)txt=T('duel.prets');
+  else{k='run';txt=T('duel.niveau',{niveau:S.lvl,nom:S.names[S.turn]})}
   const d=$('dans'),c='dans'+(k?' '+k:'');
   if(d.className!==c)d.className=c;
   if($('dtxt').textContent!==txt)$('dtxt').textContent=txt;
@@ -106,15 +106,15 @@ function finish(){
   if(!S.pid){const s0=S;setTimeout(()=>{if(S===s0)snd('win')},1300)} // duel simple : ce duel est toute la partie
   const w=S.turn^1;
   // « NOM » puis, à la ligne, « remporte le duel ! » (Ced, 28/11 : le point d'exclamation ne doit pas rester seul).
-  const W=$('win');W.textContent='';const wn=document.createElement('span');wn.textContent=S.names[w];const wl=document.createElement('span');wl.className='wl';wl.textContent='remporte le duel !';W.append(wn,' ',wl);S.band=null;
-  let res=S.names[0]+' : '+S.sc[0]+' trouvé'+(S.sc[0]>1?'s':'')+'. '+S.names[1]+' : '+S.sc[1]+' trouvé'+(S.sc[1]>1?'s':'')+'.';
+  const W=$('win');W.textContent='';const wn=document.createElement('span');wn.textContent=S.names[w];const wl=document.createElement('span');wl.className='wl';wl.textContent=T('duel.remporte');W.append(wn,' ',wl);S.band=null;
+  let res=T('duel.bilan',{a:S.names[0],na:T(S.sc[0]>1?'duel.trouves':'duel.trouve',{n:S.sc[0]}),b:S.names[1],nb:T(S.sc[1]>1?'duel.trouves':'duel.trouve',{n:S.sc[1]})});
   if(S.pid&&G){
     S.winP=S.pid[w];S.loseP=S.pid[w^1];
     const nc=G.cells.filter(c=>c.owner===S.loseP).length;
-    res+=' '+S.names[w]+' prend '+(nc>1?'les '+nc+' cases':'la case')+' de '+S.names[w^1]+'.';
-    if(goldEarns(S.winP))res+=' '+S.names[w]+' gagne la case d’or : +'+GOLD_SEC+' s à utiliser au début d’un prochain duel.';
-    $('again').textContent='Retour à la grille';
-  }else $('again').textContent='Nouvelle partie';
+    res+=T(nc>1?'duel.prend.cases':'duel.prend.case',{a:S.names[w],n:nc,b:S.names[w^1]});
+    if(goldEarns(S.winP))res+=T('duel.or.gagne',{nom:S.names[w],s:GOLD_SEC});
+    $('again').textContent=T('retour.grille');
+  }else $('again').textContent=T('partie.nouvelle');
   $('res').textContent=res;
   show('end');render();push();
   /* Retour automatique au plateau (story 7.2, docs/ux.md §6.2) : le vainqueur reste 4 s, avec une barre dorée qui se
@@ -137,8 +137,8 @@ function launch(){
   if(!S||S.started||S.counting||S.over)return;
   S.counting=true;S.count=3;$('go').disabled=true;$('wait').hidden=true;
   const step=()=>{
-    snd('beep',S.count);$('card').className='';$('card').textContent='';$('who').textContent='Départ dans '+S.count+'…';
-    $('dcdw').textContent=S.names[S.turn]+' commence';
+    snd('beep',S.count);$('card').className='';$('card').textContent='';$('who').textContent=T('duel.depart',{n:S.count});
+    $('dcdw').textContent=T('duel.commence',{nom:S.names[S.turn]});
     const n=$('dcdn');n.textContent=S.count;n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop'); // le chiffre arrive en grossissant
     render();push();
   };
@@ -146,13 +146,13 @@ function launch(){
   S.cd=setInterval(()=>{S.count--;if(S.count>0)return step();clearInterval(S.cd);S.counting=false;S.count=0;begin()},1000);
 }
 function begin(){snd('go');S.started=true;ambDuel();dphase();showCard();S.last=performance.now();S.h=setInterval(tick,100);$('wait').hidden=true;push();$('ans').focus()}
-function good(){const r=repTxt(S.cur);snd('good');S.sc[S.turn]++;S.joues++;S.turn^=1;card();flash('ok','Bonne réponse');bandSet('good','Bonne réponse',r,1400);render();push()}
+function good(){const r=repTxt(S.cur);snd('good');S.sc[S.turn]++;S.joues++;S.turn^=1;card();flash('ok',T('verdict.bonne'));bandSet('good',T('verdict.bonne'),r,1400);render();push()}
 function skip(){
   if(!S.started||S.lock||S.over)return;
   S.lock=true;S.joues++;S.t[S.turn]-=3000;
   if(S.t[S.turn]<=0){S.t[S.turn]=0;render();return finish()}
-  snd('pass');clearTimeout(flashT);$('msg').className='';$('msg').textContent='C\'était : '+S.cur[1].split('|')[0]+' (−3 s)';
-  bandSet('pass','Passé · '+S.names[S.turn]+' −3 s',repTxt(S.cur),1300);revele();
+  snd('pass');clearTimeout(flashT);$('msg').className='';$('msg').textContent=T('duel.cetait',{rep:S.cur[1].split('|')[0]});
+  bandSet('pass',T('duel.passe.band',{nom:S.names[S.turn]}),repTxt(S.cur),1300);revele();
   render();push();
   setTimeout(()=>{if(S.over)return;S.lock=false;card();$('msg').textContent='';render();push();$('ans').focus()},1300);
 }

@@ -5,34 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sur le carreau</title>
 <!-- Version des fichiers (cache de la TV) : définie ici seulement, recopiée partout par python3 tools/version.py. -->
-<meta name="slc-version" content="2026-12-14f">
+<meta name="slc-version" content="2026-12-14g">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=DM+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=2026-12-14f">
-<script src="intro.js?v=2026-12-14f"></script>
-<script src="sons.js?v=2026-12-14f"></script>
-<script src="qrcode.js?v=2026-12-14f"></script>
+<link rel="stylesheet" href="style.css?v=2026-12-14g">
+<script src="js/textes.js?v=2026-12-14g"></script>
+<script src="intro.js?v=2026-12-14g"></script>
+<script src="sons.js?v=2026-12-14g"></script>
+<script src="qrcode.js?v=2026-12-14g"></script>
 </head>
 <body>
 <main>
 <!-- Écran d'accueil de l'écran du jeu : QR code pour que le téléphone prenne la main, puis attente de la configuration. -->
 <section id="home">
-  <h1 class="hlogo"><img src="assets/intro/logo.webp" alt="Sur le carreau" width="1000" height="400"><span class="pkbadge hpk" hidden> Édition Pro</span></h1>
+  <h1 class="hlogo"><img src="assets/intro/logo.webp" alt="Sur le carreau" data-ta="alt:nom" width="1000" height="400"><span class="pkbadge hpk" data-t="badge.pro" hidden> Édition Pro</span></h1>
   <div id="hconnect" class="gscreen hscreen">
     <div id="hqr" aria-hidden="true"></div>
     <div class="hside">
-      <h2 id="hh2">Scannez avec votre téléphone pour prendre la main</h2>
-      <p class="hcodel"><span>Code</span> <span id="hcode" class="bigcode" aria-label="Code de l’écran"></span></p>
-      <p class="hwifi">📶 Téléphone et écran sur le même wifi</p>
+      <h2 id="hh2" data-t="accueil.scan">Scannez avec votre téléphone pour prendre la main</h2>
+      <p class="hcodel"><span data-t="accueil.code">Code</span> <span id="hcode" class="bigcode" aria-label="Code de l’écran" data-ta="aria-label:accueil.code.aria"></span></p>
+      <p class="hwifi" data-t="accueil.wifi">📶 Téléphone et écran sur le même wifi</p>
       <p id="hst" class="hpill" role="status" aria-live="polite"></p>
       <p id="hhow" class="sr"></p>
       <p id="hlnk" class="plnk"></p>
     </div>
   </div>
   <div id="hprep" class="hprep" hidden>
-    <div class="hphead"><h2 class="hwait" id="hph2">Partie en préparation sur le téléphone…</h2><p id="hpst" class="hpill" role="status" aria-live="polite"></p></div>
+    <div class="hphead"><h2 class="hwait" id="hph2" data-t="accueil.prep">Partie en préparation sur le téléphone…</h2><p id="hpst" class="hpill" role="status" aria-live="polite"></p></div>
     <!-- Cartes « Comment jouer » pendant la préparation (js/aide.js) : défilent seules, une à la fois. -->
-    <div id="hcards" class="hcards gscreen" role="group" aria-roledescription="carrousel" hidden>
-      <p class="hcsur" aria-hidden="true">Comment jouer</p>
+    <div id="hcards" class="hcards gscreen" role="group" aria-roledescription="carrousel" data-ta="aria-roledescription:aide.carrousel" hidden>
+      <p class="hcsur" aria-hidden="true" data-t="aide.cartes.titre">Comment jouer</p>
       <div id="hcard" class="hcard">
         <div id="hcpic" class="hcpic"></div>
         <h3 id="hct" class="hct"></h3>
@@ -41,65 +42,65 @@
       <ol id="hcdots" class="hcdots" aria-hidden="true"></ol>
     </div>
   </div>
-  <ol class="steps" id="hsteps" aria-label="Étapes"><li>1. Connexion</li><li>2. Configuration</li><li>3. Partie</li></ol>
+  <ol class="steps" id="hsteps" aria-label="Étapes" data-ta="aria-label:etapes"><li data-t="accueil.etape1">1. Connexion</li><li data-t="accueil.etape2">2. Configuration</li><li data-t="accueil.etape3">3. Partie</li></ol>
   <div class="hbottom">
     <div class="hsegs">
-      <div class="seg hmode" role="group" aria-labelledby="hmodet"><span class="segl" id="hmodet">Lancement</span><button type="button" data-lm="funky" aria-pressed="true">Funky</button><button type="button" data-lm="serieux" aria-pressed="false">Sérieux</button></div>
+      <div class="seg hmode" role="group" aria-labelledby="hmodet"><span class="segl" id="hmodet" data-t="lancement">Lancement</span><button type="button" data-lm="funky" aria-pressed="true" data-t="lancement.funky">Funky</button><button type="button" data-lm="serieux" aria-pressed="false" data-t="lancement.serieux">Sérieux</button></div>
       <!-- Édition Famille ou Pro (story 11.2) : catégories proposées ; changement seulement entre deux parties. -->
-      <div class="seg hmode" role="group" aria-labelledby="hpackt"><span class="segl" id="hpackt">Édition</span><button type="button" data-pk="famille" aria-pressed="true">Famille</button><button type="button" data-pk="pro" aria-pressed="false">Pro</button></div>
-      <p class="pkmsg" data-pkmsg hidden>Changez d’édition après la partie</p>
+      <div class="seg hmode" role="group" aria-labelledby="hpackt"><span class="segl" id="hpackt" data-t="edition">Édition</span><button type="button" data-pk="famille" aria-pressed="true" data-t="edition.famille">Famille</button><button type="button" data-pk="pro" aria-pressed="false" data-t="edition.pro">Pro</button></div>
+      <p class="pkmsg" data-pkmsg data-t="edition.apres" hidden>Changez d’édition après la partie</p>
     </div>
-    <p class="hlinks"><button type="button" class="lnk" id="hlocal">Configurer sur cet écran</button><a href="editeur.html" id="hedit">Créer mes catégories</a><a href="#arbitre">Ouvrir la régie ici</a></p>
+    <p class="hlinks"><button type="button" class="lnk" id="hlocal" data-t="accueil.local">Configurer sur cet écran</button><a href="editeur.html" id="hedit" data-t="accueil.editeur">Créer mes catégories</a><a href="#arbitre" data-t="accueil.regie">Ouvrir la régie ici</a></p>
   </div>
-  <p id="hver" class="hver">Version 2026-12-14f</p>
+  <p id="hver" class="hver">Version 2026-12-14g</p>
 </section>
 
 <section id="setup" hidden>
-  <h1 id="sh1">Sur le carreau</h1>
+  <h1 id="sh1" data-t="nom">Sur le carreau</h1>
   <p class="lead" id="lead"></p>
   <p id="cerr" role="alert" hidden></p>
   <form id="form" class="panel setup">
-    <div class="lmode pkform"><span class="segt" id="pkft">Édition</span>
-      <div class="seg" role="group" aria-labelledby="pkft"><button type="button" data-pk="famille" aria-pressed="true">Famille</button><button type="button" data-pk="pro" aria-pressed="false">Pro (collègues)</button></div>
-      <p class="rnote pkmsg" data-pkmsg hidden>Changez d’édition après la partie</p>
+    <div class="lmode pkform"><span class="segt" id="pkft" data-t="edition">Édition</span>
+      <div class="seg" role="group" aria-labelledby="pkft"><button type="button" data-pk="famille" aria-pressed="true" data-t="edition.famille">Famille</button><button type="button" data-pk="pro" aria-pressed="false" data-t="edition.pro.long">Pro (collègues)</button></div>
+      <p class="rnote pkmsg" data-pkmsg data-t="edition.apres" hidden>Changez d’édition après la partie</p>
     </div>
-    <label>Mode de jeu
-      <select id="gmode"><option value="grid" selected>Grille de territoires</option><option value="duel">Duel à deux</option></select>
+    <label data-t="prep.mode">Mode de jeu
+      <select id="gmode"><option value="grid" selected data-t="prep.mode.grille">Grille de territoires</option><option value="duel" data-t="prep.mode.duel">Duel à deux</option></select>
     </label>
-    <div class="lmode"><span class="segt" id="lmt">Lancement sur l’écran</span>
-      <div class="seg" role="group" aria-labelledby="lmt"><button type="button" data-lm="funky" aria-pressed="true">Funky (intro et son)</button><button type="button" data-lm="serieux" aria-pressed="false">Sérieux</button></div>
+    <div class="lmode"><span class="segt" id="lmt" data-t="lancement.ecran">Lancement sur l’écran</span>
+      <div class="seg" role="group" aria-labelledby="lmt"><button type="button" data-lm="funky" aria-pressed="true" data-t="lancement.funky.long">Funky (intro et son)</button><button type="button" data-lm="serieux" aria-pressed="false" data-t="lancement.serieux">Sérieux</button></div>
     </div>
     <div id="duelfields" class="fields" hidden>
       <div class="row2">
-        <label>Joueur 1<input id="n0" maxlength="14" placeholder="Joueur 1" autocomplete="off"></label>
-        <label>Joueur 2<input id="n1" maxlength="14" placeholder="Joueur 2" autocomplete="off"></label>
+        <label data-t="prep.joueur1">Joueur 1<input id="n0" maxlength="14" placeholder="Joueur 1" data-ta="placeholder:prep.joueur1" autocomplete="off"></label>
+        <label data-t="prep.joueur2">Joueur 2<input id="n1" maxlength="14" placeholder="Joueur 2" data-ta="placeholder:prep.joueur2" autocomplete="off"></label>
       </div>
-      <label>Catégorie<select id="cat"></select></label>
+      <label data-t="prep.categorie">Catégorie<select id="cat"></select></label>
     </div>
     <div id="gridfields" class="fields">
-      <label>Taille de la grille<select id="gsize"></select></label>
+      <label data-t="prep.taille">Taille de la grille<select id="gsize"></select></label>
       <div id="gpick" class="pick">
-        <div class="phead"><span class="ptitle" id="ptitle">Catégories de la partie</span><span id="pcount" class="pcount" role="status" aria-live="polite"></span></div>
+        <div class="phead"><span class="ptitle" id="ptitle" data-t="prep.categories">Catégories de la partie</span><span id="pcount" class="pcount" role="status" aria-live="polite"></span></div>
         <p id="pnote" class="pnote" role="status" aria-live="polite"></p>
         <div id="pchosen" aria-labelledby="ptitle"></div>
         <ul id="pwarn" class="pwarn"></ul>
         <div class="pbtns">
-          <button type="button" class="alt" id="pdraw">🎲 Nouveau tirage</button>
-          <button type="button" class="alt" id="padd" aria-expanded="false" aria-controls="ppool" hidden>Ajouter…</button>
-          <button type="button" id="pfill">Compléter au hasard</button>
-          <button type="button" id="ptrim">Retirer au hasard</button>
+          <button type="button" class="alt" id="pdraw" data-t="prep.tirage">🎲 Nouveau tirage</button>
+          <button type="button" class="alt" id="padd" aria-expanded="false" aria-controls="ppool" data-t="prep.ajouter" hidden>Ajouter…</button>
+          <button type="button" id="pfill" data-t="prep.completer">Compléter au hasard</button>
+          <button type="button" id="ptrim" data-t="prep.retirer">Retirer au hasard</button>
         </div>
         <p id="perr" class="perr"></p>
         <div id="ppool" class="ppool"></div>
       </div>
-      <button type="button" class="alt" id="gnbtn" aria-expanded="false" aria-controls="gnames" hidden>Saisir les noms</button>
+      <button type="button" class="alt" id="gnbtn" aria-expanded="false" aria-controls="gnames" data-t="prep.noms" hidden>Saisir les noms</button>
       <div id="gnames" class="gnames"></div>
     </div>
     <p id="gowhy" hidden></p>
     <button type="submit" id="gosubmit" aria-describedby="gowhy">Lancer le duel</button>
-    <a class="btnlink" href="editeur.html" id="toedit">✏️ Créer mes catégories (mots à trous, photos, indices)</a>
-    <a class="btnlink" href="credits.html" id="tocredits">📷 Crédits photos</a>
-    <button type="button" class="alt" id="tophone">📱 Configurer depuis le téléphone</button>
+    <a class="btnlink" href="editeur.html" id="toedit" data-t="prep.editeur">✏️ Créer mes catégories (mots à trous, photos, indices)</a>
+    <a class="btnlink" href="credits.html" id="tocredits" data-t="prep.credits">📷 Crédits photos</a>
+    <button type="button" class="alt" id="tophone" data-t="prep.telephone">📱 Configurer depuis le téléphone</button>
   </form>
 </section>
 
@@ -114,19 +115,19 @@
         <div id="wait" hidden>
           <p id="wst" class="hpill" role="status"></p>
           <div class="dwbtns">
-            <button type="button" id="go" disabled>Démarrer le duel</button>
-            <button type="button" class="alt" id="wpair" hidden>Connecter la régie</button>
-            <button type="button" class="alt" id="wback" hidden>Retour à la grille</button>
+            <button type="button" id="go" data-t="duel.demarrer" disabled>Démarrer le duel</button>
+            <button type="button" class="alt" id="wpair" data-t="regie.connecter" hidden>Connecter la régie</button>
+            <button type="button" class="alt" id="wback" data-t="retour.grille" hidden>Retour à la grille</button>
           </div>
         </div>
       </div>
       <div id="dcd" class="dcd" aria-hidden="true"><p id="dcdw" class="dcdw"></p><p id="dcdn" class="dcdn"></p></div>
-      <div id="card" data-big="2" aria-label="Élément à trouver"></div>
+      <div id="card" data-big="2" aria-label="Élément à trouver" data-ta="aria-label:duel.element"></div>
       <section id="end" class="dend" hidden>
         <svg class="dcup" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
         <h2 id="win"></h2>
         <p id="res" class="sr"></p>
-        <button type="button" id="again">Nouvelle partie</button>
+        <button type="button" id="again" data-t="partie.nouvelle">Nouvelle partie</button>
       </section>
       <div id="dprog" class="dprog" hidden></div>
     </div>
@@ -140,10 +141,10 @@
     </div>
     <div class="sr"><div id="who"></div><div id="msg" role="status" aria-live="polite"></div></div>
     <form id="f2" class="answer" autocomplete="off">
-      <input id="ans" placeholder="Votre réponse" aria-label="Votre réponse" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <button type="submit">Valider</button>
+      <input id="ans" placeholder="Votre réponse" aria-label="Votre réponse" data-ta="placeholder:duel.reponse;aria-label:duel.reponse" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button type="submit" data-t="duel.valider">Valider</button>
     </form>
-    <button type="button" class="alt" id="pass">Passer (−3 s)</button>
+    <button type="button" class="alt" id="pass" data-t="duel.passer">Passer (−3 s)</button>
   </div>
 </section>
 
@@ -159,90 +160,90 @@
   <div id="gsacre" class="gsacre" hidden>
     <div id="gsvoile" class="gsvoile"></div>
     <div id="gsacrec" class="gsacrec gscreen" role="status">
-      <img class="gslogo" src="assets/intro/logo.webp" alt="Sur le carreau" width="1000" height="400">
+      <img class="gslogo" src="assets/intro/logo.webp" alt="Sur le carreau" data-ta="alt:nom" width="1000" height="400">
       <svg class="dcup" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
       <p class="gsn" id="gsacren"></p>
-      <p class="gsl">a conquis tout le sol !</p>
+      <p class="gsl" data-t="sacre.conquis">a conquis tout le sol !</p>
     </div>
     <div id="gseclair" class="gseclair"></div>
   </div>
-  <button type="button" id="gdet" class="gdet" aria-expanded="false" aria-controls="gdetails"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 15l6-6 6 6"/></svg><span id="gdett">Détails</span></button>
+  <button type="button" id="gdet" class="gdet" aria-expanded="false" aria-controls="gdetails"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 15l6-6 6 6"/></svg><span id="gdett" data-t="plateau.details">Détails</span></button>
   <div id="gdetails" class="gdetails" hidden>
     <div id="gpanel" class="gpanel"></div>
     <p id="ghint"></p>
-    <div class="gpart"><p id="gstat" role="status"></p><button type="button" class="alt" id="gquit">Quitter la partie</button></div>
+    <div class="gpart"><p id="gstat" role="status"></p><button type="button" class="alt" id="gquit" data-t="partie.quitter">Quitter la partie</button></div>
   </div>
 </section>
 
 <!-- Reconnexion de la régie pendant une partie (badge « Régie »). Au départ, le code s'affiche sur l'écran d'accueil (#home). -->
 <div id="pair" class="pair" role="dialog" aria-modal="true" aria-labelledby="pairtitle" hidden>
   <div class="panel">
-    <h2 id="pairtitle">Connecter la régie</h2>
+    <h2 id="pairtitle" data-t="regie.connecter">Connecter la régie</h2>
     <p class="phow" id="phow"></p>
     <div id="pqr" aria-hidden="true"></div>
-    <div id="pcode" aria-label="Code arbitre"></div>
+    <div id="pcode" aria-label="Code arbitre" data-ta="aria-label:pair.code"></div>
     <p id="pst" role="status" aria-live="polite"></p>
     <p id="plnk" class="plnk"></p>
-    <button type="button" id="pok">Continuer</button>
-    <button type="button" class="alt" id="pnew">Nouveau code</button>
+    <button type="button" id="pok" data-t="pair.continuer">Continuer</button>
+    <button type="button" class="alt" id="pnew" data-t="pair.nouveau">Nouveau code</button>
   </div>
 </div>
-<button type="button" id="arbadge" class="arbadge" hidden>Arbitre</button>
+<button type="button" id="arbadge" class="arbadge" data-t="pair.badge" hidden>Arbitre</button>
 
 <!-- Régie (téléphone) : connexion à l'écran, configuration (#setup, partagé avec l'écran du jeu) et arbitrage. -->
 <section id="arb" hidden>
   <!-- Régie refaite en story 5.4 (docs/ux.md §5.6) : en-tête (logo, écran relié, aide, menu « ⋯ »), étapes en barre fine. -->
   <div class="rtop">
     <img class="rlogo" src="assets/intro/logo.webp" alt="" width="1000" height="400">
-    <span class="pkbadge rpk" hidden>Pro</span>
+    <span class="pkbadge rpk" data-t="edition.pro" hidden>Pro</span>
     <p id="rscreen" class="rpill"></p>
-    <button type="button" id="rhelp" class="rhelp" aria-label="Aide : guide de l’arbitre" aria-haspopup="dialog">?</button>
-    <button type="button" id="rmenu" class="rmenu" aria-label="Menu : script de l’animateur, arrêter la partie, changer d’écran" aria-haspopup="true" aria-expanded="false" aria-controls="rmenup" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button>
+    <button type="button" id="rhelp" class="rhelp" aria-label="Aide : guide de l’arbitre" data-ta="aria-label:regie.aide" aria-haspopup="dialog">?</button>
+    <button type="button" id="rmenu" class="rmenu" aria-label="Menu : script de l’animateur, arrêter la partie, changer d’écran" data-ta="aria-label:regie.menu" aria-haspopup="true" aria-expanded="false" aria-controls="rmenup" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button>
     <div id="rmenup" class="rmenup" hidden>
-      <button type="button" class="alt" id="rscr" aria-haspopup="dialog">Script de l’animateur</button>
-      <button type="button" class="alt" id="rquit" hidden>Arrêter la partie</button>
-      <button type="button" class="alt" id="rchange">Changer d’écran</button>
+      <button type="button" class="alt" id="rscr" aria-haspopup="dialog" data-t="anim.script.titre">Script de l’animateur</button>
+      <button type="button" class="alt" id="rquit" data-t="partie.arreter" hidden>Arrêter la partie</button>
+      <button type="button" class="alt" id="rchange" data-t="regie.changer">Changer d’écran</button>
     </div>
   </div>
-  <h1 class="sr">Régie</h1>
-  <div id="rwifi" class="rwifi" role="alert" hidden><p id="rwifit"></p><button type="button" id="rwifib" class="big">Réessayer</button></div>
-  <p id="rsnd" class="rsnd" role="status" hidden>🔇 La TV n’a pas encore le droit de jouer le son : appuyez une fois sur <b>OK</b> de la télécommande de la TV.</p>
-  <ol class="steps rbar" id="rsteps" aria-label="Étapes"><li>Connexion</li><li>Configuration</li><li>Partie</li></ol>
+  <h1 class="sr" data-t="regie">Régie</h1>
+  <div id="rwifi" class="rwifi" role="alert" hidden><p id="rwifit"></p><button type="button" id="rwifib" class="big" data-t="wifi.reessayer">Réessayer</button></div>
+  <p id="rsnd" class="rsnd" role="status" data-t="son.regie" hidden>🔇 La TV n’a pas encore le droit de jouer le son : appuyez une fois sur <b>OK</b> de la télécommande de la TV.</p>
+  <ol class="steps rbar" id="rsteps" aria-label="Étapes" data-ta="aria-label:etapes"><li data-t="regie.etape1">Connexion</li><li data-t="regie.etape2">Configuration</li><li data-t="regie.etape3">Partie</li></ol>
   <!-- Guide de l'arbitre (js/aide.js) : 3 pages par-dessus la régie, qui continue de tourner dessous. -->
   <div id="rguide" class="rguide" role="dialog" aria-modal="true" aria-labelledby="rgt" hidden>
-    <button type="button" class="alt rgskip" id="rgskip">Passer</button>
+    <button type="button" class="alt rgskip" id="rgskip" data-t="guide.passer">Passer</button>
     <div class="rgpage">
       <h2 id="rgt" tabindex="-1"></h2>
       <p id="rgp"></p>
       <p id="rgnote" class="rgnote" hidden></p>
       <div id="rgmini" class="rgmini" aria-hidden="true" hidden>
-        <span class="big good">Bonne réponse</span>
-        <span class="big skip">Passé (−3 s)</span>
+        <span class="big good" data-t="verdict.bonne">Bonne réponse</span>
+        <span class="big skip" data-t="verdict.passe">Passé (−3 s)</span>
       </div>
     </div>
     <ol id="rgdots" class="hcdots" aria-hidden="true"><li></li><li></li><li></li></ol>
     <div class="rgnav">
-      <button type="button" class="alt" id="rgprev">Précédent</button>
-      <button type="button" id="rgnext">Suivant</button>
+      <button type="button" class="alt" id="rgprev" data-t="guide.precedent">Précédent</button>
+      <button type="button" id="rgnext" data-t="guide.suivant">Suivant</button>
     </div>
   </div>
   <p id="rgst" class="sr" role="status" aria-live="polite"></p>
   <form id="rj" class="panel setup">
-    <label>Code affiché sur l’écran du jeu<input id="rc" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
-    <button type="submit">Se connecter à l’écran</button>
-    <button type="button" class="alt" id="arback">Retour</button>
+    <label data-t="regie.code">Code affiché sur l’écran du jeu<input id="rc" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    <button type="submit" data-t="regie.seconnecter">Se connecter à l’écran</button>
+    <button type="button" class="alt" id="arback" data-t="retour">Retour</button>
   </form>
   <div id="rwait" class="panel" hidden>
     <p id="rwmsg" role="status" aria-live="polite"></p>
     <div id="rlance" class="lmode" hidden>
-      <span class="segt" id="rlmt">Lancement sur l’écran</span>
-      <div class="seg" role="group" aria-labelledby="rlmt"><button type="button" data-lm="funky" aria-pressed="true">Funky (intro et son)</button><button type="button" data-lm="serieux" aria-pressed="false">Sérieux</button></div>
-      <p class="rnote">Le mode sérieux, sans intro, convient mieux aux TV. En mode funky, la TV reste muette tant que personne n’a appuyé une fois sur OK de sa télécommande.</p>
+      <span class="segt" id="rlmt" data-t="lancement.ecran">Lancement sur l’écran</span>
+      <div class="seg" role="group" aria-labelledby="rlmt"><button type="button" data-lm="funky" aria-pressed="true" data-t="lancement.funky.long">Funky (intro et son)</button><button type="button" data-lm="serieux" aria-pressed="false" data-t="lancement.serieux">Sérieux</button></div>
+      <p class="rnote" data-t="lancement.note">Le mode sérieux, sans intro, convient mieux aux TV. En mode funky, la TV reste muette tant que personne n’a appuyé une fois sur OK de sa télécommande.</p>
     </div>
     <div id="rpack" class="lmode" hidden>
-      <span class="segt" id="rpkt">Édition</span>
-      <div class="seg" role="group" aria-labelledby="rpkt"><button type="button" data-pk="famille" aria-pressed="true">Famille</button><button type="button" data-pk="pro" aria-pressed="false">Pro (collègues)</button></div>
-      <p class="rnote pkmsg" data-pkmsg hidden>Changez d’édition après la partie</p>
+      <span class="segt" id="rpkt" data-t="edition">Édition</span>
+      <div class="seg" role="group" aria-labelledby="rpkt"><button type="button" data-pk="famille" aria-pressed="true" data-t="edition.famille">Famille</button><button type="button" data-pk="pro" aria-pressed="false" data-t="edition.pro.long">Pro (collègues)</button></div>
+      <p class="rnote pkmsg" data-pkmsg data-t="edition.apres" hidden>Changez d’édition après la partie</p>
     </div>
     <button type="button" id="rwbtn" hidden></button>
     <p id="rwlk" class="plnk"></p>
@@ -250,72 +251,72 @@
   <div id="rl" hidden>
     <p id="rinfo" role="status" aria-live="polite"></p>
     <p id="atype" class="panel" hidden></p>
-    <button type="button" class="big" id="rgo" hidden>Démarrer le duel</button>
-    <button type="button" class="alt" id="rback" hidden>Changer d’adversaire</button>
-    <button type="button" class="big" id="ragain" hidden>Retour à la grille</button>
+    <button type="button" class="big" id="rgo" data-t="duel.demarrer" hidden>Démarrer le duel</button>
+    <button type="button" class="alt" id="rback" data-t="regie.changeradv" hidden>Changer d’adversaire</button>
+    <button type="button" class="big" id="ragain" data-t="retour.grille" hidden>Retour à la grille</button>
     <div id="rgrid" hidden></div>
     <div id="rduel">
-    <p id="avs" class="avs"><span id="avs0"></span> <span class="avsc">contre</span> <span id="avs1"></span></p>
+    <p id="avs" class="avs"><span id="avs0"></span> <span class="avsc" data-t="duel.contre">contre</span> <span id="avs1"></span></p>
     <div class="row2 achr">
       <div class="side" id="a0"><span class="nm"></span><div class="tm"></div></div>
       <div class="side" id="a1"><span class="nm"></span><div class="tm"></div></div>
     </div>
     <div class="ahead">
-      <div id="acard" class="center" aria-label="Élément affiché sur l’écran"></div>
+      <div id="acard" class="center" aria-label="Élément affiché sur l’écran" data-ta="aria-label:regie.element"></div>
       <div class="ameta"><p id="actx"></p><p id="aqui"></p></div>
     </div>
     <p id="agold"></p>
-    <div id="arep" class="arep" hidden><span class="arepl">Réponse attendue</span><b id="arept"></b><span id="arepv"></span></div>
+    <div id="arep" class="arep" hidden><span class="arepl" data-t="regie.attendue">Réponse attendue</span><b id="arept"></b><span id="arepv"></span></div>
     <p id="aans" class="sr" role="status"></p>
     <div class="abtns">
-      <button type="button" class="big good" id="bok" disabled>Bonne réponse</button>
-      <button type="button" class="big skip" id="bpass" disabled>Passé (−3 s)</button>
+      <button type="button" class="big good" id="bok" data-t="verdict.bonne" disabled>Bonne réponse</button>
+      <button type="button" class="big skip" id="bpass" data-t="verdict.passe" disabled>Passé (−3 s)</button>
     </div>
     <p id="ast" role="status"></p>
     </div>
     <div id="rctl">
-      <button type="button" id="rnew" hidden>Nouvelle partie</button>
+      <button type="button" id="rnew" data-t="partie.nouvelle" hidden>Nouvelle partie</button>
     </div>
     <p id="alk" class="plnk" role="status"></p>
   </div>
   <!-- Aide à l'animation (story 1.5, js/animation.js) : 2 répliques d'animateur selon l'étape, masquées pendant le duel. -->
   <section id="ranim" class="ranim" aria-labelledby="ranimt" hidden>
     <div class="ranhd">
-      <h2 id="ranimt"><span aria-hidden="true">🎤 </span>À dire</h2>
-      <button type="button" class="alt" id="ranext">↻ Autre idée</button>
-      <button type="button" class="alt" id="ranhide" aria-expanded="true" aria-controls="ranbody">Masquer</button>
+      <h2 id="ranimt" data-t="anim.titre"><span aria-hidden="true">🎤 </span>À dire</h2>
+      <button type="button" class="alt" id="ranext" data-t="anim.autre">↻ Autre idée</button>
+      <button type="button" class="alt" id="ranhide" aria-expanded="true" aria-controls="ranbody" data-t="anim.masquer">Masquer</button>
     </div>
     <div id="ranbody">
       <ul id="ranl" class="ranl"></ul>
-      <button type="button" class="lnk" id="ranfull" aria-haspopup="dialog">Tout le script</button>
+      <button type="button" class="lnk" id="ranfull" aria-haspopup="dialog" data-t="anim.tout">Tout le script</button>
     </div>
   </section>
   <!-- Script complet de l'animateur (js/animation.js) : par-dessus la régie, qui continue de tourner dessous. -->
   <div id="rscript" class="rscript" role="dialog" aria-modal="true" aria-labelledby="rsct" hidden>
-    <div class="rschd"><h2 id="rsct" tabindex="-1">Script de l’animateur</h2><button type="button" class="alt" id="rscclose">Fermer</button></div>
+    <div class="rschd"><h2 id="rsct" tabindex="-1" data-t="anim.script.titre">Script de l’animateur</h2><button type="button" class="alt" id="rscclose" data-t="fermer">Fermer</button></div>
     <div id="rscbody" class="rscbody"></div>
   </div>
 </section>
 
 </main>
 
-<script src="silhouettes.js?v=2026-12-14f"></script>
-<script src="categories.js?v=2026-12-14f"></script>
-<script src="photos.js?v=2026-12-14f"></script>
-<script src="packs/pro.js?v=2026-12-14f"></script>
-<script src="perso.js?v=2026-12-14f"></script>
-<script src="js/base.js?v=2026-12-14f"></script>
-<script src="js/liaison.js?v=2026-12-14f"></script>
-<script src="js/duel.js?v=2026-12-14f"></script>
-<script src="js/accueil.js?v=2026-12-14f"></script>
-<script src="js/grille.js?v=2026-12-14f"></script>
-<script src="js/choix-categories.js?v=2026-12-14f"></script>
-<script src="js/plateau.js?v=2026-12-14f"></script>
-<script src="js/plateau-lite.js?v=2026-12-14f"></script>
-<script src="js/transitions.js?v=2026-12-14f"></script>
-<script src="js/regie.js?v=2026-12-14f"></script>
-<script src="js/aide.js?v=2026-12-14f"></script>
-<script src="js/animation.js?v=2026-12-14f"></script>
-<script src="js/main.js?v=2026-12-14f"></script>
+<script src="silhouettes.js?v=2026-12-14g"></script>
+<script src="categories.js?v=2026-12-14g"></script>
+<script src="photos.js?v=2026-12-14g"></script>
+<script src="packs/pro.js?v=2026-12-14g"></script>
+<script src="perso.js?v=2026-12-14g"></script>
+<script src="js/base.js?v=2026-12-14g"></script>
+<script src="js/liaison.js?v=2026-12-14g"></script>
+<script src="js/duel.js?v=2026-12-14g"></script>
+<script src="js/accueil.js?v=2026-12-14g"></script>
+<script src="js/grille.js?v=2026-12-14g"></script>
+<script src="js/choix-categories.js?v=2026-12-14g"></script>
+<script src="js/plateau.js?v=2026-12-14g"></script>
+<script src="js/plateau-lite.js?v=2026-12-14g"></script>
+<script src="js/transitions.js?v=2026-12-14g"></script>
+<script src="js/regie.js?v=2026-12-14g"></script>
+<script src="js/aide.js?v=2026-12-14g"></script>
+<script src="js/animation.js?v=2026-12-14g"></script>
+<script src="js/main.js?v=2026-12-14g"></script>
 </body>
 </html>
