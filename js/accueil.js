@@ -364,7 +364,7 @@ function langueRender(){
   document.querySelectorAll('[data-lg]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.lg===LANGC?'true':'false');b.disabled=!libre||pro&&b.dataset.lg!=='fr'});
   document.querySelectorAll('[data-lgmsg]').forEach(m=>{m.hidden=(libre&&!pro)||isArb&&!GS;const t=libre?T('langue.pro'):T('langue.apres');if(m.textContent!==t)m.textContent=t});
   document.querySelectorAll('[data-rl]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rl===REG_LANGUE?'true':'false'));
-  // Sous-titre du logo (story 13.4) : seulement s'il existe dans la langue (« the category duel game » en anglais) ; jamais avec le badge Pro.
+  // Sous-titre du logo (story 13.4) : seulement s'il existe dans la langue (vide partout depuis la story 13.9, gardé si besoin) ; jamais avec le badge Pro.
   document.querySelectorAll('.hsub').forEach(e=>e.hidden=!T('accueil.soustitre')||PACK==='pro');
 }
 // Écran du jeu : choix sur l'écran ou demandé par la régie. Renvoie true si la langue est (déjà) celle demandée.
@@ -376,9 +376,18 @@ function langueChoisir(l){
 }
 /* Interface dans la langue LANG : balisage (textesAppliquer), <html lang>, puis tout ce que le code écrit lui-même.
    Appelé par langueMet (écran, ou régie « comme l'écran ») et par le choix de langue de la régie. */
+/* Logo et titre de la page (story 13.9) : « Sur le carreau » en français, « On the Tiles » en anglais, selon la langue
+   du contenu (LANGC : le nom du jeu auquel on joue, aussi sur une régie réglée dans l'autre langue). Les images
+   [data-logo] d'index.html (accueil, attente du duel, fondu de fin, carton du sacre, régie) ont le même gabarit 1000×500 (2:1). */
+const LOGOS={fr:'assets/intro/logo.webp',en:'assets/intro/logo-en.webp'};
+function logosMaj(){
+  const s=LOGOS[LANGC]||LOGOS.fr;
+  document.querySelectorAll('img[data-logo]').forEach(i=>{if(i.getAttribute('src')!==s)i.setAttribute('src',s)});
+  document.title=T('nom',null,LANGC);
+}
 function langueUI(){
   document.documentElement.lang=LANG;
-  textesAppliquer();
+  textesAppliquer();logosMaj();
   if(!isArb){
     pairRender();if(typeof aideCartesStop==='function'&&AIDE.mode)aideCartesStop();homeRender();
     if(typeof gmodeRender==='function')gmodeRender();

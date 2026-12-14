@@ -29,7 +29,15 @@ lancer('langue',async env=>{
   const etat=p=>p.evaluate(()=>({lang:LANG,langc:LANGC,html:document.documentElement.lang,pack:PACK,cat:catalogue(),pick:PICK.slice(),
     lg:[...document.querySelectorAll('[data-lg]')].filter(b=>b.offsetParent).map(b=>b.dataset.lg+(b.getAttribute('aria-pressed')==='true'?'*':'')+(b.disabled?'-':''))}));
 
+  // Logo et titre (story 13.9) : selon la langue du contenu, sur l'écran et sur la régie ; image bien chargée.
+  const logos=p=>p.evaluate(async()=>{const im=[...document.querySelectorAll('img[data-logo]')];
+    const h=document.querySelector('#home .hlogo img,#arbitre .rlogo');if(h&&h.offsetParent&&!h.complete)await new Promise(r=>h.addEventListener('load',r,{once:true}));
+    return{src:[...new Set(im.map(i=>i.getAttribute('src')))].join(),n:im.length,titre:document.title,ok:!h||!h.offsetParent||h.naturalWidth===1000}});
+  const logoAttendu=async(p,l,quoi)=>{const g=await logos(p),f=l==='en'?'logo-en.webp':'logo.webp',t=l==='en'?'On the Tiles':'Sur le carreau';
+    attendu(g.n===5&&g.src==='assets/intro/'+f&&g.titre===t&&g.ok,quoi+' : logo ou titre '+JSON.stringify(g))};
+
   etape('français par défaut');
+  await logoAttendu(jeu,'fr','écran en français');await logoAttendu(regie,'fr','régie en français');
   let e=await etat(jeu);
   attendu(e.lang==='fr'&&e.langc==='fr'&&e.html==='fr'&&!e.cat.some(k=>k.startsWith('en_'))&&e.cat.length>=50,'Défaut : '+JSON.stringify(e).slice(0,200));
   // Catégorie perso simulée sur l'écran : visible en français, cachée en anglais.
@@ -42,6 +50,12 @@ lancer('langue',async env=>{
   attendu(e.lang==='en'&&e.langc==='en'&&e.html==='en','Écran pas passé en anglais : '+JSON.stringify(e).slice(0,200));
   attendu(e.cat.length>=2&&e.cat.every(k=>k.startsWith('en_')),'Catalogue anglais : '+e.cat);
   attendu(!e.cat.includes('perso_test'),'Catégorie perso visible en anglais');
+  await logoAttendu(jeu,'en','écran en anglais');
+  // Intro : le logo qui s'allume sur l'écran du plateau est aussi l'anglais.
+  const pi=await env.page('intro');await pi.goto(env.url+'index.html?mode=funky&lang=en');
+  const li=await pi.evaluate(async()=>{SLC_INTRO.start();await new Promise(r=>setTimeout(r,300));const l=document.querySelector('.slci-logo');const s=l&&l.getAttribute('src');SLC_INTRO.stop();SLC_INTRO.setMode('serieux');return s});
+  await pi.close();
+  attendu(/logo-en\.webp/.test(li||''),'Logo de l’intro en anglais : '+li);
   attendu(await jeu.evaluate(()=>localStorage.getItem('slc-langue'))==='en','slc-langue non retenu');
   attendu(await jeu.evaluate(()=>document.querySelector('#home [data-pk="pro"]').disabled&&!document.querySelector('#home [data-pkmsg]').hidden&&/Pro/.test(document.querySelector('#home [data-pkmsg]').textContent)),'Pro pas grisé en anglais');
   attendu(await jeu.evaluate(()=>!packChoisir('pro')&&PACK==='famille'),'Pro accepté en anglais');
@@ -50,6 +64,7 @@ lancer('langue',async env=>{
   await regie.waitForFunction(()=>LANGC==='en'&&LANG==='en'&&document.documentElement.lang==='en');
   e=await etat(regie);
   attendu(e.cat.every(k=>k.startsWith('en_'))&&e.pick.every(k=>k.startsWith('en_')),'Régie : catalogue ou tirage pas en anglais : '+JSON.stringify(e).slice(0,200));
+  await logoAttendu(regie,'en','régie comme l’écran');
   // Pro refusé aussi depuis la régie : la commande est ignorée par l'écran.
   await regie.evaluate(()=>cmd('pack','pro'));await pause(400);
   attendu(await jeu.evaluate(()=>PACK)==='famille','Commande Pro de la régie acceptée en anglais');
@@ -60,6 +75,7 @@ lancer('langue',async env=>{
   e=await etat(regie);
   attendu(e.lang==='fr'&&e.html==='fr'&&e.langc==='en'&&e.cat.every(k=>k.startsWith('en_')),'Régie en français : '+JSON.stringify(e).slice(0,200));
   attendu((await regie.textContent('#sh1'))==='Préparez la partie','Titre de la régie après le changement de langue : '+await regie.textContent('#sh1'));
+  await logoAttendu(regie,'en','régie en français, écran en anglais'); // le nom du jeu suit l'écran
   attendu(await regie.evaluate(()=>localStorage.getItem('slc-arb-langue')==='fr'&&document.querySelector('[data-rl="fr"]').getAttribute('aria-pressed')==='true'),'Préférence de la régie pas retenue');
   await regie.reload();
   await regie.waitForFunction(()=>typeof GS!=='undefined'&&GS&&LANGC==='en');

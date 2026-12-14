@@ -116,7 +116,7 @@
   const FOND=12.2,SC=.0123,HOST_Z=8,FOCALE=1.1,XM=9.5;
   const CANDS=[ // [X, Z, taille], sur les carreaux, en quinconce de part et d'autre de l'allée
     [-1,2,1.82],[2,2,1.8],[1,3,1.72],[-2,3,1.85],[-1,4,1.78],[2,4,1.7],[1,5,1.84],[-2,5,1.76],[-1,6,1.7],[2,6,1.8],[1,7,1.75],[-2,7,1.82]];
-  const LOGO_Y=(512-327)*SC,LOGO_W=4.4; // logo au centre de l'écran du plateau
+  const LOGO_Y=(512-327)*SC,LOGO_W=3.52; // logo au centre de l'écran du plateau (2:1 : 3,52 m × 1,76 m, même hauteur qu'avant)
   /* Temps, calés sur les coups du générique (generique.mp3, repérés par analyse du fichier) : silence jusqu'à 1,5 s,
      coup d'entrée à 1,56 s, un coup par seconde de 2 à 10 s (relances à 5,43 et 9,43 s), accents à 10,81 et 11,81 s,
      roulement de 13,06 à 13,8 s, pause de 14 à 15,5 s, relance à 15,56 s, coup final à 16,06 s, puis échos toutes les
@@ -150,12 +150,12 @@
     const w=smooth(cl((t-HOLD)/(15.9-HOLD))),v=1-w,b3=(a,b,c,d)=>v*v*v*a+3*v*v*w*b+3*v*w*w*c+w*w*w*d;
     return{x:b3(-.12,-.55,-.45,0),z:b3(6.5,7.9,8.4,8.6),y:b3(1.62,1.64,2.0,LOGO_Y),p:b3(.01,0,0,0),f:b3(FOCALE,1.05,.88,.83)};
   }
-  let S=null; // éléments de la scène
+  let S=null; // éléments de la scène (logo : « On the Tiles » si le contenu est en anglais, story 13.9)
   function scene(){
     const q=s=>box.querySelector(s),ppl=CANDS.map((c,i)=>({X:c[0],Z:c[1],h:c[2],n:'cand-'+(i<9?'0':'')+(i+1),lt:ROWS[c[1]-2]}));
     ppl.push({X:0,Z:HOST_Z,h:1.78,n:'host-1',lt:HOST_T,host:1});
     const objs=q('.slci-objs'),mk=(tag,cls,s)=>{const e=document.createElement(tag);e.className=cls;if(s){e.src=s;e.alt=''}objs.appendChild(e);return e};
-    S={decor:mk('img','slci-o',src('decor.webp')),voile:mk('div','slci-voile'),logo:mk('img','slci-o slci-logo',src('logo.webp')),flash:mk('div','slci-flash'),
+    S={decor:mk('img','slci-o',src('decor.webp')),voile:mk('div','slci-voile'),logo:mk('img','slci-o slci-logo',src(typeof LANGC!=='undefined'&&LANGC==='en'?'logo-en.webp':'logo.webp')),flash:mk('div','slci-flash'),
        cam:q('.slci-cam'),solg:q('.slci-solg'),base:q('.slci-fbase'),lines:q('.slci-lines'),glow:q('.slci-glow'),rim:q('.slci-rim'),pool:q('.slci-pool'),
        lite:root.classList.contains('lite'),ppl};
     S.decor.style.zIndex=1;S.voile.style.zIndex=50;S.logo.style.zIndex=S.flash.style.zIndex=60; // voile : sur le sol et le décor, sous le logo et les personnes
@@ -211,7 +211,7 @@
     const lc=P3(0,LOGO_Y,FOND),lw=LOGO_W*F/lc[2],pre=smooth(on(t,LOGO_T,1.5));
     const lo=reduce?1:Math.max(t<HIT?.42*pre:0,cl((t-HIT)/.12));let ls=t>HIT&&!reduce?1+.12*Math.exp(-(t-HIT)*6):(reduce?1:.94+.06*pre);if(t>HIT+.3)ls*=1+.05*pu;
     const lk=lw/100*ls;
-    S.logo.style.transform='translate3d('+(lc[0]-50*lk).toFixed(1)+'px,'+(lc[1]-20*lk).toFixed(1)+'px,0) scale('+lk.toFixed(4)+')';S.logo.style.opacity=lo;
+    S.logo.style.transform='translate3d('+(lc[0]-50*lk).toFixed(1)+'px,'+(lc[1]-25*lk).toFixed(1)+'px,0) scale('+lk.toFixed(4)+')';S.logo.style.opacity=lo;
     const fo=t>HIT&&!reduce?Math.max(.9*Math.exp(-(t-HIT)*3.5),.32*pu):0,fk=lw*1.9/100;
     S.flash.style.transform='translate3d('+(lc[0]-50*fk).toFixed(1)+'px,'+(lc[1]-50*fk).toFixed(1)+'px,0) scale('+fk.toFixed(4)+')';S.flash.style.opacity=fo.toFixed(3);
     // Personnes
