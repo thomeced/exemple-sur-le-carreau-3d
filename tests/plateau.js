@@ -151,6 +151,22 @@ lancer('plateau',async env=>{
   attendu(await jeu.evaluate(()=>!gAnimT),'Vague pas finie 3,5 s après son départ');
   await jeu.clock.resume();
 
+  etape('héritage de catégorie : une catégorie ne se joue qu’une fois');
+  // Le défenseur gagne : il hérite de la catégorie de l'attaquant, la sienne (jouée) sort du jeu.
+  const h=await jeu.evaluate(()=>{const a=G.ch,d=gfoes()[0],ca=G.cells[a].cat,cd=G.cells[d].cat;G.sel=d;
+    S={winP:d,loseP:a,goldUse:[]};gridAfterDuel();
+    const cats=G.players.map((p,i)=>p.alive?G.cells[i].cat:null).filter(Boolean);
+    return{herite:G.cells[d].cat===ca,main:G.ch===d,joueeSortie:!cats.includes(cd),note:G.note,attendu:G.players[d].name+' hérite de la catégorie '+DATA[ca].label+'.'}});
+  attendu(h.herite&&h.main&&h.joueeSortie,'Défenseur vainqueur : '+JSON.stringify(h));
+  attendu(h.note.startsWith(h.attendu),'Annonce de l’héritage : '+h.note);
+  // L'attaquant gagne : il garde sa catégorie, celle du défenseur sort du jeu.
+  const c=await jeu.evaluate(()=>{const a=G.ch,x=gfoes()[0],ca=G.cells[a].cat,cx=G.cells[x].cat;G.sel=x;
+    S={winP:a,loseP:x,goldUse:[]};gridAfterDuel();
+    const cats=G.players.map((p,i)=>p.alive?G.cells[i].cat:null).filter(Boolean);
+    return{garde:G.cells[a].cat===ca,joueeSortie:!cats.includes(cx),note:G.note}});
+  attendu(c.garde&&c.joueeSortie&&!/hérite/.test(c.note),'Attaquant vainqueur : '+JSON.stringify(c));
+  await pause(5000); // fin des retours au plateau et des vagues
+
   etape('1440×900');
   await jeu.setViewportSize({width:1440,height:900});await pause(400);
   attendu(!await jeu.evaluate(()=>document.documentElement.scrollHeight>innerHeight+1),'Le plateau déborde en 1440×900');
