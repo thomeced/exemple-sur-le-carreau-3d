@@ -16,7 +16,8 @@
    - duel simple en anglais lancé depuis la régie : consigne de la catégorie anglaise ; changement de langue refusé
      pendant la partie (bascules grisées, commande ignorée) ;
    - chaque catégorie anglaise (langues/en.js) se prépare en duel simple, et chacun de ses éléments s'affiche (texte,
-     tuiles ou silhouette) ; les lettres mélangées changent bien de place, les titres à l'envers sont entre guillemets anglais “…” (story 13.5).
+     tuiles ou silhouette) ; les lettres mélangées changent bien de place, les titres à l'envers sont entre guillemets anglais “…” (story 13.5) ; chaque photo anglaise a son crédit, et une grille 4×4
+     en anglais se lance avec le vrai catalogue (story 13.6).
    Le test échoue à la moindre erreur JavaScript ou console.error. */
 const {lancer,ouvrirEcranEtRegie,pause,etape}=require('./serveur.js');
 const attendu=(ok,msg)=>{if(!ok)throw new Error(msg)};
@@ -123,13 +124,19 @@ lancer('langue',async env=>{
         const t=S.type,mot=t==='melange'?P.melange(it[1],it[2]):'';
         const disp=t==='melange'?mot:t==='envers'?it[3].env:t==='assoc'?it[3].aso:t==='silhouette'?it[3].sil:it[0];
         paintCard(el,t,disp,null,S.consigne||TYPES[t].consigne,S.affichage);
-        if(!el.textContent.trim()&&!el.querySelector('svg path'))ko.push(k+' : '+it[0]+' vide à l’écran');
+        if(t==='photo'){const im=it[3]&&it[3].img;if(!im||!PHOTO_CREDITS[im.split('?')[0]])ko.push(k+' : '+it[0]+' sans photo ni crédit');}
+        else if(!el.textContent.trim()&&!el.querySelector('svg path'))ko.push(k+' : '+it[0]+' vide à l’écran');
         if(t==='melange'&&mot===it[1].toUpperCase())ko.push(k+' : '+it[1]+' pas mélangé');
         if(t==='envers'&&!/^“.+”$/.test(el.textContent))ko.push(k+' : guillemets '+el.textContent);
       }
       toPrep();
     }
     el.remove();
+    // Story 13.6 : avec les photos, le catalogue anglais remplit une grille 4×4 (tirage équilibré, partie lancée).
+    const k16=ptirer(16,[]);
+    const e16=applyCfg({mode:'grid',langue:'en',pack:'famille',size:'4',names:[],keys:k16});
+    if(k16.length!==16||e16||!G||G.cells.length!==16||G.cells.some(c=>DATA[c.cat].langue!=='en'))ko.push('grille 4×4 en anglais : '+(e16||k16.length+' catégories'));
+    toPrep();
     return ko;
   });
   attendu(!joues.length,'Catégories anglaises injouables : '+joues.join(' ; '));
