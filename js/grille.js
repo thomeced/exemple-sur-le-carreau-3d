@@ -41,7 +41,7 @@ try{const m=JSON.parse(localStorage.getItem('slc-joueurs')||'null');
 let SPEC=SPECS[PACK];
 function joueursSave(){try{localStorage.setItem('slc-joueurs',JSON.stringify({names:NOMS,spec:SPECS}))}catch(e){}}
 const gnb=()=>{const d=gdim($('gsize').value)||[2,2];return d[0]*d[1]};
-const nomDe=i=>NOMS[i].trim()||'Joueur '+(i+1);
+const nomDe=i=>NOMS[i].trim()||T('joueur.n',{n:i+1});
 // Spécialités en jeu : une par joueur affiché, catégorie connue ici, la première attribution d'une catégorie l'emporte.
 function specs(){
   const n=gnb(),out=Array(n).fill(null),vu=new Set();
@@ -57,9 +57,9 @@ function gnamesRender(focus){
     const row=document.createElement('div'),l=document.createElement('label'),inp=document.createElement('input');
     const ls=document.createElement('label'),sel=document.createElement('select');
     row.className='gpl';ls.className='gspl';
-    l.append('Joueur '+(i+1),inp);inp.maxLength=14;inp.placeholder='Joueur '+(i+1);inp.autocomplete='off';inp.value=NOMS[i];inp.id='gn'+i;
-    sel.id='gs'+i;sel.setAttribute('aria-label','Catégorie de '+nomDe(i));
-    const o0=document.createElement('option');o0.value='';o0.textContent='🎲 Au hasard';sel.append(o0);
+    l.append(T('joueur.n',{n:i+1}),inp);inp.maxLength=14;inp.placeholder=T('joueur.n',{n:i+1});inp.autocomplete='off';inp.value=NOMS[i];inp.id='gn'+i;
+    sel.id='gs'+i;sel.setAttribute('aria-label',T('spec.aria',{nom:nomDe(i)}));
+    const o0=document.createElement('option');o0.value='';o0.textContent=T('spec.hasard.option');sel.append(o0);
     for(const t of ptypes()){
       const g=document.createElement('optgroup');g.label=(TYPES[t].icone?TYPES[t].icone+' ':'')+TYPES[t].nom;
       for(const k of pkeys(t)){const o=document.createElement('option');o.value=k;o.dataset.l=plabel(k);g.append(o)}
@@ -68,11 +68,11 @@ function gnamesRender(focus){
     inp.oninput=()=>{NOMS[i]=inp.value;joueursSave()};
     inp.onchange=()=>{gspecMaj();pickRender()}; // le nouveau nom apparaît dans les autres listes et sur la puce
     sel.onchange=()=>pspecMet(i,sel.value);
-    ls.append('Catégorie',sel);row.append(l,ls);box.appendChild(row);
+    ls.append(T('prep.categorie'),sel);row.append(l,ls);box.appendChild(row);
   }
   const raz=document.createElement('button');
-  raz.type='button';raz.id='gsraz';raz.className='lnk';raz.textContent='Tout remettre au hasard';
-  raz.onclick=()=>{SPEC.fill('');joueursSave();pnote('Tous les joueurs sont au hasard.');gspecMaj();pickRender();$('pdraw').focus()};
+  raz.type='button';raz.id='gsraz';raz.className='lnk';raz.textContent=T('spec.raz');
+  raz.onclick=()=>{SPEC.fill('');joueursSave();pnote(T('spec.raz.note'));gspecMaj();pickRender();$('pdraw').focus()};
   box.appendChild(raz);
   gspecMaj();
   if(focus){const el=$(focus);if(el)el.focus()}
@@ -84,7 +84,7 @@ function gspecMaj(){
   sp.forEach((k,i)=>{
     const sel=$('gs'+i);if(!sel)return;
     for(const o of sel.querySelectorAll('option[data-l]')){const j=sp.indexOf(o.value),autre=j>=0&&j!==i;o.disabled=autre;o.textContent=o.dataset.l+(autre?' · '+nomDe(j):'')}
-    sel.value=k||'';sel.setAttribute('aria-label','Catégorie de '+nomDe(i));sel.closest('.gpl').classList.toggle('spec',!!k);
+    sel.value=k||'';sel.setAttribute('aria-label',T('spec.aria',{nom:nomDe(i)}));sel.closest('.gpl').classList.toggle('spec',!!k);
   });
   const raz=$('gsraz');if(raz)raz.hidden=!sp.some(Boolean);
   if(gnbtnRender)gnbtnRender();

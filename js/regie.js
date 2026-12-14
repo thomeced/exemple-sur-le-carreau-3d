@@ -5,7 +5,7 @@
    « slc-arb-code » et adresse #arbitre=CODE) : après une mise en veille ou un rechargement, la régie se reconnecte seule. */
 let RJOIN=0,RLST='',ATK='',R,L,cool=false,AFACE='',AIMG={k:null,src:null},GSAT=0,RCODE='',CFGW=null,CFGT=0,PSK='',RWIN=null;
 function arbRender(){
-  if(!R){$('ast').textContent='En attente du duel…';$('bok').disabled=$('bpass').disabled=true;if(typeof animRender==='function')animRender();return}
+  if(!R){$('ast').textContent=T('regie.attente.duel');$('bok').disabled=$('bpass').disabled=true;if(typeof animRender==='function')animRender();return}
   $('ast').textContent='';
   const t=R.t.slice();if(R.started&&!R.over)t[R.turn]-=performance.now()-R.at;
   for(let i=0;i<2;i++){const s=$('a'+i);s.querySelector('.nm').textContent=R.names[i];s.querySelector('.tm').textContent=Math.ceil(Math.max(0,t[i])/1000);s.classList.toggle('on',R.turn===i&&!R.over);s.classList.toggle('low',t[i]<=5000)}
@@ -13,13 +13,13 @@ function arbRender(){
   const avant=!R.started&&!R.count;
   $('avs').hidden=!avant;if(avant){$('avs0').textContent=R.names[0];$('avs1').textContent=R.names[1]}
   $('acard').hidden=avant;$('rduel').querySelector('.abtns').hidden=!R.started; // verdicts seulement une fois le duel parti
-  const ctx=R.cat?(R.cat+(R.started&&!R.over?' · niveau '+R.lvl:'')):'';if($('actx').textContent!==ctx)$('actx').textContent=ctx;
-  const qui=R.over?'Duel terminé':R.count?'Départ dans '+R.count+'…':!R.started?'':'À '+R.names[R.turn]+' de répondre';
+  const ctx=R.cat?(R.cat+(R.started&&!R.over?T('regie.niveau',{niveau:R.lvl}):'')):'';if($('actx').textContent!==ctx)$('actx').textContent=ctx;
+  const qui=R.over?T('regie.termine'):R.count?T('duel.depart',{n:R.count}):!R.started?'':T('regie.arepondre',{nom:R.names[R.turn]});
   if($('aqui').textContent!==qui)$('aqui').textContent=qui;
   $('agold').textContent=R.gold||'';
   const rep=R.started&&!R.over&&R.card?R.card[1].split('|').map(x=>x.trim()):null;
   $('arep').hidden=!rep;
-  if(rep){const a=rep[0].charAt(0).toUpperCase()+rep[0].slice(1),v=rep.length>1?'Aussi accepté : '+rep.slice(1).join(' / '):'';
+  if(rep){const a=rep[0].charAt(0).toUpperCase()+rep[0].slice(1),v=rep.length>1?T('regie.aussi',{rep:rep.slice(1).join(' / ')}):'';
     if($('arept').textContent!==a){$('arept').textContent=a;
       // Réponse longue (sigles développés, story 8.2) : plus petite, pour garder les boutons de verdict à l'écran.
       $('arept').dataset.l=a.length>50?'3':a.length>30?'2':'1'}
@@ -30,22 +30,22 @@ function arbRender(){
   // Vignette de l'élément (association : sans la consigne, déjà dans #atype).
   const fk=R.started?'c|'+R.card[0]+'|'+R.disp+'|'+(R.type==='photo'&&AIMG.k===R.card[0]):'n|'+(R.count||'?');
   if(fk!==AFACE){AFACE=fk;if(R.started)paintCard($('acard'),R.type||'emoji',R.disp!=null?R.disp:R.card[0],AIMG.k===R.card[0]?AIMG.src:null,null,R.aff);else{$('acard').className='';$('acard').textContent=R.count||'?'}}
-  $('aans').textContent=R.over?'Duel terminé':R.count?'Départ dans '+R.count+'…':!R.started?'Le duel n’a pas encore démarré':'À '+R.names[R.turn]+' (niveau '+R.lvl+') · réponse : '+R.card[1].split('|').join(' / ');
+  $('aans').textContent=R.over?T('regie.termine'):R.count?T('duel.depart',{n:R.count}):!R.started?T('regie.pasdemarre'):T('regie.aans',{nom:R.names[R.turn],niveau:R.lvl,rep:R.card[1].split('|').join(' / ')});
   $('bok').disabled=$('bpass').disabled=!R.started||R.over||R.lock||cool;
   if(typeof animRender==='function')animRender(); // aide à l'animation (js/animation.js, story 1.5)
 }
 function arbConsigne(grand){
-  const ic=R.icone||'🖼️',nom=R.tnom||'Images',k=grand+'|'+ic+'|'+nom+'|'+R.consigne+'|'+R.ccons;
+  const ic=R.icone||'🖼️',nom=R.tnom||T('type.emoji.nom'),k=grand+'|'+ic+'|'+nom+'|'+R.consigne+'|'+R.ccons;
   if(k===ATK)return;ATK=k; // arbRender tourne toutes les 100 ms : on ne touche au texte que s'il change
   const el=$('atype');el.classList.toggle('mini',!grand);el.textContent='';
   const i=document.createElement('span');i.className='ti';i.setAttribute('aria-hidden','true');i.textContent=ic+' ';el.append(i);
   // Pendant le duel : le nom du type, ou la consigne de la catégorie quand elle a la sienne (story 8.1).
   if(!grand)return el.append(R.ccons?R.consigne:nom);
-  const b=document.createElement('strong');b.textContent='Annoncez : ';el.append(b);
+  const b=document.createElement('strong');b.textContent=T('consigne.annoncez');el.append(b);
   // « Mot à trous, retrouvez le mot complet. » : la consigne suit le nom du type, sans majuscule.
   // Une consigne de catégorie écrite sans point final (« Donnez le nom du petit ») en reçoit un.
   const c=R.consigne.trim();
-  el.append(nom+', '+c.charAt(0).toLowerCase()+c.slice(1)+(/[.!?…]$/.test(c)?'':'.'));
+  el.append(T('consigne.annonce',{nom,consigne:c.charAt(0).toLowerCase()+c.slice(1)+(/[.!?…]$/.test(c)?'':'.')}));
 }
 function act(a){if(!L||!R||cool)return;L.send('act',{a,c:R.card[0]});cool=true;arbRender();setTimeout(()=>{cool=false;arbRender()},700)}
 $('bok').onclick=()=>act('ok');
@@ -55,7 +55,7 @@ const cmd=(c,p)=>{if(L)L.send('cmd',p==null?{c}:{c,p})};
 function arbView(){
   const fresh=GS&&Date.now()-GSAT<9000,ph=GS&&GS.phase;
   const v=!RCODE?'code':!GS?'wait':ph==='prep'?'cfg':ph==='play'||ph==='over'?'play':'wait';
-  $('rscreen').textContent=RCODE?'Écran '+RCODE+(fresh?' ✓':' · connexion…'):'';$('rscreen').classList.toggle('on',!!fresh);
+  $('rscreen').textContent=RCODE?T(fresh?'regie.ecran.ok':'regie.ecran.connexion',{code:RCODE}):'';$('rscreen').classList.toggle('on',!!fresh);
   $('rmenu').hidden=!RCODE;if(!RCODE)menuOpen(false);
   $('rsnd').hidden=!(fresh&&GS.son&&GS.son.on&&!GS.son.ok); // son bloqué sur l'écran du jeu (story 2.9)
   wifiAide();
@@ -63,10 +63,10 @@ function arbView(){
   setSteps($('rsteps'),!GS?0:v==='play'?2:1);
   let m='',b='';
   if(v==='wait'){
-    if(!GS)m='Connexion à l’écran '+RCODE+'…';
-    else if(ph==='local'){m='La partie se configure sur l’écran du jeu.';b='Configurer depuis le téléphone'}
-    else if(ph==='launch')m='Connecté ✓ Lancement sur l’écran du jeu…';
-    else m='Connecté ✓';
+    if(!GS)m=T('regie.connexion',{code:RCODE});
+    else if(ph==='local'){m=T('regie.local');b=T('regie.local.bouton')}
+    else if(ph==='launch')m=T('regie.lancement');
+    else m=T('regie.connecte');
   }
   $('rlance').hidden=!(v==='wait'&&GS&&ph!=='local');
   $('rpack').hidden=!(v==='wait'&&GS); // édition (story 11.2) : aussi en tête de « Préparez la partie »
@@ -101,38 +101,38 @@ function gridView(g){
   // Mini-plateau aux couleurs de la TV (story 5.4) : où sont le joueur en cours et ses adversaires possibles.
   if(g.mini){
     const m=el('div',null,'rmini'),foes=(g.foes||[]).map(x=>x[0]);m.style.gridTemplateColumns='repeat('+g.mini.n+',minmax(0,1fr))';m.style.aspectRatio=g.mini.n+' / '+(g.mini.r||g.mini.n);
-    m.setAttribute('role','img');m.setAttribute('aria-label',g.attente?'Plateau : '+g.nb+' candidats':'Plateau : '+g.name+' en violet, adversaires possibles en bleu clair');
+    m.setAttribute('role','img');m.setAttribute('aria-label',g.attente?T('regie.mini.attente',{n:g.nb}):T('regie.mini',{nom:g.name}));
     g.mini.c.forEach(o=>{const c=el('span');c.className=o===g.ch?'me':o===g.sel?'sel':g.mini.or[o]?'or':foes.includes(o)?'foe':'';m.append(c)});
     const top=el('div',null,'rgtop');top.append(m);
     const h=el('h3',null);
-    if(g.attente)h.textContent=g.pret?'Le plateau est prêt':'Le plateau s’allume…';
-    else h.append(el('span',g.name,'rme'),g.sel==null?' choisit son adversaire':' défie son adversaire');
+    if(g.attente)h.textContent=g.pret?T('plateau.pret'):T('plateau.allume');
+    else h.append(el('span',g.name,'rme'),g.sel==null?T('regie.choisit'):T('regie.defie'));
     top.append(h);box.append(top);
   }
   // Ouverture du plateau (story 7.1) : l'animateur présente les joueurs, puis l'arbitre lance le tirage du premier attaquant.
   if(g.attente){
-    box.append(el('p','Présentez les joueurs, puis lancez le tirage au sort quand vous voulez.','rtip'));
-    const b=btn('🎲 Lancer le tirage','big rtirage','tirage',()=>cmd('tirage'));b.id='rtirage';b.disabled=!g.pret;box.append(b);
+    box.append(el('p',T('regie.presentez'),'rtip'));
+    const b=btn(T('tirage.lancer'),'big rtirage','tirage',()=>cmd('tirage'));b.id='rtirage';b.disabled=!g.pret;box.append(b);
   }else if(g.sel==null){
-    box.append(el('p','Touchez l’adversaire annoncé par le joueur :','rtip'));
+    box.append(el('p',T('regie.touchez'),'rtip'));
     const l=el('div',null,'rfoes');
     for(const[q,name,label,icone,gold]of g.foes){
       const b=btn(name,gold?'gold':'','sel'+q,()=>cmd('sel',q));
-      b.append(el('small',(icone?icone+' ':'')+label+(gold?' · ★ case d’or':'')));
-      b.setAttribute('aria-label','Défier '+name+' en '+label);l.append(b);
+      b.append(el('small',(icone?icone+' ':'')+label+(gold?T('regie.foe.or'):'')));
+      b.setAttribute('aria-label',T('regie.defier.aria',{nom:name,cat:label}));l.append(b);
     }
     box.append(l);
-    if(g.hold)box.append(el('p','★ '+g.name+' détient la case d’or (+'+GOLD_SEC+' s).'));
-    else if(g.streak)box.append(el('p','Série : '+g.streak+' victoire'+(g.streak>1?'s':'')+' d’affilée, encore '+(GOLD_STREAK-g.streak)+' pour la case d’or.'));
-    if(g.sol)box.append(btn('Retourner sur le sol','alt','sol',()=>cmd('sol')));
+    if(g.hold)box.append(el('p',T('regie.or.detient',{nom:g.name,s:GOLD_SEC})));
+    else if(g.streak)box.append(el('p',T(g.streak>1?'regie.serie.n':'regie.serie',{k:g.streak,reste:GOLD_STREAK-g.streak})));
+    if(g.sol)box.append(btn(T('plateau.sol'),'alt','sol',()=>cmd('sol')));
   }else{
     const f=g.foes.find(x=>x[0]===g.sel);
-    box.append(el('p',g.name+' défie '+(f?f[1]+' en « '+f[2]+' »':'son adversaire')+'.','rtip'));
+    box.append(el('p',f?T('regie.defie.cat',{nom:g.name,adv:f[1],cat:f[2]}):T('regie.defie.adv',{nom:g.name}),'rtip'));
     for(const[q,name,on]of g.gold){
-      const b=btn((on?'★ ':'☆ ')+name+' utilise sa case d’or (+'+GOLD_SEC+' s)','alt rgold','or'+q,()=>cmd('or',q));
+      const b=btn((on?'★ ':'☆ ')+T('or.utilise',{nom:name,s:GOLD_SEC}),'alt rgold','or'+q,()=>cmd('or',q));
       b.setAttribute('aria-pressed',on?'true':'false');box.append(b);
     }
-    box.append(btn('Lancer le duel','big','duel',()=>cmd('duel')),btn('Changer d’adversaire','alt','unsel',()=>cmd('unsel')));
+    box.append(btn(T('prep.lancer.duel'),'big','duel',()=>cmd('duel')),btn(T('regie.changeradv'),'alt','unsel',()=>cmd('unsel')));
   }
   const again=fid&&box.querySelector('[data-f="'+fid+'"]');if(again)again.focus();
 }
@@ -147,7 +147,7 @@ function persoSync(list){
   }
   catsUI();
 }
-const goText=()=>$('gmode').value==='grid'?'Commencer la partie':'Lancer le duel';
+const goText=()=>$('gmode').value==='grid'?T('prep.commencer'):T('prep.lancer.duel');
 function cfgDone(err){
   CFGW=null;clearTimeout(CFGT);
   $('gosubmit').textContent=goText();pickRender();
@@ -156,9 +156,9 @@ function cfgDone(err){
 function sendCfg(){
   if(!L||CFGW)return;
   const rid=rnd();CFGW=rid;
-  $('gosubmit').disabled=true;$('gosubmit').textContent='Envoi à l’écran…';$('gowhy').hidden=true;
+  $('gosubmit').disabled=true;$('gosubmit').textContent=T('cfg.envoi');$('gowhy').hidden=true;
   L.send('cfg',{rid,cfg:formCfg()});
-  CFGT=setTimeout(()=>{if(CFGW===rid)cfgDone('L’écran du jeu ne répond pas : vérifiez la liaison et réessayez.')},8000);
+  CFGT=setTimeout(()=>{if(CFGW===rid)cfgDone(T('cfg.pasdereponse'))},8000);
 }
 const ronmsg=(topic,d)=>{
   if(topic==='st'){if(d.img)AIMG={k:d.card[0],src:d.img};R=d;R.at=performance.now();arbRender()}
@@ -168,7 +168,7 @@ const ronmsg=(topic,d)=>{
     if(RWIN!==!!d.win){RWIN=!!d.win;if(!$('setup').hidden)pickRender()}
     if(d.phase!=='play'&&d.phase!=='over')R=null;
     arbView();
-  }else if(topic==='cfgr'&&d.rid===CFGW)cfgDone(d.ok?'':d.err||'Configuration refusée par l’écran du jeu.');
+  }else if(topic==='cfgr'&&d.rid===CFGW)cfgDone(d.ok?'':d.err||T('cfg.refusee'));
 };
 function arbJoin(c){
   RCODE=c;try{localStorage.setItem('slc-arb-code',c)}catch(e){}
@@ -188,7 +188,7 @@ let RLIENS=0;
 function relier(){
   if(L){try{L.close()}catch(e){}L=null}
   const n=++RLIENS;RJOIN=GSAT=Date.now();RLST='';
-  arbView();$('alk').textContent=$('rwlk').textContent='Liaison entre appareils : connexion…';
+  arbView();$('alk').textContent=$('rwlk').textContent=T('liaison.connexion');
   link(RCODE,'arb',ronmsg,(m,st)=>{if(n!==RLIENS)return;RLST=st;$('alk').textContent=$('rwlk').textContent=linkMsg(m,st)}).then(l=>{
     if(n!==RLIENS){l.close();return}
     L=l;L.send('hi',{mode:$('gmode').value});
@@ -203,14 +203,14 @@ function wifiAide(){
   const box=$('rwifi'),seul=!!RCODE&&(GS?Date.now()-GSAT>WIFI_MS:Date.now()-RJOIN>WIFI_JOIN_MS);
   if(box.hidden===!seul&&(!seul||box.dataset.k===RLST))return;
   box.hidden=!seul;box.dataset.k=RLST;if(!seul)return;
-  $('rwifit').textContent=(!GS&&RLST==='search'?'L’écran '+RCODE+' est introuvable : vérifiez le code affiché sur l’écran. ':'Le téléphone n’arrive pas à joindre l’écran. ')+
-    'Mettez-le sur le même wifi que l’écran (coupez la 4G/5G), puis réessayez.';
+  $('rwifit').textContent=(!GS&&RLST==='search'?T('wifi.introuvable',{code:RCODE}):T('wifi.joindre'))+
+    T('wifi.meme');
 }
 $('rwifib').onclick=()=>{$('rwifi').hidden=true;relier()};
 $('rj').onsubmit=e=>{
   e.preventDefault();
   const c=$('rc').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(c.length!==4){$('rc').setCustomValidity('Le code compte 4 caractères.');$('rc').reportValidity();return}
+  if(c.length!==4){$('rc').setCustomValidity(T('regie.code.4'));$('rc').reportValidity();return}
   arbJoin(c);
 };
 $('rc').oninput=()=>$('rc').setCustomValidity('');
@@ -221,7 +221,7 @@ $('ragain').onclick=()=>cmd('grille');
 if(isArb)document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{if(b.dataset.pk!==PACK&&packLibre())cmd('pack',b.dataset.pk)});
 if(isArb)document.querySelectorAll('[data-lm]').forEach(b=>b.onclick=()=>{cmd('lance',b.dataset.lm);document.querySelectorAll('[data-lm]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.lm===b.dataset.lm?'true':'false'))});
 $('rnew').onclick=()=>cmd('new');
-$('rquit').onclick=()=>{menuOpen(false);if(confirm('Arrêter la partie en cours ?'))cmd('quit')};
+$('rquit').onclick=()=>{menuOpen(false);if(confirm(T('partie.arreter.confirm')))cmd('quit')};
 $('rchange').onclick=()=>{try{localStorage.removeItem('slc-arb-code')}catch(e){}location.hash='#arbitre'};
 /* Menu « ⋯ » (story 5.4) : « Arrêter la partie » et « Changer d'écran », à l'écart des boutons de jeu. */
 function menuOpen(on){$('rmenup').hidden=!on;$('rmenu').setAttribute('aria-expanded',String(!!on))}
@@ -242,15 +242,15 @@ if(isArb){
     s.addEventListener('change',build);new MutationObserver(build).observe(s,{childList:true});build();
     return build;
   };
-  seg('gmode','Mode de jeu');seg('gsize','Taille de la grille');
+  seg('gmode',T('prep.mode'));seg('gsize',T('prep.taille'));
   let PALL=false,PADD=false,GNOMS=false;
   const compact=()=>{
     const chips=[...$('pchosen').querySelectorAll('.chip')],cache=!PALL&&chips.length>7;
     chips.forEach((c,i)=>c.hidden=cache&&i>=6);
     $('pchosen').querySelectorAll('.pgroup').forEach(g=>g.hidden=[...g.querySelectorAll('.chip')].every(c=>c.hidden));
     let m=$('pmore');if(!m){m=document.createElement('button');m.type='button';m.id='pmore';m.className='lnk pmore';m.onclick=()=>{PALL=!PALL;pickRender()}}
-    $('pchosen').after(m);m.hidden=chips.length<=7;m.textContent=PALL?'Voir moins':'Voir les '+(chips.length-6)+' autres';
-    $('padd').hidden=false;$('ppool').hidden=!PADD;$('padd').setAttribute('aria-expanded',String(PADD));$('padd').textContent=PADD?'Fermer la liste':'Ajouter…';
+    $('pchosen').after(m);m.hidden=chips.length<=7;m.textContent=PALL?T('regie.voir.moins'):T('regie.voir.autres',{n:chips.length-6});
+    $('padd').hidden=false;$('ppool').hidden=!PADD;$('padd').setAttribute('aria-expanded',String(PADD));$('padd').textContent=PADD?T('regie.fermer.liste'):T('prep.ajouter');
   };
   const pr=pickRender;pickRender=function(f){pr(f);compact()};
   $('padd').onclick=()=>{PADD=!PADD;compact();if(PADD){const b=$('ppool').querySelector('button');if(b)b.focus()}};
@@ -258,7 +258,7 @@ if(isArb){
   const noms=()=>{
     const nb=specKeys().length;
     $('gnbtn').hidden=false;$('gnames').hidden=!GNOMS;$('gnbtn').setAttribute('aria-expanded',String(GNOMS));
-    $('gnbtn').textContent=GNOMS?'Masquer les joueurs':'Joueurs et spécialités'+(nb?' · '+nb:'');
+    $('gnbtn').textContent=GNOMS?T('regie.joueurs.masquer'):T('regie.joueurs')+(nb?' · '+nb:'');
   };
   gnbtnRender=noms;
   $('gnbtn').onclick=()=>{GNOMS=!GNOMS;noms();if(GNOMS){const i=$('gnames').querySelector('input');if(i)i.focus()}};

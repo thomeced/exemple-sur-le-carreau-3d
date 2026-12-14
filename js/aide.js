@@ -1,37 +1,9 @@
 // Sur le carreau : aide à la prise en main : textes (AIDE_TXT, une seule source) et cartes « Comment jouer » de la préparation.
 /* Chargé juste avant main.js : les textes reprennent les constantes du jeu (DUEL_SEC, GOLD_STREAK, GOLD_SEC). */
-const AIDE_TXT={
-  // Cartes « Comment jouer » (spec UX §3.1). grille : seulement en mode grille de territoires.
-  cartes:[
-    {pic:'duel',titre:'Le duel',texte:'Deux joueurs, une catégorie. On répond à voix haute.'},
-    {pic:'chronos',titre:'Les chronos',texte:'Chacun a '+DUEL_SEC+' s. Seul le chrono de celui qui a la main tourne. Bonne réponse : la main passe.'},
-    {pic:'passe',titre:'Passé',texte:'Bloqué ? Dites « Passé » : la réponse s’affiche, et vous perdez 3 s.'},
-    {pic:'territoire',titre:'Le territoire',texte:'Le gagnant prend toutes les cases du perdant, puis attaque un voisin ou retourne sur le sol.',grille:true},
-    {pic:'or',titre:'La case d’or',texte:GOLD_STREAK+' duels gagnés d’affilée : +'+GOLD_SEC+' s à utiliser plus tard.',grille:true}
-  ],
-  // Guide de l'arbitre, sur le téléphone (spec UX §3.7). mini : boutons réels en miniature.
-  // « Mauvaise réponse (QCM seulement) » s'ajoutera à la page « Jugez » avec le QCM (story 3.2).
-  guide:[
-    {titre:'Vous êtes l’arbitre',texte:'Les joueurs répondent à voix haute ; c’est vous qui décidez.',note:'📶 Téléphone et écran sur le même wifi.'},
-    {titre:'Configurez',texte:'Choisissez le mode, les joueurs et les catégories, puis lancez la partie. En grille, vous choisissez aussi les duels.'},
-    {titre:'Jugez',texte:'Pendant un duel, touchez le bouton qui correspond à la réponse du joueur :',mini:true}
-  ],
-  // Bandeau du plateau (spec UX §3.2). {n} : nom(s) du joueur, affiché en gras.
-  bandeau:{
-    choix:'{n} choisit qui attaquer (case surlignée).',
-    defie:'{n} défie {d} en « {c} ».',
-    or:'{n} peut utiliser sa case d’or : +'+GOLD_SEC+' s.',
-    or2:'{n} peuvent utiliser leur case d’or : +'+GOLD_SEC+' s.',
-    victoire:'{n} gagne le duel : défier un voisin ou retourner sur le sol ?',
-    tirage:'Retour sur le sol : un nouvel attaquant est tiré au sort…',
-    allumage:'Le plateau s’allume…',
-    pret:'Le plateau est prêt : l’arbitre lance le tirage au sort.',
-    ouverture:'Tirage au sort : qui attaque en premier ?',
-    commence:'{n} commence !',
-    main:'{n} prend la main !',
-    fin:'{n} a conquis tout le sol !'
-  }
-};
+/* Textes des cartes, du guide de l'arbitre et du bandeau : bloc « aide » de js/textes.js (story 13.2), dans la langue en
+   cours, avec les constantes du jeu ({duelsec} : DUEL_SEC, {serie} : GOLD_STREAK, {orsec} : GOLD_SEC). */
+const AIDE_C={lang:null,v:null};
+Object.defineProperty(window,'AIDE_TXT',{get(){if(AIDE_C.lang!==LANG){AIDE_C.lang=LANG;AIDE_C.v=textesRemplir(TB('aide'),{duelsec:DUEL_SEC,serie:GOLD_STREAK,orsec:GOLD_SEC})}return AIDE_C.v}});
 
 /* Pictogrammes des cartes : SVG simples (viewBox 0 0 160 100), couleurs de la charte : violet du joueur en cours,
    bleus du plateau, jaune de la case d'or. Décoratifs : le titre et la phrase portent l'information. */
@@ -63,7 +35,7 @@ function aideCartePeindre(){
   const L=aideListe(AIDE.mode),c=L[AIDE.i];
   $('hcpic').innerHTML='<svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">'+AIDE_PIC[c.pic]+'</svg>';
   $('hct').textContent=c.titre;$('hcp').textContent=c.texte;
-  $('hcards').setAttribute('aria-label','Comment jouer : carte '+(AIDE.i+1)+' sur '+L.length);
+  $('hcards').setAttribute('aria-label',T('aide.cartes.aria',{i:AIDE.i+1,n:L.length}));
   const dots=$('hcdots');
   if(dots.children.length!==L.length)dots.innerHTML=L.map(()=>'<li></li>').join('');
   [...dots.children].forEach((d,k)=>d.className=k===AIDE.i?'on':'');
@@ -110,7 +82,7 @@ function aideTexteGrille(){
   if(G.sel!=null){
     if(AIDE.gagne)AIDE.gagne=null;
     const or=[G.ch,G.sel].filter(q=>G.players[q].gold).map(nom);
-    if(or.length)return[or.length>1?B.or2:B.or,or.join(' et ')];
+    if(or.length)return[or.length>1?B.or2:B.or,or.join(T('et'))];
     return[B.defie.replace('{d}',nom(G.sel)).replace('{c}',DATA[G.cells[G.sel].cat].label),nom(G.ch)];
   }
   if(AIDE.gagne&&AIDE.gagne.g===G&&AIDE.gagne.w===G.ch)return[B.victoire,nom(G.ch)];
@@ -138,10 +110,10 @@ function guidePage(i){
   const p=P[GUIDE.i];
   $('rgt').textContent=p.titre;$('rgp').textContent=p.texte;$('rgmini').hidden=!p.mini;
   $('rgnote').hidden=!p.note;$('rgnote').textContent=p.note||''; // rappel du même wifi (story 2.10)
-  $('rguide').setAttribute('aria-label','Guide de l’arbitre, page '+(GUIDE.i+1)+' sur '+n);
+  $('rguide').setAttribute('aria-label',T('guide.aria',{i:GUIDE.i+1,n}));
   [...$('rgdots').children].forEach((d,k)=>d.className=k===GUIDE.i?'on':'');
   $('rgprev').hidden=GUIDE.i===0;
-  $('rgnext').textContent=GUIDE.i===n-1?'C’est parti':'Suivant';
+  $('rgnext').textContent=GUIDE.i===n-1?T('guide.parti'):T('guide.suivant');
   $('rgt').focus();
 }
 function guideArbitre(force){
@@ -158,13 +130,13 @@ function guideFermer(msg){
   const r=GUIDE.retour&&!GUIDE.retour.hidden?GUIDE.retour:$('rhelp');r.focus();
 }
 $('rhelp').onclick=()=>guideArbitre(true);
-$('rgskip').onclick=()=>guideFermer('Guide fermé.');
+$('rgskip').onclick=()=>guideFermer(T('guide.ferme'));
 $('rgprev').onclick=()=>guidePage(GUIDE.i-1);
-$('rgnext').onclick=()=>GUIDE.i===AIDE_TXT.guide.length-1?guideFermer('Guide terminé.'):guidePage(GUIDE.i+1);
+$('rgnext').onclick=()=>GUIDE.i===AIDE_TXT.guide.length-1?guideFermer(T('guide.termine')):guidePage(GUIDE.i+1);
 // Glisser à gauche ou à droite pour changer de page ; flèches et Échap au clavier.
 (()=>{let x0=null,y0=0;const g=$('rguide');
   g.addEventListener('touchstart',e=>{const t=e.changedTouches[0];x0=t.clientX;y0=t.clientY},{passive:true});
   g.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
     if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))guidePage(GUIDE.i+(dx<0?1:-1))});
-  g.addEventListener('keydown',e=>{if(e.key==='Escape')guideFermer('Guide fermé.');else if(e.key==='ArrowRight')guidePage(GUIDE.i+1);else if(e.key==='ArrowLeft')guidePage(GUIDE.i-1)});
+  g.addEventListener('keydown',e=>{if(e.key==='Escape')guideFermer(T('guide.ferme'));else if(e.key==='ArrowRight')guidePage(GUIDE.i+1);else if(e.key==='ArrowLeft')guidePage(GUIDE.i-1)});
 })();

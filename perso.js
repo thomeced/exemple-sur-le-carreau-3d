@@ -13,17 +13,18 @@
  *   sauf à passer par la sauvegarde en fichier (exportData / importData).
  */
 (function(){
+  // Nom et consigne dans js/textes.js (story 13.2), lus à chaque usage pour suivre la langue.
   const TYPES={
-    emoji:{nom:'Images',icone:'🖼️',consigne:'Nommez ce que montre l’image.'},
-    trous:{nom:'Mot à trous',icone:'🔤',consigne:'Retrouvez le mot complet.'},
-    photo:{nom:'Photos',icone:'📷',consigne:'Nommez ce que montre la photo.'},
-    indices:{nom:'Indices',icone:'🧩',consigne:'Trouvez la réponse qui relie tous les indices.'},
-    melange:{nom:'Lettres mélangées',icone:'🔀',consigne:'Remettez les lettres dans l’ordre.'},
-    envers:{nom:'Titres à l’envers',icone:'🙃',consigne:'Retrouvez le vrai titre, écrit avec des mots contraires.'},
+    emoji:{get nom(){return T('type.emoji.nom')},icone:'🖼️',get consigne(){return T('type.emoji.consigne')}},
+    trous:{get nom(){return T('type.trous.nom')},icone:'🔤',get consigne(){return T('type.trous.consigne')}},
+    photo:{get nom(){return T('type.photo.nom')},icone:'📷',get consigne(){return T('type.photo.consigne')}},
+    indices:{get nom(){return T('type.indices.nom')},icone:'🧩',get consigne(){return T('type.indices.consigne')}},
+    melange:{get nom(){return T('type.melange.nom')},icone:'🔀',get consigne(){return T('type.melange.consigne')}},
+    envers:{get nom(){return T('type.envers.nom')},icone:'🙃',get consigne(){return T('type.envers.consigne')}},
     // Association (story 8.1) : consigne de secours ; chaque catégorie donne en principe la sienne (champ « consigne »).
-    assoc:{nom:'Association',icone:'🔗',consigne:'Donnez le mot qui va avec.'},
+    assoc:{get nom(){return T('type.assoc.nom')},icone:'🔗',get consigne(){return T('type.assoc.consigne')}},
     // Silhouette (story 8.4) : la forme d'un pays (silhouettes.js), on donne son nom.
-    silhouette:{nom:'Silhouette',icone:'🗺️',consigne:'Trouvez le pays.'}
+    silhouette:{get nom(){return T('type.silhouette.nom')},icone:'🗺️',get consigne(){return T('type.silhouette.consigne')}}
   };
   const IND_MIN=2,IND_MAX=5; // nombre d'indices par élément
   const MIN=5; // nombre minimal d'éléments pour qu'une catégorie perso apparaisse dans le jeu
@@ -161,7 +162,7 @@
       });
       box.appendChild(g);
     });
-    box.setAttribute('aria-label',disp.replace(/_/g,' trou ').replace(/\s+/g,' '));
+    box.setAttribute('aria-label',disp.replace(/_/g,T('trous.trou')).replace(/\s+/g,' '));
     el.appendChild(box);
   }
   // Affiche les indices (une ligne par indice dans « disp », séparées par des retours à la ligne).
@@ -173,7 +174,7 @@
     const FMIN=W<240?6:15; // petite vignette (régie) : on peut descendre plus bas pour qu'elle tienne
     ul.style.fontSize=Math.max(FMIN,Math.min(34*Math.min(K,1.8),Math.floor(W*.85*2/(L*.55+8)),Math.floor(W/14)))+'px';
     lines.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
-    ul.setAttribute('aria-label','Indices : '+lines.join(' ; '));
+    ul.setAttribute('aria-label',T('indices.aria',{liste:lines.join(' ; ')}));
     el.appendChild(ul);
     // Story 10.2 : avec 4 ou 5 indices, la liste peut dépasser la hauteur de la carte (TV) : on réduit jusqu'à ce qu'elle tienne.
     const cs=getComputedStyle(el),H=el.clientHeight-parseFloat(cs.paddingTop||0)-parseFloat(cs.paddingBottom||0);

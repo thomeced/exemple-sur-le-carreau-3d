@@ -12,7 +12,7 @@ const ptypes=()=>{const o=Object.keys(TYPES),u=[...new Set(catalogue().map(k=>DA
 const pkeys=(t,keys)=>(keys||catalogue()).filter(k=>DATA[k].type===t).sort((a,b)=>DATA[a].label.localeCompare(DATA[b].label,'fr'));
 const plabel=k=>DATA[k].label+(DATA[k].perso?' (perso)':'');
 const pnote=t=>{PNOTE=t};
-const pplural=(n,w)=>n+' '+w+(n>1?'s':'');
+const pplural=(n,w)=>T('nb.'+w+(n>1?'s':''),{n}); // w : element, categorie, specialite
 /* Tirage équilibré (story 4.1, EF21) : n catégories prises hors de `deja`, en commençant toujours par le domaine
    le moins représenté (catégories déjà choisies comprises) ; égalités et catégorie dans le domaine : au hasard.
    Revient à prendre une catégorie par domaine différent avant de reprendre un domaine. */
@@ -57,8 +57,8 @@ function pspecMet(i,k){
   const avant=specs()[i]||'';
   if(k&&specQui(k)>=0&&specQui(k)!==i){gspecMaj();return} // déjà prise (liste grisée : ne devrait pas arriver)
   SPEC[i]=k;joueursSave();PTOUCH=true;
-  if(k){const out=pspecAjoute(k,avant);pnote(plabel(k)+' attribuée à '+nomDe(i)+(out?', '+plabel(out)+' retirée':'')+'.')}
-  else pnote(nomDe(i)+' repasse au hasard'+(avant?' ('+plabel(avant)+' reste dans la partie)':'')+'.');
+  if(k){const out=pspecAjoute(k,avant);pnote(out?T('spec.attribuee.retiree',{cat:plabel(k),nom:nomDe(i),out:plabel(out)}):T('spec.attribuee',{cat:plabel(k),nom:nomDe(i)}))}
+  else pnote(avant?T('spec.hasard.reste',{nom:nomDe(i),cat:plabel(avant)}):T('spec.hasard',{nom:nomDe(i)}));
   gspecMaj();pickRender();
 }
 // Après un (re)chargement des catégories : on garde le choix du joueur, ou on refait le tirage s'il n'y a pas touché
@@ -70,19 +70,19 @@ const flagRe=/[\u{1F1E6}-\u{1F1FF}]{2}/u;
 const scrWin=()=>isArb?!!(GS&&GS.win):/Windows/.test(navigator.userAgent);
 function pwarnOf(k){
   const v=DATA[k],w=[];
-  if(v.items.length<PFEW)w.push('seulement '+pplural(v.items.length,'élément')+', certains risquent de revenir pendant le duel');
-  if(v.type==='emoji'&&scrWin()&&v.items.some(it=>flagRe.test(it[0])))w.push('les drapeaux s’affichent en lettres sous Windows');
+  if(v.items.length<PFEW)w.push(T('avert.peu',{nb:pplural(v.items.length,'element')}));
+  if(v.type==='emoji'&&scrWin()&&v.items.some(it=>flagRe.test(it[0])))w.push(T('avert.drapeaux'));
   return w;
 }
 function pickRender(focus){
   const grid=$('gmode').value==='grid',need=pneed(),n=PICK.length,total=catalogue().length;
   const go=$('gosubmit'),why=$('gowhy');
   if(!grid||!total){why.hidden=true;if(total)go.disabled=false;return}
-  const pc=$('pcount');pc.textContent=n+' / '+pplural(need,'catégorie');pc.className='pcount '+(n===need?'ok':n<need?'short':'over');
+  const pc=$('pcount');pc.textContent=n+' / '+pplural(need,'categorie');pc.className='pcount '+(n===need?'ok':n<need?'short':'over');
   $('pnote').textContent=PNOTE;PNOTE='';
   // Catégories choisies, par type de jeu.
   const box=$('pchosen');box.textContent='';
-  if(!n){const p=document.createElement('p');p.className='pinfo';p.textContent='Aucune catégorie choisie.';box.appendChild(p)}
+  if(!n){const p=document.createElement('p');p.className='pinfo';p.textContent=T('prep.aucune');box.appendChild(p)}
   const warns=[];
   for(const t of ptypes()){
     const ks=pkeys(t,PICK);if(!ks.length)continue;
@@ -92,11 +92,11 @@ function pickRender(focus){
       const w=pwarnOf(k),ch=document.createElement('span'),nm=document.createElement('span'),ct=document.createElement('span'),x=document.createElement('button');
       const j=specQui(k); // catégorie attribuée à un joueur (story 9.1) : son nom sur la puce
       ch.className='chip'+(w.length?' warn':'')+(j>=0?' spec':'');nm.className='cn';ct.className='ci';
-      nm.textContent=(w.length?'⚠ ':'')+plabel(k)+(j>=0?' · '+nomDe(j):'');ct.textContent=DATA[k].items.length;ct.title=pplural(DATA[k].items.length,'élément');
-      x.type='button';x.textContent='✕';x.dataset.k=k;x.setAttribute('aria-label','Retirer '+plabel(k)+(j>=0?', spécialité de '+nomDe(j):''));
+      nm.textContent=(w.length?'⚠ ':'')+plabel(k)+(j>=0?' · '+nomDe(j):'');ct.textContent=DATA[k].items.length;ct.title=pplural(DATA[k].items.length,'element');
+      x.type='button';x.textContent='✕';x.dataset.k=k;x.setAttribute('aria-label',j>=0?T('prep.retirer.spec.aria',{cat:plabel(k),nom:nomDe(j)}):T('prep.retirer.aria',{cat:plabel(k)}));
       x.onclick=()=>{
         const i=PICK.indexOf(k),q=specQui(k);PTOUCH=true;PICK.splice(i,1);
-        if(q>=0){SPEC[q]='';joueursSave();gspecMaj();pnote(plabel(k)+' retirée : '+nomDe(q)+' repasse au hasard.')}
+        if(q>=0){SPEC[q]='';joueursSave();gspecMaj();pnote(T('spec.retiree',{cat:plabel(k),nom:nomDe(q)}))}
         pickRender('rm:'+k);
       };
       ch.append(nm,ct,x);c.appendChild(ch);
@@ -109,16 +109,16 @@ function pickRender(focus){
   // Boutons et message d'erreur.
   $('pfill').hidden=n>=need;$('ptrim').hidden=n<=need;
   let err='';
-  if(n<need)err='Il manque '+pplural(need-n,'catégorie')+' pour une grille '+psize()+' : ajoutez-en ci-dessous ou cliquez sur « Compléter au hasard ».';
-  else if(n>need)err=pplural(n-need,'catégorie')+' de trop pour une grille '+psize()+' : retirez-en '+(n-need)+' (✕) ou cliquez sur « Retirer au hasard ».';
+  if(n<need)err=T('prep.manque',{nb:pplural(need-n,'categorie'),taille:psize()});
+  else if(n>need)err=T('prep.trop',{nb:pplural(n-need,'categorie'),taille:psize(),n:n-need});
   $('perr').textContent=err;$('perr').hidden=!err;
-  go.disabled=!!err;why.hidden=!err;why.textContent=err?'Impossible de commencer : '+(n<need?'il manque '+pplural(need-n,'catégorie'):pplural(n-need,'catégorie')+' en trop')+'.':'';
+  go.disabled=!!err;why.hidden=!err;why.textContent=err?(n<need?T('prep.impossible.manque',{nb:pplural(need-n,'categorie')}):T('prep.impossible.trop',{nb:pplural(n-need,'categorie')})):'';
   // Catégories à ajouter, par type de jeu (sections repliables).
   const pool=$('ppool'),full=n>=need;pool.textContent='';
   const rest=catalogue().filter(k=>!PICK.includes(k));
   if(rest.length){
-    const h=document.createElement('h3');h.textContent='Ajouter une catégorie';pool.appendChild(h);
-    if(full){const p=document.createElement('p');p.className='pinfo';p.textContent='La grille est complète : retirez une catégorie pour en ajouter une autre.';pool.appendChild(p)}
+    const h=document.createElement('h3');h.textContent=T('prep.ajouter.titre');pool.appendChild(h);
+    if(full){const p=document.createElement('p');p.className='pinfo';p.textContent=T('prep.complete');pool.appendChild(p)}
     for(const t of ptypes()){
       const ks=pkeys(t,rest);if(!ks.length)continue;
       const d=document.createElement('details'),sm=document.createElement('summary'),c=document.createElement('div');
@@ -128,14 +128,14 @@ function pickRender(focus){
         const b=document.createElement('button'),w=pwarnOf(k);
         b.type='button';b.className='padd';b.dataset.k=k;b.disabled=full;
         b.textContent='+ '+plabel(k)+' · '+DATA[k].items.length+(w.length?' ⚠':'');
-        b.title=w.length?w.join(' ; '):pplural(DATA[k].items.length,'élément');
-        b.setAttribute('aria-label','Ajouter '+plabel(k)+', '+pplural(DATA[k].items.length,'élément')+(w.length?' ; attention : '+w.join(' ; '):''));
+        b.title=w.length?w.join(' ; '):pplural(DATA[k].items.length,'element');
+        b.setAttribute('aria-label',w.length?T('prep.ajouter.avert.aria',{cat:plabel(k),nb:pplural(DATA[k].items.length,'element'),avert:w.join(' ; ')}):T('prep.ajouter.aria',{cat:plabel(k),nb:pplural(DATA[k].items.length,'element')}));
         b.onclick=()=>{if(PICK.length>=pneed())return;PTOUCH=true;PICK.push(k);pickRender('add:'+t)};
         c.appendChild(b);
       }
       d.append(sm,c);pool.appendChild(d);
     }
-  }else{const p=document.createElement('p');p.className='pinfo';p.textContent='Toutes les catégories sont déjà choisies.';pool.appendChild(p)}
+  }else{const p=document.createElement('p');p.className='pinfo';p.textContent=T('prep.toutes');pool.appendChild(p)}
   // Rendre le focus clavier à un endroit logique après un ajout ou un retrait.
   if(focus){
     let el=null;
@@ -144,16 +144,16 @@ function pickRender(focus){
     if(el)el.focus();
   }
 }
-$('pdraw').onclick=()=>{PTOUCH=true;pdraw();const g=specKeys().length;pnote('Nouveau tirage : '+pplural(PICK.length,'catégorie')+(g?' ('+pplural(g,'spécialité')+' gardée'+(g>1?'s':'')+')':'')+'.');pickRender()};
-$('pfill').onclick=()=>{PTOUCH=true;const n=pfill();pnote(pplural(n,'catégorie')+' ajoutée'+(n>1?'s':'')+' au hasard.');pickRender();$('pdraw').focus()};
-$('ptrim').onclick=()=>{PTOUCH=true;const n=ptrim();pnote(pplural(n,'catégorie')+' retirée'+(n>1?'s':'')+' au hasard.');pickRender();$('pdraw').focus()};
+$('pdraw').onclick=()=>{PTOUCH=true;pdraw();const g=specKeys().length;pnote(g?T(g>1?'prep.tirage.note.specs':'prep.tirage.note.spec',{nb:pplural(PICK.length,'categorie'),ns:pplural(g,'specialite')}):T('prep.tirage.note',{nb:pplural(PICK.length,'categorie')}));pickRender()};
+$('pfill').onclick=()=>{PTOUCH=true;const n=pfill();pnote(T(n>1?'prep.ajoutees':'prep.ajoutee',{nb:pplural(n,'categorie')}));pickRender();$('pdraw').focus()};
+$('ptrim').onclick=()=>{PTOUCH=true;const n=ptrim();pnote(T(n>1?'prep.retirees':'prep.retiree',{nb:pplural(n,'categorie')}));pickRender();$('pdraw').focus()};
 function gmodeRender(){
   const grid=$('gmode').value==='grid';
   $('duelfields').hidden=grid;$('gridfields').hidden=!grid;
-  $('gosubmit').textContent=grid?'Commencer la partie':'Lancer le duel';
+  $('gosubmit').textContent=grid?T('prep.commencer'):T('prep.lancer.duel');
   $('lead').textContent=grid
-    ?'Un joueur par case, chacune avec sa catégorie. Les duels se jouent à l’oral, validés par un arbitre : le gagnant prend les cases du perdant et défie un voisin, jusqu’au dernier joueur en lice.'
-    :'Un duel à deux, à l’oral, validé par un arbitre : nommez les images le plus vite possible. Chaque bonne réponse passe la main à l’adversaire, et celui dont le temps tombe à zéro perd.';
+    ?T('prep.lead.grille')
+    :T('prep.lead.duel');
   if(grid)gnamesRender();
   pickRender();
 }
@@ -170,10 +170,10 @@ function catsUI(){
   if(cur&&enCatalogue(cur))$('cat').value=cur;
   const prev=$('gsize').value;
   const nb=v=>gdim(v)[0]*gdim(v)[1];
-  $('gsize').innerHTML=GORDRE.map(v=>'<option value="'+v+'"'+(nb(v)>nCat?' disabled':'')+'>'+gdimNom(v)+' ('+nb(v)+' joueurs)'+(nb(v)>nCat?' : pas assez de catégories':'')+'</option>').join('');
+  $('gsize').innerHTML=GORDRE.map(v=>'<option value="'+v+'"'+(nb(v)>nCat?' disabled':'')+'>'+T(nb(v)>nCat?'prep.taille.option.peu':'prep.taille.option',{taille:gdimNom(v),n:nb(v)})+'</option>').join('');
   $('gsize').value=prev&&gdim(prev)&&nb(prev)<=nCat?prev:nCat>=16?'4':nCat>=12?'4x3':nCat>=9?'3':'2';
   const none=!nCat;$('cerr').hidden=!none;
-  if(none)$('cerr').textContent=PACK==='pro'?'Aucune catégorie dans l’édition Pro : le fichier packs/pro.js est introuvable ou vide.':'Les catégories n’ont pas pu être chargées : le fichier categories.js est introuvable ou vide.';
+  if(none)$('cerr').textContent=PACK==='pro'?T('prep.erreur.pro'):T('prep.erreur');
   $('form').querySelector('button[type=submit]').disabled=none;
   if($('gmode').value==='grid')gnamesRender();
   pickSync();
@@ -182,7 +182,7 @@ $('gmode').onchange=gmodeRender;
 $('gsize').onchange=()=>{
   gnamesRender();pspecTout(); // les joueurs qui réapparaissent retrouvent leur spécialité
   // Grille agrandie : on complète au hasard. Grille réduite : rien n'est retiré sans l'accord du joueur.
-  const n=pfill();if(n)pnote(n+' catégorie'+(n>1?'s':'')+' ajoutée'+(n>1?'s':'')+' au hasard pour la grille '+psize()+'.');
+  const n=pfill();if(n)pnote(T(n>1?'prep.ajoutees.grille':'prep.ajoutee.grille',{nb:pplural(n,'categorie'),taille:psize()}));
   pickRender();
 };
 gmodeRender();
@@ -195,7 +195,7 @@ function packMet(p){
   PACK=p;SPEC=SPECS[p];PTOUCH=false;
   catsUI();if($('gmode').value!=='grid')gnamesRender(); // listes des spécialistes prêtes même en duel simple
   gspecMaj();
-  pnote('Édition '+PACKS[p]+' : nouveau tirage de '+pplural(PICK.length,'catégorie')+'.');pickRender();
+  pnote(T('edition.note',{ed:PACKS[p],nb:pplural(PICK.length,'categorie')}));pickRender();
   if(typeof packRender==='function')packRender();
   document.dispatchEvent(new CustomEvent('slc:pack',{detail:p}));
   return true;

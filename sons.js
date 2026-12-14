@@ -164,15 +164,15 @@
   }
   // Bandeau « son bloqué » : seulement sur l'écran du jeu, sons actifs, son pas encore permis (masqué pendant l'intro, qui a son bouton).
   function lockShow(){if(!lock)return;const u=unlocked();lock.hidden=!enabled()||u;root.dataset.son=u?'ok':'bloque'}
-  function show(){lockShow();if(!btn)return;const on=enabled();btn.textContent=on?'🔊':'🔇';btn.setAttribute('aria-pressed',on?'true':'false');btn.setAttribute('aria-label',on?'Couper les sons du jeu':'Activer les sons du jeu');btn.title=on?'Sons du jeu : activés':'Sons du jeu : coupés'}
+  function show(){lockShow();if(!btn)return;const on=enabled();btn.textContent=on?'🔊':'🔇';btn.setAttribute('aria-pressed',on?'true':'false');btn.setAttribute('aria-label',on?T('son.couper'):T('son.activer'));btn.title=on?T('son.actives'):T('son.coupes')}
   function toggle(){set(enabled()?'0':'1');show();if(enabled())play('beep',3)}
   function mount(){
     if(location.hash.startsWith('#arbitre')||btn)return;
     btn=document.createElement('button');btn.type='button';btn.className='slc-snd-btn';
     btn.onclick=toggle;document.body.appendChild(btn);
     lock=document.createElement('button');lock.type='button';lock.className='slc-snd-lock';lock.hidden=true;
-    lock.innerHTML='<span aria-hidden="true">🔇</span> Appuyez sur <b>OK</b> pour le son';
-    lock.setAttribute('aria-label','Son bloqué par le navigateur : appuyez ici pour activer le son du jeu');
+    lock.innerHTML=T('son.bloque');
+    lock.setAttribute('aria-label',T('son.bloque.aria'));
     lock.onclick=()=>{lock.hidden=true}; // le geste lui-même débloque (wake), le carillon suit
     document.body.appendChild(lock);show();
     // À l'ouverture, le bandeau prend le focus si rien d'autre ne l'a : le premier OK de la télécommande tombe dessus.

@@ -11,7 +11,7 @@ const onmsg=(topic,d)=>{
   else if(topic==='cfg'){
     lastHi=Date.now();
     const ph=gphase();
-    const err=ph==='prep'||ph==='local'?applyCfg(d.cfg):'Une partie est déjà en cours sur l’écran du jeu.';
+    const err=ph==='prep'||ph==='local'?applyCfg(d.cfg):T('cfg.encours');
     if(!err)ORIGIN='phone';
     if(LINK)LINK.send('cfgr',{rid:d.rid,ok:!err,err});
     gsSend(true);
@@ -62,8 +62,8 @@ function qrInto(box,u){
   const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('fill','#03040E');
   svg.append(bg,p);box.appendChild(svg);
 }
-const HOWTXT=u=>u?'Scannez le QR code avec le téléphone. Sinon, ouvrez le jeu sur le téléphone, touchez « Ouvrir la régie ici » et saisissez le code.'
-  :'Sur le téléphone, ouvrez le jeu, touchez « Ouvrir la régie ici » et saisissez le code.';
+const HOWTXT=u=>u?T('pair.comment.qr')
+  :T('pair.comment');
 function pairRender(){
   $('pcode').textContent=LCODE||'…';$('hcode').textContent=LCODE||'…';
   const u=LCODE&&window.SLC_QR&&pairURL();
@@ -74,20 +74,20 @@ function pairRender(){
 function pairTick(){
   if(isArb)return;
   const on=arbOn(),b=$('arbadge'),busy=S&&(S.counting||(S.started&&!S.over));
-  b.textContent=on?'Régie connectée ✓':'Régie non connectée';b.classList.toggle('on',on);
-  b.setAttribute('aria-label',(on?'Régie connectée':'Régie non connectée')+' : ouvrir la connexion de la régie');
+  b.textContent=on?T('pair.connectee.ok'):T('pair.nonconnectee');b.classList.toggle('on',on);
+  b.setAttribute('aria-label',T('pair.badge.aria',{etat:on?T('pair.connectee'):T('pair.nonconnectee')}));
   b.hidden=!$('pair').hidden||!LINKP||!$('home').hidden;
   document.documentElement.classList.toggle('slc-badge',!b.hidden);
-  const st=$('pst'),txt=!LCODE?'Création du code…':on?'Régie connectée ✓':'En attente du téléphone…';
+  const st=$('pst'),txt=!LCODE?T('code.creation'):on?T('pair.connectee.ok'):T('attente.telephone');
   if(st.textContent!==txt)st.textContent=txt;st.classList.toggle('on',on);
   $('plnk').textContent=$('hlnk').textContent=LSTAT?linkMsg(LSTAT[0],LSTAT[1]):'';
   homeRender();gsSend();
-  $('pok').textContent=on?'Continuer':'Continuer sans attendre';$('pok').className=on?'':'alt';
+  $('pok').textContent=on?T('pair.continuer'):T('pair.continuer.sans');$('pok').className=on?'':'alt';
   $('pnew').disabled=!!busy;
   // Panneau d'attente avant un duel : pas de code, seulement l'état et, si besoin, l'accès à la connexion.
   if(S&&S.oral&&!S.started&&!S.counting&&!S.over){
     $('go').disabled=!on||!S.link;$('wpair').hidden=on;
-    const w=on?'Régie connectée. Démarrez ici ou sur le téléphone.':'La régie (le téléphone) n’est pas connectée.';
+    const w=on?T('attente.duel.ok'):T('attente.duel.non');
     if($('wst').textContent!==w)$('wst').textContent=w;
   }
 }
@@ -144,13 +144,13 @@ function homeRender(){
   if(isArb)return;
   const on=arbOn(),prep=HOMEST!=='home';
   $('hconnect').hidden=prep&&on;$('hprep').hidden=!prep;
-  $('hh2').textContent=prep?'Reconnectez le téléphone':'Scannez avec votre téléphone pour prendre la main';
+  $('hh2').textContent=prep?T('accueil.reconnectez'):T('accueil.scan');
   $('home').classList.toggle('hp',prep&&on);
-  const t=!LCODE?'Création du code…':on?'Téléphone connecté ✓':'En attente du téléphone…',st=$('hst');
+  const t=!LCODE?T('code.creation'):on?T('accueil.connecte'):T('attente.telephone'),st=$('hst');
   if(st.textContent!==t)st.textContent=t;st.classList.toggle('on',on);
-  const pt=on?'Régie reliée · '+LCODE:'La régie s’est déconnectée : reconnectez le téléphone.',ps=$('hpst');
+  const pt=on?T('accueil.reliee',{code:LCODE}):T('accueil.deconnectee'),ps=$('hpst');
   if(ps.textContent!==pt)ps.textContent=pt;ps.classList.toggle('on',on);
-  $('hph2').textContent=HOMEST==='launch'?'Lancement…':'Partie en préparation sur le téléphone…';
+  $('hph2').textContent=HOMEST==='launch'?T('accueil.lancement'):T('accueil.prep');
   setSteps($('hsteps'),prep&&on?1:0);
   packRender();
   // Cartes « Comment jouer » (js/aide.js) : seulement pendant la préparation sur le téléphone, régie connectée.
@@ -172,9 +172,9 @@ function ginfo(){
   if(!$('end').hidden){
     // Retour automatique au plateau (story 7.2) : la régie affiche le compte à rebours.
     const k=S&&S.retourAt&&!S.retourFait?Math.max(1,Math.ceil((S.retourAt-Date.now())/1000)):0;
-    return $('win').textContent+(k?' Retour au plateau dans '+k+' s.':'');
+    return $('win').textContent+(k?T('retour.plateau.dans',{s:k}):'');
   }
-  if(S&&!$('game').hidden)return S.names[0]+' contre '+S.names[1]+' · '+S.cat;
+  if(S&&!$('game').hidden)return T('info.duel',{a:S.names[0],b:S.names[1],cat:S.cat});
   return'';
 }
 /* Choix en grille envoyés par la régie (story 2.8) : l'écran du jeu reste passif, la télécommande n'est plus utile.
@@ -258,7 +258,7 @@ $('tophone').onclick=toPrep;
 function attach(me){
   getLink().then(l=>{
     if(me!==S)return;
-    if(!l){$('wst').textContent='Impossible de créer un code : rechargez la page.';return}
+    if(!l){$('wst').textContent=T('code.impossible');return}
     S.code=LCODE;S.link=l;pairTick();
     push();
   });
@@ -283,34 +283,34 @@ function formCfg(){
 }
 // Vérifie une configuration et lance la partie. Renvoie un message d'erreur, ou '' si tout va bien.
 function applyCfg(c){
-  if(!c||typeof c!=='object')return'Configuration illisible.';
+  if(!c||typeof c!=='object')return T('cfg.illisible');
   // Édition (story 11.2) : la régie doit être sur celle de l'écran (elle s'y cale dès qu'elle reçoit gs.pack).
-  if(c.pack!==undefined&&c.pack!==PACK)return'L’écran du jeu est en édition '+PACKS[PACK]+' : la configuration du téléphone a été refaite pour cette édition. Vérifiez-la, puis réessayez.';
+  if(c.pack!==undefined&&c.pack!==PACK)return T('cfg.edition',{ed:PACKS[PACK]});
   const horsEd=ks=>ks.filter(k=>hasCat(k)&&!enCatalogue(k)).map(k=>DATA[k].label);
-  const nm=(a,n)=>Array.from({length:n},(_,i)=>(Array.isArray(a)&&typeof a[i]==='string'?a[i].replace(/\s+/g,' ').trim().slice(0,14):'')||'Joueur '+(i+1));
+  const nm=(a,n)=>Array.from({length:n},(_,i)=>(Array.isArray(a)&&typeof a[i]==='string'?a[i].replace(/\s+/g,' ').trim().slice(0,14):'')||T('joueur.n',{n:i+1}));
   if(c.mode==='grid'){
-    const dim=gdim(c.size);if(!dim)return'Taille de grille inconnue.';
+    const dim=gdim(c.size);if(!dim)return T('cfg.taille');
     const size=String(c.size),nb=dim[0]*dim[1];
     const keys=Array.isArray(c.keys)?[...new Set(c.keys)]:[];
     const miss=keys.filter(k=>!hasCat(k));
-    if(miss.length)return'Catégorie inconnue sur l’écran du jeu : '+miss.join(', ')+'. Rechargez les deux appareils.';
-    const hors=horsEd(keys);if(hors.length)return'Catégorie absente de l’édition '+PACKS[PACK]+' : '+hors.join(', ')+'.';
-    if(keys.length!==nb)return'Il faut '+nb+' catégories pour une grille '+gdimNom(size)+' ('+keys.length+' reçues).';
+    if(miss.length)return T('cfg.inconnues',{cats:miss.join(', ')});
+    const hors=horsEd(keys);if(hors.length)return T('cfg.horsedition',{ed:PACKS[PACK],cats:hors.join(', ')});
+    if(keys.length!==nb)return T('cfg.nombre',{nb,taille:gdimNom(size),recues:keys.length});
     // Spécialistes (story 9.1) : une catégorie de la partie par joueur au plus, et pas deux joueurs sur la même.
     const spec=Array.from({length:nb},(_,i)=>Array.isArray(c.spec)&&typeof c.spec[i]==='string'&&c.spec[i]?c.spec[i]:null);
     const lab=k=>DATA[k]?DATA[k].label:k;
     for(const k of spec.filter(Boolean)){
-      if(!keys.includes(k))return'La spécialité '+lab(k)+' n’est pas dans les catégories de la partie.';
-      if(spec.indexOf(k)!==spec.lastIndexOf(k))return lab(k)+' est attribuée à deux joueurs.';
+      if(!keys.includes(k))return T('cfg.spec.absente',{cat:lab(k)});
+      if(spec.indexOf(k)!==spec.lastIndexOf(k))return T('cfg.spec.double',{cat:lab(k)});
     }
     avecIntro(()=>startGrid({size,names:nm(c.names,nb),keys,spec}));return'';
   }
   if(c.mode==='duel'){
-    const d=hasCat(c.cat)&&DATA[c.cat];if(!d)return'Catégorie inconnue sur l’écran du jeu. Rechargez les deux appareils.';
-    if(horsEd([c.cat]).length)return'Catégorie absente de l’édition '+PACKS[PACK]+' : '+d.label+'.';
+    const d=hasCat(c.cat)&&DATA[c.cat];if(!d)return T('cfg.inconnue');
+    if(horsEd([c.cat]).length)return T('cfg.horsedition',{ed:PACKS[PACK],cats:d.label});
     avecIntro(()=>startDuel({names:nm(c.names,2),src:d.items,cat:d.label,type:d.type,consigne:d.consigne,affichage:d.affichage,T:DUEL_SEC*1000,oral:true}));return'';
   }
-  return'Mode de jeu inconnu.';
+  return T('cfg.mode');
 }
 $('form').onsubmit=e=>{
   e.preventDefault();
