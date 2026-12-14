@@ -15,7 +15,7 @@ if(!isArb){
   // le même code est repris (sessionStorage « slc-code ») : le téléphone se reconnecte seul.
   let vue='';try{vue=sessionStorage.getItem('slc-vue')||''}catch(e){}
   if(vue==='setup'){ORIGIN='screen';HOMEST='prep';show('setup')}else show('home');
-  getLink();pairRender();
+  getLink();pairRender();packRender(); // édition Famille ou Pro (story 11.2)
 }
 addEventListener('hashchange',()=>location.reload());
 /* ?debug=1 : navigateur détecté et mode allégé, en petit dans un coin, pour vérifier la TV d'un coup d'œil (test réel). */

@@ -129,6 +129,18 @@ Choix de Ced du 9 décembre 2026 (plan `plans/epic-10-nouvelles-categories.md` d
 | [10.3](10.3-expressions.md) | « Expressions à compléter » (association, 60) | — | En revue (PR #73) |
 | [10.4](10.4-panneaux.md) | « Panneaux du code de la route » (photo, 40) | — | En revue (PR #74) |
 
+## E11 Édition Pro
+Idée de Ced du 9 décembre 2026 (plan `plans/epic-11-edition-pro.md` du projet claude.ai, contenu dans `plans/epic-11-contenu/`, fonctionnement validé le 10/12) : un pack de catégories pour une soirée entre collègues, qui ne touche ni au contenu ni à la régie de l'édition Famille. Ordre : 11.1 (Ced) → 11.2 → 11.3 → 11.4 → 11.5 → 11.6 ; 11.3 et 11.5 peuvent s'inverser. Ced a lancé 11.2 avant 11.1 (14/12).
+
+| Story | Titre | Dépend de | Statut |
+|---|---|---|---|
+| [11.1](11.1-wifi-bureau.md) | Test du wifi du bureau (Ced) | — | À faire (Ced) |
+| [11.2](11.2-moteur-pack.md) | Moteur de pack et bascule d'édition Famille / Pro (2 premières catégories du pack) | — | En revue |
+| [11.3](11.3-contenu-pro.md) | Contenu texte du pack (16 catégories) | 11.2 | À faire |
+| [11.4](11.4-raccourcis.md) | Affichage des raccourcis clavier en touches | 11.3 | À faire |
+| [11.5](11.5-photos-pro.md) | Photos du pack (objets du bureau, musée de l'informatique) | 11.2 | À faire |
+| [11.6](11.6-habillage-pro.md) | Habillage Pro : répliques d'animateur (facultatif) | 11.2 | À faire |
+
 ## E12 Grille de 12 joueurs
 Demande de Ced du 13 décembre 2026 : jouer à 12. Grille 4 colonnes × 3 rangs, en plus des grilles carrées.
 

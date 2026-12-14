@@ -8,8 +8,8 @@ const POPEN=new Set();
 const PFEW=15; // en dessous, avertissement : des éléments risquent de revenir pendant un duel
 const psize=()=>gdimNom($('gsize').value);
 const pneed=()=>gnb();
-const ptypes=()=>{const o=Object.keys(TYPES),u=[...new Set(Object.values(DATA).map(v=>v.type))];return u.sort((a,b)=>o.indexOf(a)-o.indexOf(b))};
-const pkeys=(t,keys)=>(keys||Object.keys(DATA)).filter(k=>DATA[k].type===t).sort((a,b)=>DATA[a].label.localeCompare(DATA[b].label,'fr'));
+const ptypes=()=>{const o=Object.keys(TYPES),u=[...new Set(catalogue().map(k=>DATA[k].type))];return u.sort((a,b)=>o.indexOf(a)-o.indexOf(b))};
+const pkeys=(t,keys)=>(keys||catalogue()).filter(k=>DATA[k].type===t).sort((a,b)=>DATA[a].label.localeCompare(DATA[b].label,'fr'));
 const plabel=k=>DATA[k].label+(DATA[k].perso?' (perso)':'');
 const pnote=t=>{PNOTE=t};
 const pplural=(n,w)=>n+' '+w+(n>1?'s':'');
@@ -19,7 +19,7 @@ const pplural=(n,w)=>n+' '+w+(n>1?'s':'');
 function ptirer(n,deja){
   const cpt={},dispo={};
   for(const k of deja){const d=domaineDe(k);cpt[d]=(cpt[d]||0)+1}
-  for(const k of shuffle(Object.keys(DATA).filter(k=>!deja.includes(k)))){const d=domaineDe(k);(dispo[d]=dispo[d]||[]).push(k)}
+  for(const k of shuffle(catalogue().filter(k=>!deja.includes(k)))){const d=domaineDe(k);(dispo[d]=dispo[d]||[]).push(k)}
   const res=[];
   while(res.length<n){
     const doms=Object.keys(dispo).filter(d=>dispo[d].length);if(!doms.length)break;
@@ -63,7 +63,7 @@ function pspecMet(i,k){
 }
 // Après un (re)chargement des catégories : on garde le choix du joueur, ou on refait le tirage s'il n'y a pas touché
 // (ainsi les catégories perso, chargées un peu après, entrent dans le tirage de départ).
-function pickSync(){PICK=PICK.filter(k=>DATA[k]);if(!PTOUCH)pdraw();else pspecTout();pickRender()}
+function pickSync(){PICK=PICK.filter(k=>enCatalogue(k));if(!PTOUCH)pdraw();else pspecTout();pickRender()}
 // Avertissements non bloquants sur une catégorie choisie.
 const flagRe=/[\u{1F1E6}-\u{1F1FF}]{2}/u;
 // Les drapeaux dépendent de l'appareil qui affiche le jeu : sur la régie, c'est l'écran du jeu qui compte.
@@ -75,7 +75,7 @@ function pwarnOf(k){
   return w;
 }
 function pickRender(focus){
-  const grid=$('gmode').value==='grid',need=pneed(),n=PICK.length,total=Object.keys(DATA).length;
+  const grid=$('gmode').value==='grid',need=pneed(),n=PICK.length,total=catalogue().length;
   const go=$('gosubmit'),why=$('gowhy');
   if(!grid||!total){why.hidden=true;if(total)go.disabled=false;return}
   const pc=$('pcount');pc.textContent=n+' / '+pplural(need,'catégorie');pc.className='pcount '+(n===need?'ok':n<need?'short':'over');
@@ -115,7 +115,7 @@ function pickRender(focus){
   go.disabled=!!err;why.hidden=!err;why.textContent=err?'Impossible de commencer : '+(n<need?'il manque '+pplural(need-n,'catégorie'):pplural(n-need,'catégorie')+' en trop')+'.':'';
   // Catégories à ajouter, par type de jeu (sections repliables).
   const pool=$('ppool'),full=n>=need;pool.textContent='';
-  const rest=Object.keys(DATA).filter(k=>!PICK.includes(k));
+  const rest=catalogue().filter(k=>!PICK.includes(k));
   if(rest.length){
     const h=document.createElement('h3');h.textContent='Ajouter une catégorie';pool.appendChild(h);
     if(full){const p=document.createElement('p');p.className='pinfo';p.textContent='La grille est complète : retirez une catégorie pour en ajouter une autre.';pool.appendChild(p)}
@@ -159,7 +159,7 @@ function gmodeRender(){
 }
 // Listes de catégories et tailles de grille : remplies avec categories.js, puis complétées par les catégories perso.
 function catsUI(){
-  const nCat=Object.keys(DATA).length,cur=$('cat').value;
+  const nCat=catalogue().length,cur=$('cat').value;
   $('cat').textContent='';
   // Liste du duel à deux : catégories rangées par type de jeu.
   for(const t of ptypes()){
@@ -167,13 +167,13 @@ function catsUI(){
     for(const k of pkeys(t)){const v=DATA[k],o=document.createElement('option');o.value=k;o.textContent=v.label+(v.perso?' (perso)':'');g.appendChild(o)}
     $('cat').appendChild(g);
   }
-  if(cur&&DATA[cur])$('cat').value=cur;
+  if(cur&&enCatalogue(cur))$('cat').value=cur;
   const prev=$('gsize').value;
   const nb=v=>gdim(v)[0]*gdim(v)[1];
   $('gsize').innerHTML=GORDRE.map(v=>'<option value="'+v+'"'+(nb(v)>nCat?' disabled':'')+'>'+gdimNom(v)+' ('+nb(v)+' joueurs)'+(nb(v)>nCat?' : pas assez de catégories':'')+'</option>').join('');
   $('gsize').value=prev&&gdim(prev)&&nb(prev)<=nCat?prev:nCat>=16?'4':nCat>=12?'4x3':nCat>=9?'3':'2';
   const none=!nCat;$('cerr').hidden=!none;
-  if(none)$('cerr').textContent='Les catégories n’ont pas pu être chargées : le fichier categories.js est introuvable ou vide.';
+  if(none)$('cerr').textContent=PACK==='pro'?'Aucune catégorie dans l’édition Pro : le fichier packs/pro.js est introuvable ou vide.':'Les catégories n’ont pas pu être chargées : le fichier categories.js est introuvable ou vide.';
   $('form').querySelector('button[type=submit]').disabled=none;
   if($('gmode').value==='grid')gnamesRender();
   pickSync();
@@ -188,6 +188,18 @@ $('gsize').onchange=()=>{
 gmodeRender();
 catsUI();
 if(window.SLC_PERSO&&!isArb)SLC_PERSO.load().then(p=>{if(Object.keys(p).length){addCats(p);catsUI()}}).catch(e=>console.warn('Catégories perso indisponibles :',e));
+/* Change l'édition sur cet appareil (story 11.2, sans la retenir : voir packChoisir et la régie). Listes refaites et
+   tirage neuf dans la nouvelle édition, avec ses spécialistes (spécialités retenues par édition, js/grille.js). */
+function packMet(p){
+  if(!PACKS[p]||p===PACK)return false;
+  PACK=p;SPEC=SPECS[p];PTOUCH=false;
+  catsUI();if($('gmode').value!=='grid')gnamesRender(); // listes des spécialistes prêtes même en duel simple
+  gspecMaj();
+  pnote('Édition '+PACKS[p]+' : nouveau tirage de '+pplural(PICK.length,'catégorie')+'.');pickRender();
+  if(typeof packRender==='function')packRender();
+  document.dispatchEvent(new CustomEvent('slc:pack',{detail:p}));
+  return true;
+}
 // o = {size, names, keys} (size : valeur de #gsize, '2', '3', '4x3' ou '4', voir GTAILLES) : depuis l'écran de départ (gridFromForm) ou depuis la régie (cfg).
 function startGrid(o){
   if(S){clearInterval(S.h);clearInterval(S.cd)}

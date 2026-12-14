@@ -69,6 +69,8 @@ function arbView(){
     else m='Connecté ✓';
   }
   $('rlance').hidden=!(v==='wait'&&GS&&ph!=='local');
+  $('rpack').hidden=!(v==='wait'&&GS); // édition (story 11.2) : aussi en tête de « Préparez la partie »
+  packRender();
   if(v!=='play')$('rquit').hidden=!(v==='wait'&&ph==='launch'); // partie lancée, intro en cours : on peut encore l'arrêter
   // Bascule « Lancement sur l'écran » (attente et configuration) : reflète le mode retenu par l'écran du jeu.
   const lm=GS&&GS.mode==='serieux'?'serieux':'funky';
@@ -162,6 +164,7 @@ const ronmsg=(topic,d)=>{
   if(topic==='st'){if(d.img)AIMG={k:d.card[0],src:d.img};R=d;R.at=performance.now();arbRender()}
   else if(topic==='gs'){
     GS=d;GSAT=Date.now();persoSync(d.perso);
+    if(PACKS[d.pack]&&d.pack!==PACK)packMet(d.pack); // la régie se cale sur l'édition de l'écran (story 11.2)
     if(RWIN!==!!d.win){RWIN=!!d.win;if(!$('setup').hidden)pickRender()}
     if(d.phase!=='play'&&d.phase!=='over')R=null;
     arbView();
@@ -215,6 +218,7 @@ $('rwbtn').onclick=()=>cmd('prep');
 $('rgo').onclick=()=>cmd('go');
 $('rback').onclick=()=>cmd('back');
 $('ragain').onclick=()=>cmd('grille');
+if(isArb)document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{if(b.dataset.pk!==PACK&&packLibre())cmd('pack',b.dataset.pk)});
 if(isArb)document.querySelectorAll('[data-lm]').forEach(b=>b.onclick=()=>{cmd('lance',b.dataset.lm);document.querySelectorAll('[data-lm]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.lm===b.dataset.lm?'true':'false'))});
 $('rnew').onclick=()=>cmd('new');
 $('rquit').onclick=()=>{menuOpen(false);if(confirm('Arrêter la partie en cours ?'))cmd('quit')};

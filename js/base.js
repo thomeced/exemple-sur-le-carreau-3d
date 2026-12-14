@@ -64,9 +64,11 @@ function normItem(type,it){
   if(type==='photo')return['photo:'+it[0],it[1],LVLS.includes(it[2])?it[2]:1,{img:it[0],thumb:typeof it[3]==='string'?it[3]:it[0]}];
   return LVLS.includes(it[2])?[it[0],it[1],it[2]]:null;
 }
-function addCats(src){
+// pack : édition de la catégorie ('famille' par défaut, 'pro' pour packs/pro.js, story 11.2).
+function addCats(src,pack){
   if(src&&typeof src==='object')for(const [k,v] of Object.entries(src)){
     const type=(v&&v.type)||'emoji';
+    if(pack==='pro'&&!k.startsWith('pro_')){console.warn('Catégorie ignorée (clé sans « pro_ ») :',k);continue}
     if(!v||typeof v.label!=='string'||!Array.isArray(v.items)||!TYPES[type]){console.warn('Catégorie ignorée :',k);continue}
     const items=[],seen=new Set();
     v.items.forEach((raw,n)=>{
@@ -82,17 +84,40 @@ function addCats(src){
       if(typeof v.consigne==='string'&&v.consigne.trim())consigne=v.consigne.replace(/\s+/g,' ').trim();
       else console.warn('Consigne vide ignorée dans « '+k+' » : consigne du type utilisée.');
     }
-    if(items.length)DATA[k]={label:v.label,type,items,perso:!!v.perso,consigne};else console.warn('Catégorie vide ignorée :',k);
+    if(items.length)DATA[k]={label:v.label,type,items,perso:!!v.perso,consigne,pack:pack==='pro'?'pro':'famille'};else console.warn('Catégorie vide ignorée :',k);
   }
 }
 addCats(typeof CATEGORIES==='undefined'?null:CATEGORIES);
 addCats(typeof CATEGORIES_PHOTOS==='undefined'?null:CATEGORIES_PHOTOS); // photos Wikimedia Commons (photos.js)
+addCats(typeof CATEGORIES_PRO==='undefined'?null:CATEGORIES_PRO,'pro'); // édition Pro (packs/pro.js, story 11.2)
+/* ---------- Éditions Famille et Pro (story 11.2) ----------
+   Toutes les catégories sont dans DATA ; l'édition en cours (PACK) dit lesquelles se jouent : catalogue() est la
+   seule source des listes (tirage, ajout, spécialistes, duel simple) et de la vérification d'une configuration.
+   En Pro : seulement les catégories du pack (DATA[k].pack === 'pro'), donc ni les catégories Famille ni les perso.
+   Écran du jeu : édition retenue sur l'appareil (localStorage slc-pack, « famille » par défaut), ?pack=pro ou
+   ?pack=famille l'impose et la retient. Régie : elle suit l'écran auquel elle est reliée (gs.pack), sans rien retenir. */
+const PACKS={famille:'Famille',pro:'Pro'};
+const PACK_PARAM=/[?&]pack=(famille|pro)(&|$)/.exec(location.search);
+let PACK=(()=>{
+  if(location.hash.startsWith('#arbitre'))return'famille';
+  try{
+    if(PACK_PARAM)localStorage.setItem('slc-pack',PACK_PARAM[1]);
+    const m=localStorage.getItem('slc-pack');return PACKS[m]?m:'famille';
+  }catch(e){return PACK_PARAM?PACK_PARAM[1]:'famille'}
+})();
+const enCatalogue=(k,pack)=>{const d=hasCat(k)&&DATA[k];if(!d)return false;return(pack||PACK)==='pro'?d.pack==='pro':d.pack!=='pro'};
+const catalogue=pack=>Object.keys(DATA).filter(k=>enCatalogue(k,pack));
 
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\b(le|la|les|l|un|une|des|du|de|d)\b/g,' ').replace(/\s+/g,' ').trim();
 function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
 function isOk(v,list){v=norm(v);if(!v)return false;return list.some(r=>{r=norm(r);if(v===r)return true;const t=r.length>=9?2:r.length>=5?1:0;return t>0&&lev(v,r)<=t})}
 // Domaine d'une catégorie (story 4.1) : DOM_CAT de categories.js, sinon « autre » (catégories perso comprises).
-const domaineDe=k=>{const d=typeof DOM_CAT!=='undefined'&&Object.prototype.hasOwnProperty.call(DOM_CAT,k)?DOM_CAT[k]:null;return d&&typeof DOMAINES!=='undefined'&&DOMAINES[d]?d:'autre'};
+// Pack Pro (story 11.2) : DOM_CAT_PRO et DOMAINES_PRO de packs/pro.js.
+const own=(o,k)=>!!o&&Object.prototype.hasOwnProperty.call(o,k);
+const domaineDe=k=>{
+  if(typeof DOM_CAT_PRO!=='undefined'&&own(DOM_CAT_PRO,k))return typeof DOMAINES_PRO!=='undefined'&&own(DOMAINES_PRO,DOM_CAT_PRO[k])?DOM_CAT_PRO[k]:'autre';
+  const d=typeof DOM_CAT!=='undefined'&&own(DOM_CAT,k)?DOM_CAT[k]:null;return d&&typeof DOMAINES!=='undefined'&&own(DOMAINES,d)?d:'autre';
+};
 const hasCat=k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(DATA,k);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 // La fin de duel (#end) s'affiche dans le grand écran du duel (story 5.2) : #game reste visible.
