@@ -156,8 +156,8 @@ Idée de Ced du 9 décembre 2026, cadrée le 14/12 (plan `plans/epic-13-edition-
 | 13.1 | Décisions de cadrage (Ced) | — | Faite (14/12) |
 | [13.2](13.2-textes-interface.md) | Textes de l'interface regroupés dans `js/textes.js` (français seulement, comportement identique) | — | Faite (PR #85) |
 | [13.3](13.3-moteur-langue.md) | Moteur de langue (écran, régie, `?lang=`, catalogue par langue, 2 premières catégories anglaises) | 13.2 | Faite (PR #86) |
-| [13.4](13.4-interface-anglais.md) | Interface en anglais (`TXT.en`, sous-titre « the category duel game ») | 13.3 | En revue (PR #87) |
-| 13.5 | Contenu, lot 1 (20 catégories ; brouillons validés par Ced le 14/12) | 13.3 | Brouillon |
+| [13.4](13.4-interface-anglais.md) | Interface en anglais (`TXT.en`, sous-titre « the category duel game ») | 13.3 | Faite (PR #87) |
+| [13.5](13.5-contenu-lot1.md) | Contenu, lot 1 : les 10 catégories texte (Countries in silhouette, emojis, Baby animals, Who wrote…?, Opposite titles, Scrambled) ; les 10 photo viennent avec la 13.6 | 13.3 | En revue |
 | 13.6 | Photos en anglais et UK road signs | 13.3 | Brouillon |
 | 13.7 | Contenu, lot 2 | 13.5 | Brouillon |
 | 13.8 | Aide à l'animation en anglais | 13.4 | Brouillon |

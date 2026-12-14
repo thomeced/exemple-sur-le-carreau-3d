@@ -74,7 +74,7 @@
   // Affiche un titre « à l'envers » (texte), à une taille qui tient dans la largeur de l'élément.
   function renderEnv(el,disp){
     el.textContent='';
-    const q=document.createElement('p');q.className='slcenv';q.textContent='« '+String(disp).trim()+' »';
+    const q=document.createElement('p');q.className='slcenv';q.textContent=typeof T==='function'?T('duel.envers',{titre:String(disp).trim()},typeof LANGC==='string'?LANGC:undefined):'« '+String(disp).trim()+' »'; // guillemets de la langue (story 13.5)
     const W=el.clientWidth||320,L=Math.max(8,String(disp).length+4),K=+(el.dataset.big||1);
     // Vise deux lignes au plus pour les titres longs, sans dépasser 52 px.
     q.style.fontSize=Math.max(18,Math.min(52*K,Math.floor(W*.9*2/(L*.58)),Math.floor(W/9)))+'px';

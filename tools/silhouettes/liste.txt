@@ -1,79 +1,82 @@
 # Pays en silhouette (story 8.3) : une ligne par pays, champs séparés par « ; ».
-#   code ; réponses ; niveau ; cadre facultatif
+#   code ; réponses ; niveau ; cadre facultatif ; en: réponses anglaises
 # - code : ADM0_A3 de Natural Earth (presque toujours le code ISO à 3 lettres).
 # - réponses : nom affiché d'abord, puis les variantes acceptées, séparées par « | ».
 # - niveau : 1 = forme connue de tous … 5 = pour connaisseurs ; 12 pays par niveau.
 # - cadre : « ouest sud est nord » en degrés. Seules les terres qui s'y trouvent sont gardées : on écarte ainsi
 #   les territoires lointains (Guyane pour la France, Alaska et Hawaï pour les États-Unis : 48 États seulement,
 #   choix de Ced du 08/12/2026, îles Chatham pour la Nouvelle-Zélande…).
+# - en: (story 13.5, édition anglaise) : réponses en anglais britannique, variantes après « | » ; « (niveau N) » à la fin
+#   si le niveau anglais diffère du niveau français (choix de Ced du 14/12/2026 : Irlande au niveau 2, Cuba au niveau 3 ;
+#   England n'est pas accepté pour le Royaume-Uni). Donne SILHOUETTES_PAYS_EN, lue par langues/en.js.
 # Les îlots minuscules sont retirés par le script (voir ILOT dans silhouettes.py).
 
 # Niveau 1 : formes connues de tous
-FRA ; France ; 1 ; -6 41 10 52
-ITA ; Italie ; 1
-CHL ; Chili ; 1 ; -76 -56 -66 -17
-JPN ; Japon ; 1
-AUS ; Australie ; 1 ; 112 -44 154 -10
-USA ; États-Unis|USA|Amérique ; 1 ; -125 24 -66 50
-GBR ; Royaume-Uni|Grande-Bretagne|Angleterre ; 1 ; -9 49 2 61
-ESP ; Espagne ; 1 ; -10 35 5 44
-BRA ; Brésil ; 1 ; -75 -34 -34 6
-IND ; Inde ; 1 ; 68 6 98 36
-MEX ; Mexique ; 1
-CHN ; Chine ; 1
+FRA ; France ; 1 ; -6 41 10 52 ; en: France
+ITA ; Italie ; 1 ; en: Italy
+CHL ; Chili ; 1 ; -76 -56 -66 -17 ; en: Chile
+JPN ; Japon ; 1 ; en: Japan
+AUS ; Australie ; 1 ; 112 -44 154 -10 ; en: Australia
+USA ; États-Unis|USA|Amérique ; 1 ; -125 24 -66 50 ; en: United States|USA|US|America
+GBR ; Royaume-Uni|Grande-Bretagne|Angleterre ; 1 ; -9 49 2 61 ; en: United Kingdom|UK|Great Britain|Britain
+ESP ; Espagne ; 1 ; -10 35 5 44 ; en: Spain
+BRA ; Brésil ; 1 ; -75 -34 -34 6 ; en: Brazil
+IND ; Inde ; 1 ; 68 6 98 36 ; en: India
+MEX ; Mexique ; 1 ; en: Mexico
+CHN ; Chine ; 1 ; en: China
 
 # Niveau 2 : connues
-CAN ; Canada ; 2
-PRT ; Portugal ; 2 ; -10 36 -6 43
-GRC ; Grèce ; 2
-NOR ; Norvège ; 2 ; 4 57 32 72
-ARG ; Argentine ; 2 ; -74 -56 -53 -21
-DEU ; Allemagne ; 2
-ISL ; Islande ; 2
-MDG ; Madagascar ; 2
-NZL ; Nouvelle-Zélande ; 2 ; 166 -48 179 -34
-ZAF ; Afrique du Sud ; 2 ; 16 -35 33 -22
-TUR ; Turquie ; 2
-CUB ; Cuba ; 2
+CAN ; Canada ; 2 ; en: Canada
+PRT ; Portugal ; 2 ; -10 36 -6 43 ; en: Portugal
+GRC ; Grèce ; 2 ; en: Greece
+NOR ; Norvège ; 2 ; 4 57 32 72 ; en: Norway
+ARG ; Argentine ; 2 ; -74 -56 -53 -21 ; en: Argentina
+DEU ; Allemagne ; 2 ; en: Germany
+ISL ; Islande ; 2 ; en: Iceland
+MDG ; Madagascar ; 2 ; en: Madagascar
+NZL ; Nouvelle-Zélande ; 2 ; 166 -48 179 -34 ; en: New Zealand
+ZAF ; Afrique du Sud ; 2 ; 16 -35 33 -22 ; en: South Africa
+TUR ; Turquie ; 2 ; en: Turkey|Türkiye
+CUB ; Cuba ; 2 ; en: Cuba (niveau 3)
 
 # Niveau 3 : moyennes
-CHE ; Suisse ; 3
-BEL ; Belgique ; 3
-POL ; Pologne ; 3
-SWE ; Suède ; 3
-FIN ; Finlande ; 3
-EGY ; Égypte ; 3
-MAR ; Maroc ; 3
-VNM ; Viêt Nam|Vietnam ; 3
-THA ; Thaïlande ; 3
-IDN ; Indonésie ; 3
-HRV ; Croatie ; 3
-IRL ; Irlande ; 3
+CHE ; Suisse ; 3 ; en: Switzerland
+BEL ; Belgique ; 3 ; en: Belgium
+POL ; Pologne ; 3 ; en: Poland
+SWE ; Suède ; 3 ; en: Sweden
+FIN ; Finlande ; 3 ; en: Finland
+EGY ; Égypte ; 3 ; en: Egypt
+MAR ; Maroc ; 3 ; en: Morocco
+VNM ; Viêt Nam|Vietnam ; 3 ; en: Vietnam|Viet Nam
+THA ; Thaïlande ; 3 ; en: Thailand
+IDN ; Indonésie ; 3 ; en: Indonesia
+HRV ; Croatie ; 3 ; en: Croatia
+IRL ; Irlande ; 3 ; en: Ireland|Republic of Ireland|Eire (niveau 2)
 
 # Niveau 4 : difficiles
-AUT ; Autriche ; 4
-NLD ; Pays-Bas|Hollande ; 4 ; 3 50 8 54
-DNK ; Danemark ; 4 ; 8 54 13 58
-UKR ; Ukraine ; 4
-ROU ; Roumanie ; 4
-PER ; Pérou ; 4
-COL ; Colombie ; 4 ; -80 -5 -66 13
-PHL ; Philippines ; 4
-KOR ; Corée du Sud|Corée ; 4 ; 125 33 130 39
-MNG ; Mongolie ; 4
-SAU ; Arabie saoudite ; 4
-IRN ; Iran ; 4
+AUT ; Autriche ; 4 ; en: Austria
+NLD ; Pays-Bas|Hollande ; 4 ; 3 50 8 54 ; en: Netherlands|Holland|The Netherlands
+DNK ; Danemark ; 4 ; 8 54 13 58 ; en: Denmark
+UKR ; Ukraine ; 4 ; en: Ukraine
+ROU ; Roumanie ; 4 ; en: Romania
+PER ; Pérou ; 4 ; en: Peru
+COL ; Colombie ; 4 ; -80 -5 -66 13 ; en: Colombia
+PHL ; Philippines ; 4 ; en: Philippines|The Philippines
+KOR ; Corée du Sud|Corée ; 4 ; 125 33 130 39 ; en: South Korea|Korea
+MNG ; Mongolie ; 4 ; en: Mongolia
+SAU ; Arabie saoudite ; 4 ; en: Saudi Arabia
+IRN ; Iran ; 4 ; en: Iran
 
 # Niveau 5 : pour connaisseurs
-BEN ; Bénin ; 5
-TGO ; Togo ; 5
-UZB ; Ouzbékistan ; 5
-MWI ; Malawi ; 5
-BOL ; Bolivie ; 5
-PRY ; Paraguay ; 5
-LAO ; Laos ; 5
-KHM ; Cambodge ; 5
-SVN ; Slovénie ; 5
-NPL ; Népal ; 5
-GTM ; Guatemala ; 5
-TUN ; Tunisie ; 5
+BEN ; Bénin ; 5 ; en: Benin
+TGO ; Togo ; 5 ; en: Togo
+UZB ; Ouzbékistan ; 5 ; en: Uzbekistan
+MWI ; Malawi ; 5 ; en: Malawi
+BOL ; Bolivie ; 5 ; en: Bolivia
+PRY ; Paraguay ; 5 ; en: Paraguay
+LAO ; Laos ; 5 ; en: Laos
+KHM ; Cambodge ; 5 ; en: Cambodia
+SVN ; Slovénie ; 5 ; en: Slovenia
+NPL ; Népal ; 5 ; en: Nepal
+GTM ; Guatemala ; 5 ; en: Guatemala
+TUN ; Tunisie ; 5 ; en: Tunisia

@@ -180,6 +180,7 @@ const TXT={fr:{
 "cfg.mode":"Mode de jeu inconnu.",
 // Duel, grille, liaison (js/duel.js, js/grille.js, js/liaison.js, js/main.js)
 "duel.photo.alt":"Photo à nommer",
+"duel.envers":"« {titre} »",
 "duel.trouve":"{n} trouvé",
 "duel.trouves":"{n} trouvés",
 "duel.depart":"Départ dans {n}…",
@@ -774,6 +775,7 @@ en:{
 "cfg.inconnue":"Category unknown on the game screen. Reload both devices.",
 "cfg.mode":"Unknown game mode.",
 "duel.photo.alt":"Photo to name",
+"duel.envers":"“{titre}”",
 "duel.trouve":"{n} found",
 "duel.trouves":"{n} found",
 "duel.depart":"Starting in {n}…",
