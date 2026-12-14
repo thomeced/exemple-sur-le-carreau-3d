@@ -77,7 +77,7 @@ lancer('contenu',async env=>{
     const D=new Set(catalogue('famille','fr').map(domaineDe)).size,DP=new Set(catalogue('pro','fr').map(domaineDe)).size,
       DE=new Set(catalogue('famille','en').map(domaineDe)).size,tailles=[];
     // Anglais d'abord (story 13.5), puis Pro, puis Famille en français en dernier : le formulaire (pdraw, pfill) reste
-    // dans l'édition et la langue par défaut. En anglais, seules les tailles que le catalogue remplit (lot 1 : 10 catégories).
+    // dans l'édition et la langue par défaut. En anglais, seules les tailles que le catalogue remplit (52 catégories depuis la story 13.7, 53 avec les UK road signs).
     for(const [ed,lg] of [['famille','en'],['pro','fr'],['famille','fr']]){
     PACK=ed;LANGC=lg;doms=new Set(catalogue().map(domaineDe));for(const k in dispo)delete dispo[k];
     for(const d of doms)dispo[d]=catalogue().filter(k=>domaineDe(k)===d).length;
