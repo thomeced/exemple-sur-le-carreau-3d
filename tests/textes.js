@@ -11,9 +11,9 @@
    - écran du jeu et régie ouverts : AIDE_TXT, ANIM… se lisent (accesseurs) et les constantes sont remplies ;
      T() remplace les {params} et laisse les autres ;
    - anglais (story 13.4) : chaque clé et chaque bloc de TXT.fr existe dans TXT.en, avec les mêmes {params} (sauf les
-     répliques et le script de l'animateur, adaptés en story 13.8) ; une partie 2×2 jouée en anglais depuis une régie en
+     textes de l'édition Pro, qui n'existe qu'en français) ; une partie 2×2 jouée en anglais depuis une régie en
      anglais (accueil, préparation, configuration, plateau, « Détails », duel, fin) n'affiche aucun texte français de
-     TXT.fr, ni sur l'écran ni sur la régie.
+     TXT.fr, ni sur l'écran ni sur la régie, répliques de l'animateur comprises (story 13.8).
    Le test échoue à la moindre erreur JavaScript ou console.error (une clé inconnue en est une). */
 const fs=require('fs');
 const path=require('path');
@@ -52,7 +52,7 @@ lancer('textes',async env=>{
   for(const w of ['element','categorie','specialite'])attendu(typeof FR['nb.'+w]==='string'&&typeof FR['nb.'+w+'s']==='string','Pluriel absent : nb.'+w);
 
   etape('anglais : mêmes clés que le français');
-  const EN=bac.TXT.en,PLUS_TARD=k=>/^anim(\.spec|\.prenom|\.script\.pro|$|\.type$|\.pro$|\.script$)/.test(k); // story 13.8
+  const EN=bac.TXT.en,PLUS_TARD=k=>/^anim(\.prenom|\.script\.pro|\.pro$)/.test(k); // édition Pro : en français seulement (story 13.3)
   const params=v=>JSON.stringify((typeof v==='string'?v:JSON.stringify(v)).match(/\{\w+\}/g)?.sort()||[]);
   const sansEn=Object.keys(FR).filter(k=>!PLUS_TARD(k)&&!(k in EN));
   attendu(!sansEn.length,'Textes absents de TXT.en : '+sansEn.join(', '));
@@ -95,13 +95,11 @@ lancer('textes',async env=>{
   // langues/en.js, pour une grille 2×2. À chaque étape : aucun texte français de TXT.fr visible.
   const restes=async(p,ou)=>{
     const r=await p.evaluate(()=>{
-      // Répliques de l'animateur (encadré « À dire », script) : adaptées en story 13.8, pas vérifiées ici.
-      const caches=['ranim','rscript'].map(id=>document.getElementById(id)).filter(Boolean),avant=caches.map(e=>e.style.display);
-      caches.forEach(e=>e.style.display='none');
-      const enTout=Object.values(TXT.en).filter(v=>typeof v==='string').join('\n'),txt=document.body.innerText,out=[];
-      caches.forEach((e,i)=>e.style.display=avant[i]);
-      for(const [k,v] of Object.entries(TXT.fr)){
-        if(typeof v!=='string'||/^anim\.(spec|prenom|script\.pro)/.test(k))continue;
+      // Répliques de l'animateur (story 13.8) comprises : encadré « To say » visible, blocs anim, anim.type et anim.script.
+      const enTout=Object.values(TXT.en).map(v=>typeof v==='string'?v:JSON.stringify(v)).join('\n'),txt=document.body.innerText,out=[];
+      const blocs=[TXT.fr.anim,TXT.fr['anim.type'],TXT.fr['anim.script']].flatMap(function plat(b){return typeof b==='string'?[b]:b?Object.values(b).flatMap(plat):[]});
+      for(const [k,v] of Object.entries(TXT.fr).concat(blocs.map(b=>['anim…',b]))){
+        if(typeof v!=='string'||/^anim\.(prenom|script\.pro)/.test(k))continue;
         for(const f of v.replace(/<[^>]+>/g,'').split(/\{\w+\}/)){const t=f.trim();if(t.length>=8&&/[a-zà-ÿ]{3}/i.test(t)&&!enTout.includes(t)&&txt.includes(t))out.push(k+' : '+t)}
       }
       return out;
