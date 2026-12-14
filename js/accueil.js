@@ -379,7 +379,9 @@ function langueChoisir(l){
 /* Logo et titre de la page (story 13.9) : « Sur le carreau » en français, « On the Tiles » en anglais, selon la langue
    du contenu (LANGC : le nom du jeu auquel on joue, aussi sur une régie réglée dans l'autre langue). Les images
    [data-logo] d'index.html (accueil, attente du duel, fondu de fin, carton du sacre, régie) ont le même gabarit 1000×500 (2:1). */
-const LOGOS={fr:'assets/intro/logo.webp',en:'assets/intro/logo-en.webp'};
+// ?v= : même version que les scripts (balise <meta name="slc-version">), pour qu'un logo remplacé soit rechargé par la TV.
+const LOGO_V=(v=>v?'?v='+v:'')((document.querySelector('meta[name="slc-version"]')||{}).content);
+const LOGOS={fr:'assets/intro/logo.webp'+LOGO_V,en:'assets/intro/logo-en.webp'+LOGO_V};
 function logosMaj(){
   const s=LOGOS[LANGC]||LOGOS.fr;
   document.querySelectorAll('img[data-logo]').forEach(i=>{if(i.getAttribute('src')!==s)i.setAttribute('src',s)});
