@@ -8,8 +8,10 @@ photos-ecartees.txt : une ligne « catégorie/élément  raison » par photo ref
 
 Sortie, à la racine du dépôt :
   - assets/photos/<catégorie>/<élément>.jpg (ou .png pour les drapeaux) ;
-  - photos.js : CATEGORIES_PHOTOS (format de categories.js, type « photo ») et PHOTO_CREDITS
+  - photos.js : CATEGORIES_PHOTOS (format de categories.js, type « photo »), CATEGORIES_PHOTOS_PRO (les catégories
+    dont la clé commence par « pro_ » : édition Pro, story 11.5, jamais mélangées à la Famille) et PHOTO_CREDITS
     (auteur, licence, lien de chaque photo), lu par le jeu et par credits.html.
+Le manifeste doit contenir toutes les catégories photo (photos.js est réécrit en entier à partir de lui).
 Les photos des catégories absentes du manifeste sont laissées telles quelles ; celles qui ne sont plus
 retenues dans une catégorie traitée sont supprimées.
 Chaque photo est réduite à 640 px (JPEG qualité 70, PNG optimisé pour les drapeaux et les panneaux), avec Pillow ;
@@ -111,15 +113,23 @@ def main():
           ' * à la main, corriger la liste et relancer les deux scripts.',
           ' * CATEGORIES_PHOTOS : même format que categories.js ([adresse, "réponse|variante", niveau 1 à 5]).',
           ' * PHOTO_CREDITS : auteur (a), licence (l), lien de la licence (u) et page Commons (s) de chaque photo,',
-          ' * affichés dans credits.html (attribution exigée par les licences CC BY et CC BY-SA). */',
+          ' * affichés dans credits.html (attribution exigée par les licences CC BY et CC BY-SA).',
+          ' * CATEGORIES_PHOTOS_PRO : celles de l\'édition Pro (clés pro_*, story 11.5), chargées par js/base.js dans le pack Pro. */',
           'const CATEGORIES_PHOTOS = {']
-    for key, c in cats.items():
-        js.append('  %s: {' % key)
-        js.append('    label: %s, type: "photo",' % json.dumps(c['label'], ensure_ascii=False))
-        js.append('    items: [')
-        js += ['      %s,' % json.dumps(i, ensure_ascii=False) for i in c['items']]
-        js.append('    ],')
-        js.append('  },')
+
+    def bloc(keys):
+        for key in keys:
+            c = cats[key]
+            js.append('  %s: {' % key)
+            js.append('    label: %s, type: "photo",' % json.dumps(c['label'], ensure_ascii=False))
+            js.append('    items: [')
+            js.extend('      %s,' % json.dumps(i, ensure_ascii=False) for i in c['items'])
+            js.append('    ],')
+            js.append('  },')
+    bloc([k for k in cats if not k.startswith('pro_')])
+    js.append('};')
+    js.append('const CATEGORIES_PHOTOS_PRO = {')
+    bloc([k for k in cats if k.startswith('pro_')])
     js.append('};')
     js.append('const PHOTO_CREDITS = {')
     js += ['  %s: %s,' % (json.dumps(k, ensure_ascii=False), json.dumps(v, ensure_ascii=False)) for k, v in credits.items()]

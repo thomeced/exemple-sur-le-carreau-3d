@@ -788,9 +788,9 @@ const DOMAINES_PRO = {
 };
 const DOM_CAT_PRO = {
   pro_quidit: "humour", pro_bingo: "humour", pro_mail: "humour", pro_visio: "humour", pro_rebus: "humour", pro_corporate: "humour",
-  pro_expressions: "bureau", pro_anglicismes: "bureau",
+  pro_expressions: "bureau", pro_anglicismes: "bureau", pro_objets: "bureau",
   pro_agile: "produit", pro_pratiques: "produit",
   pro_raccourcis: "dev", pro_sigles: "dev", pro_vrac: "dev",
-  pro_extensions: "infra",
+  pro_extensions: "infra", pro_musee: "infra",
   pro_design: "design", pro_termes: "design"
 };
