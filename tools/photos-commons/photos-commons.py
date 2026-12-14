@@ -21,7 +21,7 @@ UA = 'SurLeCarreau/1.0 (jeu de salon familial; https://github.com/thomeced/sur-l
 WD = 'https://www.wikidata.org/w/api.php'
 CO = 'https://commons.wikimedia.org/w/api.php'
 OK_LIC = re.compile(r'^\s*(public domain|domaine public|pd\b|pd-|cc0|cc[ -]by(-sa)?[ -]\d|attribution$|attribution only'
-                    r'|no restrictions|copyrighted free use)', re.I)
+                    r'|no restrictions|copyrighted free use|ogl\b|open government licen[cs]e)', re.I)
 MAXPX = 720       # plus grand côté des images gardées
 MINPX = 400       # en dessous, image refusée (trop petite)
 
@@ -181,6 +181,15 @@ def fetch(cat, it):
             ii, fname = x, f
             break
         refused.append('%s (%s)' % (f, lic(x) if x else 'introuvable'))
+    if not ii and q.startswith('File:') and all(r.endswith('(introuvable)') for r in refused):
+        # Fichier imposé absent de Commons (nom deviné, story 13.6) : proposer les titres proches pour corriger liste.txt.
+        stem = re.sub(r'\.\w+$', '', q[5:])
+        try:
+            s = api(CO, action='query', list='search', srnamespace='6', srlimit='6', srsearch='intitle:"%s"' % stem)
+            prop = [x['title'][5:] for x in (s.get('query') or {}).get('search') or []]
+        except Exception:
+            prop = []
+        return {'status': 'erreur', 'err': 'fichier introuvable ; proches : ' + (' ; '.join(prop) or 'aucun')}
     if not ii:
         return {'status': 'refusée', 'err': 'licence non retenue : ' + '; '.join(refused)[:250],
                 'entite': (ent or {}).get('id', ''), 'elabel': fr(ent, 'labels'), 'edesc': fr(ent, 'descriptions')}

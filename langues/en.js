@@ -507,5 +507,6 @@ const DOM_CAT_EN=Object.assign({
   en_peintres:'arts',en_fromages:'cuisine',en_desserts:'cuisine',en_anatomie:'sciences',en_musique:'musique',en_ind_villes:'geo',
   en_ind_pays:'geo',en_ind_films:'cinema',en_ind_series:'cinema',en_ind_personnages:'arts',en_vrac_pays:'geo',en_vrac_cuisine:'cuisine',
   en_envers_livres:'arts',en_envers_chansons:'musique',en_films:'cinema',en_jeux:'sport',en_fetes:'quotidien',en_habitants:'geo',
-  en_sigles:'langue',en_expressions:'langue',en_pluriels:'langue'
+  en_sigles:'langue',en_expressions:'langue',en_pluriels:'langue',
+  en_pho_panneaux:'quotidien' // UK road signs : images propres (CATEGORIES_PHOTOS_EN_PROPRES de photos.js, story 13.6)
 },typeof DOM_CAT_PHOTOS_EN!=='undefined'?DOM_CAT_PHOTOS_EN:{}); // catégories photo : domaines de langues/photos-en.js (story 13.6)
