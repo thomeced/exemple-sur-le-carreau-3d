@@ -70,6 +70,7 @@ function arbView(){
   }
   $('rlance').hidden=!(v==='wait'&&GS&&ph!=='local');
   $('rpack').hidden=!(v==='wait'&&GS); // édition (story 11.2) : aussi en tête de « Préparez la partie »
+  $('rlangue').hidden=$('rpack').hidden; // langue (story 13.3) : idem
   packRender();
   if(v!=='play')$('rquit').hidden=!(v==='wait'&&ph==='launch'); // partie lancée, intro en cours : on peut encore l'arrêter
   // Bascule « Lancement sur l'écran » (attente et configuration) : reflète le mode retenu par l'écran du jeu.
@@ -165,6 +166,7 @@ const ronmsg=(topic,d)=>{
   else if(topic==='gs'){
     GS=d;GSAT=Date.now();persoSync(d.perso);
     if(PACKS[d.pack]&&d.pack!==PACK)packMet(d.pack); // la régie se cale sur l'édition de l'écran (story 11.2)
+    if(LANGUES[d.langue]&&d.langue!==LANGC)langueMet(d.langue); // et sur la langue du contenu (story 13.3)
     if(RWIN!==!!d.win){RWIN=!!d.win;if(!$('setup').hidden)pickRender()}
     if(d.phase!=='play'&&d.phase!=='over')R=null;
     arbView();
@@ -218,7 +220,29 @@ $('rwbtn').onclick=()=>cmd('prep');
 $('rgo').onclick=()=>cmd('go');
 $('rback').onclick=()=>cmd('back');
 $('ragain').onclick=()=>cmd('grille');
-if(isArb)document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{if(b.dataset.pk!==PACK&&packLibre())cmd('pack',b.dataset.pk)});
+if(isArb)document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{if(b.dataset.pk!==PACK&&packLibre()&&!(b.dataset.pk==='pro'&&LANGC!=='fr'))cmd('pack',b.dataset.pk)});
+if(isArb)document.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{if(b.dataset.lg!==LANGC&&packLibre()&&PACK!=='pro')cmd('langue',b.dataset.lg)});
+/* Langue de la régie (story 13.3, menu « ⋯ ») : Comme l'écran (par défaut), Français ou English, retenue sur le
+   téléphone (slc-arb-langue). Change seulement l'interface de la régie, à tout moment : réponse attendue, consigne et
+   répliques restent dans la langue du contenu (celle de l'écran), puisque ce sont les mots que les joueurs entendent. */
+function regieLangue(p){
+  REG_LANGUE=LANGUES[p]?p:'';
+  try{if(REG_LANGUE)localStorage.setItem('slc-arb-langue',REG_LANGUE);else localStorage.removeItem('slc-arb-langue')}catch(e){}
+  const l=REG_LANGUE||LANGC;if(l!==LANG){LANG=l;langueUI()}else langueRender();
+}
+if(isArb)document.querySelectorAll('[data-rl]').forEach(b=>b.onclick=()=>regieLangue(b.dataset.rl));
+// Interface de la régie refaite dans la langue LANG (langueUI, js/accueil.js) : caches de rendu vidés, vues redessinées.
+let REG_SEGS=[];
+function arbLangueUI(){
+  ATK='';RGK='';
+  REG_SEGS.forEach(f=>f());
+  if(typeof ANIMST!=='undefined')ANIMST.rendu='';
+  if(typeof SCRIPT!=='undefined'){SCRIPT.fait=null;if(SCRIPT.ouvert)scriptConstruire()}
+  if(typeof GUIDE!=='undefined'&&GUIDE.ouvert)guidePage(GUIDE.i);
+  if(gnbtnRender)gnbtnRender();
+  if(!$('setup').hidden){$('gosubmit').textContent=CFGW?T('cfg.envoi'):goText();gmodeRender()}
+  arbView();arbRender();
+}
 if(isArb)document.querySelectorAll('[data-lm]').forEach(b=>b.onclick=()=>{cmd('lance',b.dataset.lm);document.querySelectorAll('[data-lm]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.lm===b.dataset.lm?'true':'false'))});
 $('rnew').onclick=()=>cmd('new');
 $('rquit').onclick=()=>{menuOpen(false);if(confirm(T('partie.arreter.confirm')))cmd('quit')};
@@ -233,16 +257,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rmenup').hidden
    « Ajouter… », noms des joueurs derrière « Saisir les noms ». */
 if(isArb){
   const seg=(sel,lab)=>{
-    const s=$(sel),box=document.createElement('div');box.className='seg segw';box.setAttribute('role','group');box.setAttribute('aria-label',lab);
+    const s=$(sel),box=document.createElement('div');box.className='seg segw';box.setAttribute('role','group');
     s.classList.add('sr');s.closest('label').after(box);
-    const build=()=>{box.textContent='';[...s.options].forEach(o=>{
+    const build=()=>{box.setAttribute('aria-label',T(lab));box.textContent='';[...s.options].forEach(o=>{
       const b=document.createElement('button');b.type='button';b.textContent=sel==='gsize'?gdimNom(o.value):o.textContent;b.disabled=o.disabled;
       b.setAttribute('aria-pressed',String(o.value===s.value));
       b.onclick=()=>{if(s.value===o.value)return;s.value=o.value;s.dispatchEvent(new Event('change'));build()};box.append(b)})};
     s.addEventListener('change',build);new MutationObserver(build).observe(s,{childList:true});build();
     return build;
   };
-  seg('gmode',T('prep.mode'));seg('gsize',T('prep.taille'));
+  REG_SEGS=[seg('gmode','prep.mode'),seg('gsize','prep.taille')]; // libellés relus à chaque construction (langue, story 13.3)
   let PALL=false,PADD=false,GNOMS=false;
   const compact=()=>{
     const chips=[...$('pchosen').querySelectorAll('.chip')],cache=!PALL&&chips.length>7;

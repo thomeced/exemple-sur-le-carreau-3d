@@ -29,16 +29,23 @@ function gtargets(){const f=gfoes();return G.cells.map((_,i)=>i).filter(i=>f.inc
    ou supprimée) est ignorée sans être effacée. Le lien avec PICK est dans js/choix-categories.js (pspecMet…). */
 const GMAX=16;
 let gnbtnRender=null; // bouton « Joueurs et spécialités » de la régie (js/regie.js)
-/* Spécialités par édition (story 11.2) : SPECS = {famille: [...], pro: [...]}, SPEC = celles de l'édition en cours
-   (PACK). Les noms sont communs aux deux éditions. Ancien format (spec en liste) : repris comme spécialités Famille. */
+/* Spécialités par édition (story 11.2) et par langue (story 13.3) : SPECS = {famille: {fr, en}, pro: {fr}}, SPEC =
+   celles de l'édition et de la langue du contenu en cours (PACK, LANGC). Les noms sont communs à tout.
+   Anciens formats repris en français : spec en liste (avant 11.2) = Famille ; {famille: [...], pro: [...]} (11.2). */
 const specLue=a=>Array.from({length:GMAX},(_,i)=>Array.isArray(a)&&typeof a[i]==='string'?a[i]:'');
-let NOMS=Array(GMAX).fill(''),SPECS={famille:specLue(),pro:specLue()};
+const SPEC_LANGUES={famille:['fr','en'],pro:['fr']};
+let NOMS=Array(GMAX).fill(''),SPECS={famille:{fr:specLue(),en:specLue()},pro:{fr:specLue()}};
 try{const m=JSON.parse(localStorage.getItem('slc-joueurs')||'null');
   if(m&&Array.isArray(m.names))NOMS=Array.from({length:GMAX},(_,i)=>typeof m.names[i]==='string'?m.names[i].slice(0,14):'');
-  if(m&&Array.isArray(m.spec))SPECS.famille=specLue(m.spec);
-  else if(m&&m.spec&&typeof m.spec==='object')for(const p of Object.keys(PACKS))SPECS[p]=specLue(m.spec[p]);
+  if(m&&Array.isArray(m.spec))SPECS.famille.fr=specLue(m.spec);
+  else if(m&&m.spec&&typeof m.spec==='object')for(const p of Object.keys(SPEC_LANGUES)){
+    const v=m.spec[p];if(Array.isArray(v)){SPECS[p].fr=specLue(v);continue}
+    if(v&&typeof v==='object')for(const l of SPEC_LANGUES[p])SPECS[p][l]=specLue(v[l]);
+  }
 }catch(e){}
-let SPEC=SPECS[PACK];
+// Spécialités de l'édition et de la langue demandées (une combinaison sans liste, comme Pro en anglais, en reçoit une vide, non retenue).
+const specDe=(p,l)=>SPECS[p]&&SPECS[p][l]||specLue();
+let SPEC=specDe(PACK,LANGC);
 function joueursSave(){try{localStorage.setItem('slc-joueurs',JSON.stringify({names:NOMS,spec:SPECS}))}catch(e){}}
 const gnb=()=>{const d=gdim($('gsize').value)||[2,2];return d[0]*d[1]};
 const nomDe=i=>NOMS[i].trim()||T('joueur.n',{n:i+1});

@@ -13,8 +13,24 @@
      texte), data-ta="attribut:clé;attribut:clé" (aria-label, placeholder, alt, title). Le HTML garde le texte français,
      pour rester lisible si ce fichier ne se charge pas ; textesAppliquer() le remplit au démarrage (js/main.js).
      Une clé dont le texte contient du balisage (« <b> ») est posée en innerHTML.
-   - LANG : langue en cours. En story 13.2, toujours « fr » (le choix de la langue arrive en story 13.3). */
-const LANG='fr';
+   - Deux langues (story 13.3) : LANG, langue de l'interface (ce que lit cet appareil), et LANGC, langue du contenu
+     (catégories, consignes, réponses : celle de l'écran du jeu). Sur l'écran, les deux sont égales. Sur la régie, LANG
+     est la préférence du téléphone (localStorage slc-arb-langue : fr, en, ou vide = « comme l'écran ») et LANGC suit
+     l'écran (gs.langue). Écran : langue retenue sur l'appareil (slc-langue, fr par défaut), ?lang=fr|en l'impose et la
+     retient. Seule la page du jeu (index.html, attribut data-langues) lit ces réglages : l'éditeur reste en français.
+   - T(k, params, langue) et TB(k, langue) : langue facultative (LANG par défaut ; LANGC pour un texte dit aux joueurs). */
+const LANGUES={fr:'Français',en:'English'}; // noms des langues, écrits dans leur langue (jamais traduits)
+const LANG_PARAM=/[?&]lang=(fr|en)(&|$)/.exec(location.search);
+let LANG='fr',LANGC='fr',REG_LANGUE=''; // REG_LANGUE : préférence de la régie ('' = comme l'écran)
+(()=>{
+  if(!document.documentElement.hasAttribute('data-langues'))return;
+  const arb=location.hash.startsWith('#arbitre');
+  try{
+    if(arb){const p=localStorage.getItem('slc-arb-langue');if(LANGUES[p])LANG=REG_LANGUE=p} // vide : comme l'écran (fr jusqu'au premier gs)
+    else{if(LANG_PARAM)localStorage.setItem('slc-langue',LANG_PARAM[1]);const m=localStorage.getItem('slc-langue');if(LANGUES[m])LANG=LANGC=m}
+  }catch(e){if(!arb&&LANG_PARAM)LANG=LANGC=LANG_PARAM[1]}
+  document.documentElement.lang=LANG;
+})();
 const TXT={fr:{
 // Types de jeu (perso.js, TYPES) : nom, et consigne que l’arbitre annonce à voix haute (phrase courte, « vous »)
 "type.emoji.nom":"Images",
@@ -120,6 +136,15 @@ const TXT={fr:{
 "anim.masquer":"Masquer",
 "anim.tout":"Tout le script",
 "fermer":"Fermer",
+// Langue (story 13.3) : bascules, préférence de la régie, notes et refus (les noms des langues sont dans LANGUES)
+"langue":"Langue",
+"langue.apres":"Changez de langue après la partie",
+"langue.pro":"L’édition Pro n’existe qu’en français",
+"langue.note":"{langue} : nouveau tirage de {nb}.",
+"regie.langue":"Langue de la régie",
+"regie.langue.ecran":"Comme l’écran",
+"cfg.langue":"L’écran du jeu est réglé sur la langue « {langue} » : la configuration du téléphone a été refaite pour cette langue. Vérifiez-la, puis réessayez.",
+"cfg.horslangue":"Catégorie absente de la langue « {langue} » : {cats}.",
 // Écran du jeu : connexion de la régie, accueil, vérification de la configuration (js/accueil.js)
 "cfg.encours":"Une partie est déjà en cours sur l’écran du jeu.",
 "pair.comment.qr":"Scannez le QR code avec le téléphone. Sinon, ouvrez le jeu sur le téléphone, touchez « Ouvrir la régie ici » et saisissez le code.",
@@ -598,18 +623,20 @@ const TXT={fr:{
 "trous.trou":" trou ",
 "indices.aria":"Indices : {liste}",
 }};
-function T(k,p){
-  const d=TXT[LANG]||TXT.fr;let s=d[k];
+const TXT_MANQUE=new Set(); // clés déjà signalées absentes d'une langue (un seul avertissement par clé)
+const txtManque=(l,k,bloc)=>{if(!TXT_MANQUE.has(l+'|'+k)){TXT_MANQUE.add(l+'|'+k);console.warn((bloc?'Bloc de textes absent en ':'Texte absent en ')+l+' : '+k)}};
+function T(k,p,lang){
+  const l=lang||LANG,d=TXT[l]||TXT.fr;let s=d[k];
   if(typeof s!=='string'){
-    if(LANG!=='fr'&&typeof TXT.fr[k]==='string')console.warn('Texte absent en '+LANG+' : '+k);else console.error('Texte inconnu : '+k);
+    if(l!=='fr'&&typeof TXT.fr[k]==='string')txtManque(l,k);else console.error('Texte inconnu : '+k);
     s=typeof TXT.fr[k]==='string'?TXT.fr[k]:k;
   }
   return p?s.replace(/\{(\w+)\}/g,(m,n)=>Object.prototype.hasOwnProperty.call(p,n)?String(p[n]):m):s;
 }
-function TB(k){
-  const d=TXT[LANG]||TXT.fr;
+function TB(k,lang){
+  const l=lang||LANG,d=TXT[l]||TXT.fr;
   if(d[k]!==undefined)return d[k];
-  if(TXT.fr[k]!==undefined){console.warn('Bloc de textes absent en '+LANG+' : '+k);return TXT.fr[k]}
+  if(TXT.fr[k]!==undefined){if(l!=='fr')txtManque(l,k,true);return TXT.fr[k]}
   console.error('Bloc de textes inconnu : '+k);return null;
 }
 /* Copie d'un bloc de textes où « {nom} » est remplacé par params.nom, pour les seuls noms de params (les autres restent). */

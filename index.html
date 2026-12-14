@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-langues>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sur le carreau</title>
 <!-- Version des fichiers (cache de la TV) : définie ici seulement, recopiée partout par python3 tools/version.py. -->
-<meta name="slc-version" content="2026-12-14g">
+<meta name="slc-version" content="2026-12-14h">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=DM+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=2026-12-14g">
-<script src="js/textes.js?v=2026-12-14g"></script>
-<script src="intro.js?v=2026-12-14g"></script>
-<script src="sons.js?v=2026-12-14g"></script>
-<script src="qrcode.js?v=2026-12-14g"></script>
+<link rel="stylesheet" href="style.css?v=2026-12-14h">
+<script src="js/textes.js?v=2026-12-14h"></script>
+<script src="intro.js?v=2026-12-14h"></script>
+<script src="sons.js?v=2026-12-14h"></script>
+<script src="qrcode.js?v=2026-12-14h"></script>
 </head>
 <body>
 <main>
@@ -49,10 +49,13 @@
       <!-- Édition Famille ou Pro (story 11.2) : catégories proposées ; changement seulement entre deux parties. -->
       <div class="seg hmode" role="group" aria-labelledby="hpackt"><span class="segl" id="hpackt" data-t="edition">Édition</span><button type="button" data-pk="famille" aria-pressed="true" data-t="edition.famille">Famille</button><button type="button" data-pk="pro" aria-pressed="false" data-t="edition.pro">Pro</button></div>
       <p class="pkmsg" data-pkmsg data-t="edition.apres" hidden>Changez d’édition après la partie</p>
+      <!-- Langue du contenu et de l'écran (story 13.3) : changement seulement entre deux parties ; Pro n'existe qu'en français. -->
+      <div class="seg hmode" role="group" aria-labelledby="hlangt"><span class="segl" id="hlangt" data-t="langue">Langue</span><button type="button" data-lg="fr" aria-pressed="true">Français</button><button type="button" data-lg="en" aria-pressed="false">English</button></div>
+      <p class="pkmsg lgmsg" data-lgmsg hidden></p>
     </div>
     <p class="hlinks"><button type="button" class="lnk" id="hlocal" data-t="accueil.local">Configurer sur cet écran</button><a href="editeur.html" id="hedit" data-t="accueil.editeur">Créer mes catégories</a><a href="#arbitre" data-t="accueil.regie">Ouvrir la régie ici</a></p>
   </div>
-  <p id="hver" class="hver">Version 2026-12-14g</p>
+  <p id="hver" class="hver">Version 2026-12-14h</p>
 </section>
 
 <section id="setup" hidden>
@@ -63,6 +66,10 @@
     <div class="lmode pkform"><span class="segt" id="pkft" data-t="edition">Édition</span>
       <div class="seg" role="group" aria-labelledby="pkft"><button type="button" data-pk="famille" aria-pressed="true" data-t="edition.famille">Famille</button><button type="button" data-pk="pro" aria-pressed="false" data-t="edition.pro.long">Pro (collègues)</button></div>
       <p class="rnote pkmsg" data-pkmsg data-t="edition.apres" hidden>Changez d’édition après la partie</p>
+    </div>
+    <div class="lmode pkform"><span class="segt" id="lgft" data-t="langue">Langue</span>
+      <div class="seg" role="group" aria-labelledby="lgft"><button type="button" data-lg="fr" aria-pressed="true">Français</button><button type="button" data-lg="en" aria-pressed="false">English</button></div>
+      <p class="rnote pkmsg" data-lgmsg hidden></p>
     </div>
     <label data-t="prep.mode">Mode de jeu
       <select id="gmode"><option value="grid" selected data-t="prep.mode.grille">Grille de territoires</option><option value="duel" data-t="prep.mode.duel">Duel à deux</option></select>
@@ -203,6 +210,10 @@
       <button type="button" class="alt" id="rscr" aria-haspopup="dialog" data-t="anim.script.titre">Script de l’animateur</button>
       <button type="button" class="alt" id="rquit" data-t="partie.arreter" hidden>Arrêter la partie</button>
       <button type="button" class="alt" id="rchange" data-t="regie.changer">Changer d’écran</button>
+      <!-- Langue de la régie (story 13.3) : interface du téléphone seulement ; le contenu suit l'écran. -->
+      <div class="rmlang" role="group" aria-labelledby="rmlangt"><span id="rmlangt" class="segt" data-t="regie.langue">Langue de la régie</span>
+        <div class="seg"><button type="button" class="alt" data-rl="" aria-pressed="true" data-t="regie.langue.ecran">Comme l’écran</button><button type="button" class="alt" data-rl="fr" aria-pressed="false">Français</button><button type="button" class="alt" data-rl="en" aria-pressed="false">English</button></div>
+      </div>
     </div>
   </div>
   <h1 class="sr" data-t="regie">Régie</h1>
@@ -244,6 +255,11 @@
       <span class="segt" id="rpkt" data-t="edition">Édition</span>
       <div class="seg" role="group" aria-labelledby="rpkt"><button type="button" data-pk="famille" aria-pressed="true" data-t="edition.famille">Famille</button><button type="button" data-pk="pro" aria-pressed="false" data-t="edition.pro.long">Pro (collègues)</button></div>
       <p class="rnote pkmsg" data-pkmsg data-t="edition.apres" hidden>Changez d’édition après la partie</p>
+    </div>
+    <div id="rlangue" class="lmode" hidden>
+      <span class="segt" id="rlgt" data-t="langue">Langue</span>
+      <div class="seg" role="group" aria-labelledby="rlgt"><button type="button" data-lg="fr" aria-pressed="true">Français</button><button type="button" data-lg="en" aria-pressed="false">English</button></div>
+      <p class="rnote pkmsg" data-lgmsg hidden></p>
     </div>
     <button type="button" id="rwbtn" hidden></button>
     <p id="rwlk" class="plnk"></p>
@@ -300,23 +316,24 @@
 
 </main>
 
-<script src="silhouettes.js?v=2026-12-14g"></script>
-<script src="categories.js?v=2026-12-14g"></script>
-<script src="photos.js?v=2026-12-14g"></script>
-<script src="packs/pro.js?v=2026-12-14g"></script>
-<script src="perso.js?v=2026-12-14g"></script>
-<script src="js/base.js?v=2026-12-14g"></script>
-<script src="js/liaison.js?v=2026-12-14g"></script>
-<script src="js/duel.js?v=2026-12-14g"></script>
-<script src="js/accueil.js?v=2026-12-14g"></script>
-<script src="js/grille.js?v=2026-12-14g"></script>
-<script src="js/choix-categories.js?v=2026-12-14g"></script>
-<script src="js/plateau.js?v=2026-12-14g"></script>
-<script src="js/plateau-lite.js?v=2026-12-14g"></script>
-<script src="js/transitions.js?v=2026-12-14g"></script>
-<script src="js/regie.js?v=2026-12-14g"></script>
-<script src="js/aide.js?v=2026-12-14g"></script>
-<script src="js/animation.js?v=2026-12-14g"></script>
-<script src="js/main.js?v=2026-12-14g"></script>
+<script src="silhouettes.js?v=2026-12-14h"></script>
+<script src="categories.js?v=2026-12-14h"></script>
+<script src="photos.js?v=2026-12-14h"></script>
+<script src="packs/pro.js?v=2026-12-14h"></script>
+<script src="langues/en.js?v=2026-12-14h"></script>
+<script src="perso.js?v=2026-12-14h"></script>
+<script src="js/base.js?v=2026-12-14h"></script>
+<script src="js/liaison.js?v=2026-12-14h"></script>
+<script src="js/duel.js?v=2026-12-14h"></script>
+<script src="js/accueil.js?v=2026-12-14h"></script>
+<script src="js/grille.js?v=2026-12-14h"></script>
+<script src="js/choix-categories.js?v=2026-12-14h"></script>
+<script src="js/plateau.js?v=2026-12-14h"></script>
+<script src="js/plateau-lite.js?v=2026-12-14h"></script>
+<script src="js/transitions.js?v=2026-12-14h"></script>
+<script src="js/regie.js?v=2026-12-14h"></script>
+<script src="js/aide.js?v=2026-12-14h"></script>
+<script src="js/animation.js?v=2026-12-14h"></script>
+<script src="js/main.js?v=2026-12-14h"></script>
 </body>
 </html>

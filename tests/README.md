@@ -33,6 +33,7 @@ node tests/liaison.js
 node tests/pack.js
 node tests/raccourcis.js
 node tests/textes.js
+node tests/langue.js
 ```
 
 Chaque test sert lui-même le dépôt (`python3 -m http.server` sur un port libre), affiche `OK …` ou `ÉCHEC …` avec la raison, et rend un code de sortie 0 ou 1. `VERBEUX=1 node tests/regie.js` affiche les étapes, pour voir où un test bloque.
@@ -69,6 +70,7 @@ Chaque test sert lui-même le dépôt (`python3 -m http.server` sur un port libr
 | `raccourcis.js` | Raccourcis clavier en touches (story 11.4), écran en 1920×1080 et régie en 390×844 : lecture du texte (`SLC_PERSO.touches` : touche simple, « Ctrl (⌘) », « Alt + Tab (⌘ + Tab) », touche de plusieurs mots) ; champ `affichage` ignoré hors association ou avec une autre valeur (avertissement) ; les 40 raccourcis sur l'écran du duel (une tuile par touche, ligne Mac, rien hors du grand écran, aucune touche coupée, 48 px de texte au moins), aussi en mode allégé ; « Sigles du métier » inchangé ; duel réel depuis la régie : consigne annoncée, touches dans la vignette, dans son cadre, même élément que l'écran. | ~5 s |
 | `serveur.js` | Pas un test : utilitaire commun (serveur local, navigateur, collecte des erreurs, ouverture de l'écran et de la régie reliée). | |
 | `textes.js` | Textes de l'interface (story 13.2) : aucune clé en double dans `js/textes.js` ; chaque clé de `T('…')`, `TB('…')`, `data-t` et `data-ta` (dans `index.html`, `perso.js`, `sons.js`, `intro.js`, `js/*.js`) existe dans `TXT.fr`, et chaque texte de `TXT.fr` sert quelque part ; `index.html` garde le texte français de chaque `data-t` (`textesAppliquer()` passé sur la page envoyée par le serveur ne change rien, sur l'écran et sur la régie) ; `AIDE_TXT`, `ANIM`, `ANIM_TYPE`, `ANIM_SCRIPT`, `ANIM_SCRIPT_PRO`, `TYPES` et `PACKS` se lisent, constantes remplies ; `T()` remplace ses paramètres et laisse les autres. Une clé inconnue fait un `console.error`, donc échouer tous les tests. | ~1 s |
+| `langue.js` | Moteur de langue (story 13.3), écran en 1920×1080 et régie en 390×844 : bascule « Langue » de l'accueil (contenu, interface et `<html lang>` en anglais, catalogue limité aux catégories `en_*`, catégories perso cachées, `slc-langue`, `?lang=`, rechargement) ; Pro refusé en anglais et English refusé en Pro (bascules grisées, message, commande de la régie ignorée) ; régie « comme l'écran », puis régie en français face à un écran en anglais (interface en français, contenu en anglais, préférence `slc-arb-langue` gardée au rechargement, titre gardé) ; bascule de la régie appliquée par l'écran ; spécialités par langue ; configurations refusées (autre langue, catégorie d'une autre langue) ; duel simple en anglais depuis la régie avec la consigne anglaise ; changement refusé pendant la partie. | ~7 s |
 
 Les deux tests **échouent à la moindre erreur JavaScript ou `console.error`**, dans l'écran comme dans la régie.
 

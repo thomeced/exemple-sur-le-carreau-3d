@@ -65,10 +65,13 @@ function normItem(type,it){
   return LVLS.includes(it[2])?[it[0],it[1],it[2]]:null;
 }
 // pack : édition de la catégorie ('famille' par défaut, 'pro' pour packs/pro.js, story 11.2).
-function addCats(src,pack){
+// langue : langue du contenu ('fr' par défaut, 'en' pour langues/en.js, story 13.3 ; clés « en_* » obligatoires).
+function addCats(src,pack,langue){
+  const lg=LANGUES[langue]?langue:'fr';
   if(src&&typeof src==='object')for(const [k,v] of Object.entries(src)){
     const type=(v&&v.type)||'emoji';
     if(pack==='pro'&&!k.startsWith('pro_')){console.warn('Catégorie ignorée (clé sans « pro_ ») :',k);continue}
+    if(lg!=='fr'&&!k.startsWith(lg+'_')){console.warn('Catégorie ignorée (clé sans « '+lg+'_ ») :',k);continue}
     if(!v||typeof v.label!=='string'||!Array.isArray(v.items)||!TYPES[type]){console.warn('Catégorie ignorée :',k);continue}
     const items=[],seen=new Set();
     v.items.forEach((raw,n)=>{
@@ -88,13 +91,14 @@ function addCats(src,pack){
        touches (association seulement) ; toute autre valeur est ignorée avec un avertissement. */
     let affichage='';
     if(v.affichage!==undefined){if(v.affichage==='touches'&&type==='assoc')affichage='touches';else console.warn('Affichage ignoré dans « '+k+' » :',v.affichage)}
-    if(items.length)DATA[k]={label:v.label,type,items,perso:!!v.perso,consigne,affichage,pack:pack==='pro'?'pro':'famille'};else console.warn('Catégorie vide ignorée :',k);
+    if(items.length)DATA[k]={label:v.label,type,items,perso:!!v.perso,consigne,affichage,pack:pack==='pro'?'pro':'famille',langue:lg};else console.warn('Catégorie vide ignorée :',k);
   }
 }
 addCats(typeof CATEGORIES==='undefined'?null:CATEGORIES);
 addCats(typeof CATEGORIES_PHOTOS==='undefined'?null:CATEGORIES_PHOTOS); // photos Wikimedia Commons (photos.js)
 addCats(typeof CATEGORIES_PRO==='undefined'?null:CATEGORIES_PRO,'pro'); // édition Pro (packs/pro.js, story 11.2)
 addCats(typeof CATEGORIES_PHOTOS_PRO==='undefined'?null:CATEGORIES_PHOTOS_PRO,'pro'); // photos de l'édition Pro (photos.js, story 11.5)
+addCats(typeof CATEGORIES_EN==='undefined'?null:CATEGORIES_EN,'famille','en'); // édition Famille en anglais (langues/en.js, story 13.3)
 /* ---------- Éditions Famille et Pro (story 11.2) ----------
    Toutes les catégories sont dans DATA ; l'édition en cours (PACK) dit lesquelles se jouent : catalogue() est la
    seule source des listes (tirage, ajout, spécialistes, duel simple) et de la vérification d'une configuration.
@@ -103,6 +107,7 @@ addCats(typeof CATEGORIES_PHOTOS_PRO==='undefined'?null:CATEGORIES_PHOTOS_PRO,'p
    ?pack=famille l'impose et la retient. Régie : elle suit l'écran auquel elle est reliée (gs.pack), sans rien retenir. */
 const PACKS={get famille(){return T('edition.famille')},get pro(){return T('edition.pro')}};
 const PACK_PARAM=/[?&]pack=(famille|pro)(&|$)/.exec(location.search);
+const isArbPage=()=>location.hash.startsWith('#arbitre');
 let PACK=(()=>{
   if(location.hash.startsWith('#arbitre'))return'famille';
   try{
@@ -110,8 +115,16 @@ let PACK=(()=>{
     const m=localStorage.getItem('slc-pack');return PACKS[m]?m:'famille';
   }catch(e){return PACK_PARAM?PACK_PARAM[1]:'famille'}
 })();
-const enCatalogue=(k,pack)=>{const d=hasCat(k)&&DATA[k];if(!d)return false;return(pack||PACK)==='pro'?d.pack==='pro':d.pack!=='pro'};
-const catalogue=pack=>Object.keys(DATA).filter(k=>enCatalogue(k,pack));
+/* Langue du contenu (story 13.3) : un catalogue par édition ET par langue (LANGC, celle de l'écran du jeu). Combinaisons :
+   Famille en français, Pro en français, Famille en anglais ; Pro en anglais n'existe pas (bascules grisées), son
+   catalogue est vide. Les catégories perso sont en français : cachées en anglais, comme en Pro.
+   Au chargement, un écran retenu à la fois en Pro et en anglais repasse en Famille si ?lang=en vient d'être demandé,
+   sinon en français (sans rien retenir). */
+if(!isArbPage()&&PACK==='pro'&&LANGC!=='fr'){if(LANG_PARAM)PACK='famille';else{LANG=LANGC='fr';document.documentElement.lang='fr'}}
+const enCatalogue=(k,pack,langue)=>{const d=hasCat(k)&&DATA[k];if(!d)return false;
+  if((d.langue||'fr')!==(langue||LANGC))return false;
+  return(pack||PACK)==='pro'?d.pack==='pro':d.pack!=='pro'};
+const catalogue=(pack,langue)=>Object.keys(DATA).filter(k=>enCatalogue(k,pack,langue));
 
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\b(le|la|les|l|un|une|des|du|de|d)\b/g,' ').replace(/\s+/g,' ').trim();
 function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
@@ -120,6 +133,7 @@ function isOk(v,list){v=norm(v);if(!v)return false;return list.some(r=>{r=norm(r
 // Pack Pro (story 11.2) : DOM_CAT_PRO et DOMAINES_PRO de packs/pro.js.
 const own=(o,k)=>!!o&&Object.prototype.hasOwnProperty.call(o,k);
 const domaineDe=k=>{
+  if(typeof DOM_CAT_EN!=='undefined'&&own(DOM_CAT_EN,k))return typeof DOMAINES!=='undefined'&&own(DOMAINES,DOM_CAT_EN[k])?DOM_CAT_EN[k]:'autre';
   if(typeof DOM_CAT_PRO!=='undefined'&&own(DOM_CAT_PRO,k))return typeof DOMAINES_PRO!=='undefined'&&own(DOMAINES_PRO,DOM_CAT_PRO[k])?DOM_CAT_PRO[k]:'autre';
   const d=typeof DOM_CAT!=='undefined'&&own(DOM_CAT,k)?DOM_CAT[k]:null;return d&&typeof DOMAINES!=='undefined'&&own(DOMAINES,d)?d:'autre';
 };

@@ -3,7 +3,7 @@ textesAppliquer(); // textes du balisage dans la langue en cours (js/textes.js, 
 if(isArb){
   document.documentElement.classList.add('slc-arb');
   ['lead','toedit','tocredits','tophone'].forEach(id=>$(id).hidden=true);
-  $('sh1').textContent=T('prep.titre'); // story 5.4
+  $('sh1').dataset.t='prep.titre';$('sh1').textContent=T('prep.titre'); // story 5.4 ; data-t gardé pour un changement de langue (story 13.3)
   $('arb').insertBefore($('setup'),$('rl'));
   show('arb');
   let saved='';try{saved=localStorage.getItem('slc-arb-code')||''}catch(e){}

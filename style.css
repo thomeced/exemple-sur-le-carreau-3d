@@ -243,9 +243,9 @@ a.btnlink:focus-visible{outline:3px solid var(--p1);outline-offset:2px}
 #home{--hw:min(calc(100vw - 48px),1760px);width:var(--hw);margin-left:calc(50% - var(--hw)/2);text-align:center;
   display:flex;flex-direction:column;align-items:center;gap:clamp(10px,.9vw,20px);min-height:calc(100vh - 52px)}
 .hlogo{margin:0;line-height:0;text-shadow:none}
-.hlogo img{display:block;width:min(39vw,63vh,750px);height:auto;filter:drop-shadow(0 0 2vw rgba(255,197,61,.35))}
+.hlogo img{display:block;width:min(39vw,51vh,750px);height:auto;filter:drop-shadow(0 0 2vw rgba(255,197,61,.35))}
 html.lite .hlogo img{filter:none}
-#home.hp .hlogo img{width:min(23vw,40vh,440px)}
+#home.hp .hlogo img{width:min(23vw,30vh,440px)} /* story 13.3 : place pour la bascule de langue */
 /* Cadre « grand écran » : bord doré, liseré bleu nuit, halo bleu (sans flou en mode allégé). */
 .gscreen{background:radial-gradient(ellipse at 50% 30%,#2353E0,#0B1F8A 70%);border:clamp(3px,.31vw,6px) solid #F2C44E;border-radius:clamp(10px,.94vw,18px);
   box-shadow:0 0 0 clamp(5px,.52vw,10px) #071340,0 0 0 clamp(7px,.73vw,14px) rgba(242,196,78,.5),0 0 6vw rgba(80,130,255,.55)}
@@ -310,7 +310,7 @@ html.slc-debug #hlnk{display:block}
 /* Édition Famille ou Pro (story 11.2) : bascule à côté de « Lancement », badge discret, message pendant une partie. */
 .hsegs{display:flex;flex-direction:column;align-items:stretch;gap:4px}
 .hsegs .seg{display:grid;grid-template-columns:auto 1fr 1fr}
-.hsegs .seg button{padding:.3em 1em}
+.hsegs .seg button{padding:.18em 1em} /* trois bascules (lancement, édition, langue : story 13.3) dans 1080 px */
 .hsegs .segl{min-width:5.2em}
 .seg button:disabled{opacity:.45;cursor:not-allowed}
 .pkmsg{margin:0}
@@ -511,6 +511,10 @@ body:has(#grid:not([hidden])) .arbadge.on{display:none}
 .rmenu svg{width:20px;height:20px;fill:currentColor}
 .rmenup{position:absolute;right:0;top:52px;z-index:30;display:grid;gap:8px;min-width:220px;padding:10px;border-radius:14px;background:#050A2C;border:2px solid rgba(255,255,255,.25);box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .rmenup button{width:100%;text-align:left}
+/* Langue de la régie (story 13.3) : trois choix côte à côte en bas du menu « ⋯ ». */
+.rmlang{display:grid;gap:6px;margin-top:2px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2)}
+.rmlang .seg{display:flex;gap:4px}
+.rmenup .rmlang button{width:auto;flex:1 1 0;text-align:center;padding:.45em .4em;min-height:44px}
 /* Étapes en barre fine. */
 #arb .rbar{display:flex;flex-wrap:nowrap;gap:8px;margin:0 0 14px;font:600 .8rem/1 var(--disp)}
 #arb .rbar li{flex:1 1 0;display:flex;flex-direction:column;gap:6px;border:0;border-radius:0;padding:0;background:none;opacity:1;color:#8E9BD6}
