@@ -1,7 +1,7 @@
 # Spec UX : Sur le carreau, version « partageable »
 
 > BMAD, phase 2 (UX). Validé par Ced le 23 novembre 2026 ; refonte visuelle (§5) validée le 28 novembre 2026.
-> Entrée : `docs/prd.md`. Ne décrit que ce qui change ; le reste de l'interface est décrit dans `CLAUDE.md`.
+> Entrée : `docs/prd.md`. Ne décrit que ce qui change ; le reste de l'interface est décrit dans `docs/reference-technique.md`.
 
 ## 1. Principes
 - **Deux écrans, deux rôles** : la TV montre et explique au salon ; le téléphone guide l'arbitre. Une information destinée à tous va sur la TV, une consigne pour l'arbitre va sur le téléphone.
