@@ -2,8 +2,8 @@
    Lancer depuis la racine du dépôt :   node tests/pack.js
    (Playwright vient de l'environnement ; rien à installer dans le dépôt. Voir tests/README.md.)
 
-   packs/pro.js est servi avec 2 catégories de test en plus (pro_t1, pro_t2 : le pack n'en a que 2 en story 11.2, il en
-   faut 4 pour une grille 2×2) et une catégorie sans le préfixe « pro_ » (ignorée avec un avertissement).
+   packs/pro.js est servi avec 2 catégories de test en plus (pro_t1, pro_t2, connues du test) et une catégorie sans le
+   préfixe « pro_ » (ignorée avec un avertissement).
    Écran du jeu en 1920×1080, régie en 390×844. Vérifie :
    - catalogue : catégories du pack chargées avec leur domaine, jamais en Famille ; clé sans « pro_ » ignorée ;
    - accueil : bascule « Édition » (Famille par défaut), badge « Édition Pro » seulement en Pro, rien à faire défiler,
@@ -13,6 +13,7 @@
      limitées au pack ; catégories perso cachées en Pro et de retour en Famille ;
    - spécialités retenues par édition (slc-joueurs : spec = {famille, pro}), noms communs ; reprise de l'ancien format ;
    - applyCfg refuse une édition différente et une catégorie hors de l'édition ;
+   - chaque catégorie du pack (hors catégories de test) se prépare en duel simple (story 11.3) ;
    - partie Pro 2×2 lancée depuis la régie : catégories du pack sur le plateau ; changement d'édition refusé pendant la
      partie (bascules grisées, message, commande de la régie ignorée) ; de nouveau possible après « Arrêter la partie » ;
      choix sur l'écran suivi par la régie ;
@@ -48,7 +49,7 @@ lancer('pack',async env=>{
     domPro:Object.keys(DOMAINES_PRO)
   }));
   attendu(cat.pack==='famille','Édition par défaut : '+cat.pack);
-  attendu(JSON.stringify(cat.pro)===JSON.stringify(['pro_bingo','pro_mail','pro_t1','pro_t2']),'Catalogue Pro : '+cat.pro);
+  attendu(cat.pro.length===18&&cat.pro.every(k=>k.startsWith('pro_'))&&cat.pro.includes('pro_t1')&&cat.pro.includes('pro_t2'),'Catalogue Pro : '+cat.pro);
   attendu(!cat.famille.some(k=>k.startsWith('pro_'))&&cat.famille.length>=50,'Le catalogue Famille contient des catégories Pro');
   attendu(!cat.sans,'Une clé sans « pro_ » est entrée dans le pack');
   attendu(cat.dom.every(([k,d])=>cat.domPro.includes(d)),'Domaines du pack : '+JSON.stringify(cat.dom));
@@ -85,16 +86,21 @@ lancer('pack',async env=>{
   await regie.click('#setup .pkform [data-pk="pro"]');
   await jeu.waitForFunction(()=>PACK==='pro');
   await regie.waitForFunction(()=>PACK==='pro');
+  const note=await regie.textContent('#pnote');
+  attendu(/^Édition Pro : nouveau tirage de 16 catégories/.test(note),'Note du tirage : '+note);
   attendu(await jeu.evaluate(()=>localStorage.getItem('slc-pack'))==='pro','slc-pack non retenu');
   attendu(await regie.isVisible('.rpk')&&await jeu.evaluate(()=>!document.querySelector('.hpk').hidden),'Badge « Édition Pro » absent');
   attendu(await regie.getAttribute('#setup .pkform [data-pk="pro"]','aria-pressed')==='true','aria-pressed de la régie');
+  // Grille 2×2 (le pack permet maintenant 4×4 : taille par défaut).
+  attendu(await regie.evaluate(()=>document.getElementById('gsize').value)==='4','Taille par défaut en Pro');
+  await regie.locator('#setup .segw[aria-label="Taille de la grille"] button').filter({hasText:'2×2'}).click();
+  await regie.click('#ptrim');
   const r=await regie.evaluate(()=>({pick:PICK.slice(),pool:[...document.querySelectorAll('#ppool .padd')].map(b=>b.dataset.k),
     note:document.getElementById('pnote').textContent,cats:[...document.getElementById('cat').options].map(o=>o.value),
     spec:[...document.querySelectorAll('#gs0 option[data-l]')].map(o=>o.value),size:document.getElementById('gsize').value}));
   attendu(r.pick.length===4&&r.pick.every(k=>k.startsWith('pro_')),'Tirage Pro : '+r.pick);
-  attendu(r.pool.every(k=>k.startsWith('pro_'))&&r.cats.every(k=>k.startsWith('pro_'))&&r.spec.every(k=>k.startsWith('pro_'))&&r.spec.length===4,'Listes hors du pack : '+JSON.stringify(r));
+  attendu(r.pool.every(k=>k.startsWith('pro_'))&&r.cats.every(k=>k.startsWith('pro_'))&&r.spec.every(k=>k.startsWith('pro_'))&&r.spec.length===18,'Listes hors du pack : '+JSON.stringify(r));
   attendu(!r.cats.includes('perso_test')&&!r.spec.includes('perso_test'),'Catégorie perso visible en Pro');
-  attendu(/^Édition Pro : nouveau tirage/.test(r.note),'Note du tirage : '+r.note);
   attendu(r.size==='2','Taille : '+r.size);
 
   etape('spécialités par édition');
@@ -149,6 +155,19 @@ lancer('pack',async env=>{
   await regie.waitForFunction(()=>PACK==='famille'&&PICK.every(k=>!k.startsWith('pro_')));
   attendu(await jeu.evaluate(()=>localStorage.getItem('slc-pack'))==='famille'&&await regie.isHidden('.rpk'),'Retour en Famille');
 
+  etape('chaque catégorie du pack se joue en duel simple (story 11.3)');
+  const joues=await jeu.evaluate(()=>{
+    const ko=[];packChoisir('pro');
+    for(const k of catalogue('pro').filter(k=>!/^pro_t\d$/.test(k))){
+      const e=applyCfg({mode:'duel',pack:'pro',names:['Léa','Tom'],cat:k});
+      if(e||!S||S.cat!==DATA[k].label||!S.cur)ko.push(k+' : '+(e||'duel non préparé'));
+      toPrep();
+    }
+    packChoisir('famille');
+    return ko;
+  });
+  attendu(!joues.length,'Catégories Pro injouables : '+joues.join(' ; '));
+
   etape('?pack= et rechargement');
   await jeu.goto(env.url+'index.html?mode=serieux&pack=pro');
   await jeu.waitForFunction(()=>/^[A-Z0-9]{4}$/.test(document.getElementById('hcode').textContent));
@@ -171,5 +190,5 @@ lancer('pack',async env=>{
   attendu(rep.f==='aso_capitales'&&!rep.p&&rep.n==='Ana','Ancien format : '+JSON.stringify(rep));
 
   attendu(avert.some(a=>/clé sans « pro_ »/.test(a)),'Pas d’avertissement pour la clé sans « pro_ »');
-  console.log('Pack Pro : '+cat.pro.length+' catégories (dont 2 de test), Famille : '+cat.famille.length+' ; partie Pro 2×2 lancée, édition verrouillée pendant la partie');
+  console.log('Pack Pro : '+(cat.pro.length-2)+' catégories (et 2 de test), Famille : '+cat.famille.length+' ; partie Pro 2×2 lancée, édition verrouillée pendant la partie');
 },{largeur:1920,hauteur:1080});
