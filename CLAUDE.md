@@ -26,7 +26,7 @@ Jeu web de salon inspiré de The Floor : duels de catégories sur une grille de 
 
 ## Règles du jeu
 - **Duel** : deux chronos de 40 s, seul tourne celui du joueur qui a la main. Bonne réponse : la main passe. « Passé » : réponse révélée, −3 s. À 0, il perd. Niveaux 1 à 5 qui montent au fil du duel.
-- **Grille** (par défaut, 4×4 ; aussi 2×2, 3×3, 4×3) : une catégorie par joueur. Premier attaquant tiré au sort sur ordre de l'arbitre. On attaque un voisin, dans la catégorie du défenseur ; le gagnant prend ses cases, puis attaque ou « retourne sur le sol » (tirage). Dernier en lice : sacre.
+- **Grille** (par défaut, 4×4 ; aussi 2×2, 3×3, 4×3) : une catégorie par joueur. Premier attaquant tiré au sort sur ordre de l'arbitre. On attaque un voisin, dans la catégorie du défenseur ; le gagnant prend ses cases, puis attaque ou « retourne sur le sol » (tirage). Une catégorie ne se joue qu'une fois : un défenseur vainqueur hérite de celle de l'attaquant (annoncé sur le plateau). Dernier en lice : sacre.
 - **Case d'or** : 3 duels gagnés d'affilée = bonus de +5 s, à utiliser sur un duel suivant.
 - **Spécialistes** : un joueur peut recevoir une catégorie précise, les autres restent au hasard.
 - Éditions **Famille** et **Pro** (collègues, français seulement) ; langues **français** et **anglais britannique** (Famille seulement). Langue de la régie réglable à part. Changement d'édition ou de langue entre deux parties seulement.
