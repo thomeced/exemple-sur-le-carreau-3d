@@ -2,7 +2,8 @@
 /* ---------- Grille de territoires ----------
    Une case par joueur, chacune avec une catégorie tirée au sort. Le joueur « qui a la main » défie
    le propriétaire d'une case voisine ; le duel se joue dans la catégorie de cette case. Le perdant
-   est éliminé, le gagnant prend toutes ses cases et a la main pour le duel suivant. */
+   est éliminé, le gagnant prend toutes ses cases et a la main pour le duel suivant. La catégorie jouée sort du jeu :
+   un défenseur vainqueur hérite de celle de l'attaquant (voir gridAfterDuel). */
 let G=null;
 /* Case d'or : un joueur qui gagne GOLD_STREAK duels d'affilée (en attaque comme en défense) reçoit la case d'or,
    un bonus de GOLD_SEC secondes qu'il peut ajouter à son chrono au début d'un duel ultérieur (décidé avant le duel).

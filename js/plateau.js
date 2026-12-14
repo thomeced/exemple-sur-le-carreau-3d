@@ -351,7 +351,7 @@ function gridRender(){
   gsSend(); // la régie suit les choix en grille (story 2.8)
 }
 function startGridDuel(){
-  // On attaque un joueur : le duel se joue dans sa catégorie d'origine (celle de sa case de départ).
+  // On attaque un joueur : le duel se joue dans sa catégorie, affichée sur sa case de départ (héritée s'il a gagné en défense).
   const a=G.ch,d=G.sel,cat=DATA[G.cells[d].cat];
   const use=[a,d].filter(q=>G.use.has(q)&&G.players[q].gold);
   const gold=use.map(q=>G.players[q].name).join(T('et'));
@@ -368,13 +368,16 @@ function gridAfterDuel(){
   let from=[-1,-1];G.cells.forEach((c,i)=>{if(from[0]<0&&c.owner===d){const j=G.cells.findIndex((e,k)=>e.owner===a&&gadj(G.size,i,k));if(j>=0)from=[i,j]}});
   G.played.add(a);G.played.add(d);
   G.cells.forEach((c,i)=>{if(c.owner===l){c.owner=w;cells.push(i)}});
+  // Une catégorie ne se joue qu'une fois : celle du duel (case d'origine du défenseur) sort du jeu. Le gagnant garde
+  // la catégorie non jouée ; un défenseur vainqueur hérite donc de celle de l'attaquant (étiquette de sa case d'origine).
+  const herite=w===d;if(herite)G.cells[d].cat=G.cells[a].cat;
   G.anim={cells,old:l,to:w,from};
   const earn=goldEarns(w),W=G.players[w];
   S.goldUse.forEach(q=>{G.players[q].gold=false});
   G.players[l].alive=false;G.players[l].gold=false;G.players[l].streak=0;G.ch=w;G.sel=null;G.use.clear();
   G.over=G.players.filter(p=>p.alive).length===1;
-  W.streak=(W.streak||0)+1;G.note='';
-  if(W.streak>=GOLD_STREAK){W.streak=0;if(earn){W.gold=true;G.note=T('or.gagne',{nom:W.name,n:GOLD_STREAK,s:GOLD_SEC})}}
+  W.streak=(W.streak||0)+1;G.note=herite?T('plateau.herite',{nom:W.name,cat:DATA[G.cells[d].cat].label}):'';
+  if(W.streak>=GOLD_STREAK){W.streak=0;if(earn){W.gold=true;G.note=(G.note?G.note+' ':'')+T('or.gagne',{nom:W.name,n:GOLD_STREAK,s:GOLD_SEC})}}
   aideVictoire(w);
   const D=gretour(); // transition vers le plateau, puis la vague de capture
   if(earn){const g0=G;setTimeout(()=>{if(G===g0)snd('gold')},D+900)}
