@@ -1,5 +1,6 @@
 // Sur le carreau : démarrage, chargé en dernier (régie ou écran du jeu selon l'adresse).
 textesAppliquer(); // textes du balisage dans la langue en cours (js/textes.js, story 13.2)
+logosMaj(); // logo et titre de la page dans la langue du contenu (story 13.9)
 if(isArb){
   document.documentElement.classList.add('slc-arb');
   ['lead','toedit','tocredits','tophone'].forEach(id=>$(id).hidden=true);

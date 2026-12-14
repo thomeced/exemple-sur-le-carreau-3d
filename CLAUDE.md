@@ -21,7 +21,7 @@ Jeu web de salon inspiré de The Floor : duels de catégories sur une grille de 
 - `js/textes.js` : **tous les textes de l'interface** (`TXT.fr`, `TXT.en`, `T('clé')`). Tout nouveau texte va ici.
 - `js/*.js` : scripts classiques à espace global partagé, chargés dans l'ordre d'`index.html` (un fichier n'utilise au chargement que ce qui est déclaré avant lui) : base, liaison, duel, accueil, grille, choix des catégories, plateau (+ `plateau-lite`), transitions, régie, aide, animation, main.
 - Catégories : `categories.js` (Famille FR), `packs/pro.js` (édition Pro, clés `pro_*`), `langues/en.js` (Famille EN, clés `en_*`). Format expliqué en tête de `categories.js`.
-- **Fichiers générés, jamais modifiés à la main** : `photos.js` (`tools/photos-js.py`), `langues/photos-en.js` (`tools/photos-en.py`, à relancer après chaque `photos-js.py`), `silhouettes.js` (`tools/silhouettes/silhouettes.py`), `assets/intro/` (`tools/intro/calques.py`, sauf `logo.webp`).
+- **Fichiers générés, jamais modifiés à la main** : `photos.js` (`tools/photos-js.py`), `langues/photos-en.js` (`tools/photos-en.py`, à relancer après chaque `photos-js.py`), `silhouettes.js` (`tools/silhouettes/silhouettes.py`), `assets/intro/` (`tools/intro/calques.py`, sauf `logo.webp` et `logo-en.webp`).
 - `perso.js` (types de jeu et leur rendu), `editeur.html` (catégories perso, pour la fille de Ced : mot à trous, photos, indices seulement), `intro.js` (intro « Allumage », 20 s, calée sur `generique.mp3`), `sons.js` + `assets/sons/` (bruitages Earshot, recette `tools/sons/earshot.sh`), `credits.html`.
 
 ## Règles du jeu
@@ -29,7 +29,7 @@ Jeu web de salon inspiré de The Floor : duels de catégories sur une grille de 
 - **Grille** (par défaut, 4×4 ; aussi 2×2, 3×3, 4×3) : une catégorie par joueur. Premier attaquant tiré au sort sur ordre de l'arbitre. On attaque un voisin, dans la catégorie du défenseur ; le gagnant prend ses cases, puis attaque ou « retourne sur le sol » (tirage). Une catégorie ne se joue qu'une fois : un défenseur vainqueur hérite de celle de l'attaquant (annoncé sur le plateau). Dernier en lice : sacre.
 - **Case d'or** : 3 duels gagnés d'affilée = bonus de +5 s, à utiliser sur un duel suivant.
 - **Spécialistes** : un joueur peut recevoir une catégorie précise, les autres restent au hasard.
-- Éditions **Famille** et **Pro** (collègues, français seulement) ; langues **français** et **anglais britannique** (Famille seulement). Langue de la régie réglable à part. Changement d'édition ou de langue entre deux parties seulement.
+- Éditions **Famille** et **Pro** (collègues, français seulement) ; langues **français** et **anglais britannique** (Famille seulement ; nom et logo « On the Tiles » en anglais, selon la langue de l'écran). Langue de la régie réglable à part. Changement d'édition ou de langue entre deux parties seulement.
 - Mode de lancement Funky (intro et sons) ou Sérieux.
 
 ## Contenu
@@ -46,7 +46,7 @@ Jeu web de salon inspiré de The Floor : duels de catégories sur une grille de 
 
 ## Points ouverts
 - **À tester en vrai** (`docs/test-reel.md`) : liaison sur le même wifi après la story 2.11 (A4.5) ; sur la TV : intro, son bloqué et bruitages, transitions, nouveaux types (A1.x, A3.x) ; en soirée : aide à l'animation, spécialistes en 4×4, ton des répliques Pro, des textes et des répliques anglais, niveaux anglais.
-- **Epic E13** (`plans/epic-13-edition-anglaise.md`) : 13.8 (animateur en anglais, répliques adaptées, dans la langue de l'écran même sur une régie en français) faite ; reste 13.9 (nom et logo, facultative). Test avec la famille anglaise abandonné.
+- **Epic E13** (`plans/epic-13-edition-anglaise.md`) : 13.8 (animateur en anglais, répliques adaptées, dans la langue de l'écran même sur une régie en français) et 13.9 (nom anglais « On the Tiles » : logo `assets/intro/logo-en.webp`, titre de la page, répliques) faites : **epic terminé**. Test avec la famille anglaise abandonné.
 - **Epic E11** : 11.1 (test du wifi du bureau, Ced) pas faite.
 - Limites connues : pas de sauvegarde de partie (un rechargement la perd) ; codes à 4 caractères devinables ; PeerJS et relais TURN publics sans garantie ; 4G + wifi ne marche pas.
 

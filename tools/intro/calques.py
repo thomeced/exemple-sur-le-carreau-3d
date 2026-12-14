@@ -9,7 +9,7 @@ Sources (tools/intro/sources/, visuels générés par IA et générique fournis 
   host-1.webp … host-4.webp : les 4 poses de l'animateur (1 main au menton, 2 bras ouvert, 3 présente l'écran,
   4 pointe le public ; story 5.7), déjà alignées : même toile (1052×1400), de la tête aux pieds, milieu des pieds
   au centre, pour qu'il ne bouge pas d'une pose à l'autre (images fournies par Ced, recadrées une fois pour toutes).
-Produit dans assets/intro/ (le logo, logo.webp, n'est pas touché) :
+Produit dans assets/intro/ (les logos, logo.webp et logo-en.webp pour l'anglais, ne sont pas touchés) :
   - <nom>.webp       personne étalonnée « plateau » : teinte bleue, pieds dans l'ombre, liseré de contre-jour ;
   - <nom>-nuit.webp  silhouette éteinte (presque noire) avec le liseré, avant l'allumage ;
   - <nom>-ref.webp   reflet au sol : moitié basse retournée, fondue et floutée ;

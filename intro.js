@@ -150,12 +150,12 @@
     const w=smooth(cl((t-HOLD)/(15.9-HOLD))),v=1-w,b3=(a,b,c,d)=>v*v*v*a+3*v*v*w*b+3*v*w*w*c+w*w*w*d;
     return{x:b3(-.12,-.55,-.45,0),z:b3(6.5,7.9,8.4,8.6),y:b3(1.62,1.64,2.0,LOGO_Y),p:b3(.01,0,0,0),f:b3(FOCALE,1.05,.88,.83)};
   }
-  let S=null; // éléments de la scène
+  let S=null; // éléments de la scène (logo : « On the Tiles » si le contenu est en anglais, story 13.9)
   function scene(){
     const q=s=>box.querySelector(s),ppl=CANDS.map((c,i)=>({X:c[0],Z:c[1],h:c[2],n:'cand-'+(i<9?'0':'')+(i+1),lt:ROWS[c[1]-2]}));
     ppl.push({X:0,Z:HOST_Z,h:1.78,n:'host-1',lt:HOST_T,host:1});
     const objs=q('.slci-objs'),mk=(tag,cls,s)=>{const e=document.createElement(tag);e.className=cls;if(s){e.src=s;e.alt=''}objs.appendChild(e);return e};
-    S={decor:mk('img','slci-o',src('decor.webp')),voile:mk('div','slci-voile'),logo:mk('img','slci-o slci-logo',src('logo.webp')),flash:mk('div','slci-flash'),
+    S={decor:mk('img','slci-o',src('decor.webp')),voile:mk('div','slci-voile'),logo:mk('img','slci-o slci-logo',src(typeof LANGC!=='undefined'&&LANGC==='en'?'logo-en.webp':'logo.webp')),flash:mk('div','slci-flash'),
        cam:q('.slci-cam'),solg:q('.slci-solg'),base:q('.slci-fbase'),lines:q('.slci-lines'),glow:q('.slci-glow'),rim:q('.slci-rim'),pool:q('.slci-pool'),
        lite:root.classList.contains('lite'),ppl};
     S.decor.style.zIndex=1;S.voile.style.zIndex=50;S.logo.style.zIndex=S.flash.style.zIndex=60; // voile : sur le sol et le décor, sous le logo et les personnes

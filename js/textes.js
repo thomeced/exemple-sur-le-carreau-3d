@@ -629,7 +629,7 @@ const TXT={fr:{
 /* Anglais britannique (story 13.4, epic E13) : interface de l'écran et de la régie, aide, consignes des types.
    Mêmes clés que fr. Orthographe britannique (colour, favourite) ; vocabulaire du jeu : board (plateau), tile (case),
    golden tile (case d'or), referee (arbitre), control (régie), draw (tirage), « Back to the tiles » (retourner sur le
-   sol), Pass (Passé). Le nom « Sur le carreau » est gardé (décision 4) avec un sous-titre. Répliques et script
+   sol), Pass (Passé). Nom anglais « On the Tiles » (story 13.9 : logo-en.webp, titre de la page, répliques), avec le sous-titre. Répliques et script
    de l'animateur (anim, anim.type, anim.script, anim.spec) adaptés pour un animateur britannique en story 13.8, pas
    traduits mot à mot. Restent en français, faute d'édition Pro en anglais : anim.pro, anim.prenom, anim.script.pro.*. */
 en:{
@@ -649,7 +649,7 @@ en:{
 "type.assoc.consigne":"Give the word that goes with it.",
 "type.silhouette.nom":"Silhouette",
 "type.silhouette.consigne":"Name the country.",
-"nom":"Sur le carreau",
+"nom":"On the Tiles",
 "badge.pro":"Pro edition",
 "accueil.soustitre":"the category duel game",
 "accueil.scan":"Scan with your phone to take control",
@@ -940,7 +940,7 @@ en:{
 // {fields} as the French blocks. Spoken to the players, so read in the content language (LANGC), whatever the control’s.
 "anim":{
   prep:[[
-    'Ladies and gentlemen, boys and girls, bad losers and very bad losers… good evening and welcome to the most ruthless show in the living room: Sur le carreau!',
+    'Ladies and gentlemen, boys and girls, bad losers and very bad losers… good evening and welcome to the most ruthless show in the living room: On the Tiles!',
     'Everyone starts with a single tile, and every tile hides a category. By the end, only one of you will rule the whole board. The rest? Swept off the tiles.',
     'Keeping order tonight, our referee: incorruptible, impartial, and open only to bribes in chocolate. If the referee says “Pass”… there’s no arguing.',
     'Good evening, everyone. One rule: answer faster than your opponent. One goal: conquer the whole board. Contestants, take your places.'
@@ -1032,7 +1032,7 @@ en:{
     'Who’ll be next to attack? Place your bets!'
   ]],
   sacre:[[
-    'Ladies and gentlemen, the board has a champion! {win}, you are the winner of Sur le carreau! A speech? An apology to your victims?'
+    'Ladies and gentlemen, the board has a champion! {win}, you are the winner of On the Tiles! A speech? An apology to your victims?'
   ],[
     'Thank you to our contestants, thank you to our referee, and thank you to our audience. Rematch in five minutes for anyone with a score to settle!'
   ]]
@@ -1053,11 +1053,11 @@ en:{
     ['p','Lines to pick from, not to read word for word. The “To say” box on the control suggests two at each step, with the real names; here is the whole script.']]],
   ['1. The opening',[
     ['p','The funky version, during or just after the intro:'],
-    ['q','Ladies and gentlemen, boys and girls, bad losers and very bad losers… good evening and welcome to the most ruthless show in the living room: Sur le carreau!'],
+    ['q','Ladies and gentlemen, boys and girls, bad losers and very bad losers… good evening and welcome to the most ruthless show in the living room: On the Tiles!'],
     ['q','Tonight, [number] contestants will fight over this board. Everyone starts with a single tile, and every tile hides a category. Your tile is your home, your kingdom, your specialist subject. But be warned: by the end of the evening, there can be only one. One player to rule the whole board!'],
     ['q','The rest? Swept off the tiles. (Pause. Wait for the laugh, or don’t.)'],
     ['q','Keeping order tonight, our referee, [referee’s name]: incorruptible, impartial, and open only to bribes in chocolate. Their phone is the law. If the referee says “Correct”, it’s correct. If the referee says “Pass”… there’s no arguing.'],
-    ['q','So, are you ready? I can’t hear you. ARE YOU READY? Then… let’s play Sur le carreau!'],
+    ['q','So, are you ready? I can’t hear you. ARE YOU READY? Then… let’s play On the Tiles!'],
     ['p','The serious version, shorter:'],
     ['q','Good evening, everyone. [Number] contestants, [number] tiles, [number] categories. One rule: answer faster than your opponent. One goal: conquer the whole board. Last one standing wins. Contestants, take your places.']]],
   ['2. The rules, as the host says them',[
@@ -1100,7 +1100,7 @@ en:{
     ['ul',['Are you saving it for later, or using it straight away?','Everyone wants your golden tile. Keep an eye on your neighbours.','When they use it: “Out comes the secret weapon! Forty-five seconds instead of forty!”','If they are knocked out holding it: “Oh no… the golden tile goes with them. What a waste.”']]]],
   ['8. The final duel and the win',[
     ['q','This is it. Only two contestants left on the board: [A] and [C]. Everything you see on that screen goes to one of them. Is everybody sitting comfortably? Still awake? Then… the final duel!'],
-    ['q','Ladies and gentlemen, the board has a champion! [Name], you are the winner of Sur le carreau! The whole board is yours! A speech? Some thank-yous? An apology to your victims?']]],
+    ['q','Ladies and gentlemen, the board has a champion! [Name], you are the winner of On the Tiles! The whole board is yours! A speech? Some thank-yous? An apology to your victims?']]],
   ['9. Little scenes',[
     ['p','Child against parent:'],
     ['q','[Child], you can attack Dad or [name]. Who do you choose? — Dad! — Ooh, a family feud! Dad, feeling confident? — Very confident. — He’s very confident. We’ll make a note of that. Let’s talk again in forty seconds. (If the child wins) Dad, you were “very confident”. Would you like to rephrase that?'],
@@ -1109,13 +1109,13 @@ en:{
     ['p','The photo finish:'],
     ['q','Three seconds against four! Nobody breathe! (They pass and lose) Ohhh! Beaten by a single second. But it was beautiful.'],
     ['p','The protest:'],
-    ['q','But I said the right answer! — Let’s go to the referee. Your decision? — The decision stands. — On Sur le carreau, the referee is always right, and when they’re wrong, they’re still right. Next duel!']]],
+    ['q','But I said the right answer! — Let’s go to the referee. Your decision? — The decision stands. — On the Tiles, the referee is always right, and when they’re wrong, they’re still right. Next duel!']]],
   ['10. Games between duels',[
     ['ul',['The audience prediction: before each duel, those who are out vote with a show of hands. The best forecaster earns the title of “Mystic of the Tiles”.','The fighting talk: each player says one line to intimidate their opponent, nothing nasty. The audience applauds the best one.','The guest commentator: someone who is out commentates on the next duel like a football match, in a whisper.','The Pass master: count everyone’s “Pass”; an honorary title at the end.','The audience question: someone who is out asks a bonus question out loud (it doesn’t count).','The one-minute portrait: ask whoever has just conquered a big territory what they’ll call their kingdom.']]]],
   ['11. Handy one-liners',[
-    ['ul',['On Sur le carreau, we don’t cry. Or only quietly.','Territory: you win it, you lose it, you win it back.','Somebody else’s category always looks harder than your own.','The clock never lies.','You’ve got control… and the nerves that come with it.','Fate knows what it’s doing. Sometimes.','We applaud courage, we applaud talent, and we applaud when nobody quite knows what just happened.']]]],
+    ['ul',['On the tiles, we don’t cry. Or only quietly.','Territory: you win it, you lose it, you win it back.','Somebody else’s category always looks harder than your own.','The clock never lies.','You’ve got control… and the nerves that come with it.','Fate knows what it’s doing. Sometimes.','We applaud courage, we applaud talent, and we applaud when nobody quite knows what just happened.']]]],
   ['12. The close',[
-    ['q','That’s the end of this game of Sur le carreau. Thank you to our contestants, thank you to our referee, and thank you to our audience, who shouted just the right amount. Rematch in five minutes for anyone with a score to settle! Goodnight, everybody… and see you on the tiles!']]]
+    ['q','That’s the end of this game of On the Tiles. Thank you to our contestants, thank you to our referee, and thank you to our audience, who shouted just the right amount. Rematch in five minutes for anyone with a score to settle! Goodnight, everybody… and see you on the tiles!']]]
 ],
 "son.couper":"Mute the game sounds",
 "son.activer":"Turn on the game sounds",

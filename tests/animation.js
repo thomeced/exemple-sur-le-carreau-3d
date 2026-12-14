@@ -195,7 +195,7 @@ lancer('animation',async env=>{
   });
   attendu(!en.pb.length,'Répliques anglaises : '+en.pb.join(' | '));
   attendu(!en.fr.length,'Répliques françaises en anglais : '+en.fr.join(' | '));
-  attendu(/golden tile/.test(en.or[0])&&/secret weapon/.test(en.defiOr[0])&&/winner of Sur le carreau/.test(en.sacre[0]),'Répliques clés : '+JSON.stringify([en.or[0],en.defiOr[0],en.sacre[0]]));
+  attendu(/golden tile/.test(en.or[0])&&/secret weapon/.test(en.defiOr[0])&&/winner of On the Tiles/.test(en.sacre[0]),'Répliques clés : '+JSON.stringify([en.or[0],en.defiOr[0],en.sacre[0]]));
   attendu(en.assoc==='A word is about to appear, and the rule is simple: give the opposite. No time to think!','Phrase du type association : '+en.assoc);
 
   etape('anglais : encadré « To say » et script, régie en anglais puis en français');
