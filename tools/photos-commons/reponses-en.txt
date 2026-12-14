@@ -426,3 +426,216 @@ ephemere.jpg ; 5 ; mayfly
 fourmilion.jpg ; 5 ; antlion
 gyrin.jpg ; 5 ; whirligig beetle
 criocere.jpg ; 5 ; lily beetle
+
+# ——— Lot 2 (story 13.7, 2e passe de la 13.6) : plans/epic-13-contenu/photos-lot-2.md, validé par Ced le 14/12/2026.
+# Niveaux recalés pour un public britannique (échanges ⇄ expliqués dans le doc).
+
+## en_pho_histoire | Historical portraits | pho_histoire | histoire
+albert-einstein.jpg ; 1 ; Albert Einstein|Einstein
+charlie-chaplin.jpg ; 1 ; Charlie Chaplin|Chaplin
+winston-churchill.jpg ; 1 ; Winston Churchill|Churchill
+elisabeth-ire.jpg ; 1 ; Elizabeth I|Queen Elizabeth I
+napoleon.jpg ; 1 ; Napoleon|Napoleon Bonaparte
+leonard-de-vinci.png ; 1 ; Leonardo da Vinci|da Vinci|Leonardo
+martin-luther-king.jpg ; 1 ; Martin Luther King|MLK
+abraham-lincoln.jpg ; 1 ; Abraham Lincoln|Lincoln
+isaac-newton.jpg ; 2 ; Isaac Newton|Newton
+charles-darwin.jpg ; 2 ; Charles Darwin|Darwin
+george-washington.jpg ; 2 ; George Washington|Washington
+cleopatre.jpg ; 2 ; Cleopatra
+nelson-mandela.jpg ; 2 ; Nelson Mandela|Mandela
+gandhi.jpg ; 2 ; Gandhi|Mahatma Gandhi
+mozart.jpg ; 2 ; Mozart
+marie-curie.jpg ; 2 ; Marie Curie
+jeanne-d-arc.jpg ; 3 ; Joan of Arc
+louis-xiv.jpg ; 3 ; Louis XIV|Louis the Fourteenth|the Sun King
+charles-de-gaulle.jpg ; 3 ; Charles de Gaulle|de Gaulle
+beethoven.jpg ; 3 ; Beethoven
+jules-cesar.jpg ; 3 ; Julius Caesar|Caesar
+marie-antoinette.jpg ; 3 ; Marie Antoinette
+christophe-colomb.jpg ; 3 ; Christopher Columbus|Columbus
+galilee.jpg ; 3 ; Galileo|Galileo Galilei
+louis-xvi.jpg ; 4 ; Louis XVI|Louis the Sixteenth
+victor-hugo.jpg ; 4 ; Victor Hugo|Hugo
+jules-verne.jpg ; 4 ; Jules Verne
+louis-pasteur.jpg ; 4 ; Louis Pasteur|Pasteur
+moliere.jpg ; 4 ; Molière|Moliere
+richelieu.jpg ; 4 ; Cardinal Richelieu|Richelieu
+charlemagne.jpg ; 4 ; Charlemagne
+copernic.jpg ; 4 ; Copernicus|Nicolaus Copernicus
+henri-iv.jpg ; 5 ; Henry IV|Henry IV of France|Henri IV
+jean-jaures.jpg ; 5 ; Jean Jaurès|Jaurès
+robespierre.jpg ; 5 ; Robespierre
+catherine-de-medicis.jpg ; 5 ; Catherine de' Medici|Catherine de Medici
+olympe-de-gouges.jpg ; 5 ; Olympe de Gouges
+saint-louis.jpg ; 5 ; Saint Louis|Louis IX
+toussaint-louverture.jpg ; 5 ; Toussaint Louverture
+vercingetorix.jpg ; 5 ; Vercingetorix
+
+## en_pho_monuments | Landmarks | pho_monuments | geo
+tour-eiffel.jpg ; 1 ; Eiffel Tower
+big-ben.jpg ; 1 ; Big Ben|Elizabeth Tower
+tower-bridge.jpg ; 1 ; Tower Bridge
+statue-de-la-liberte.jpg ; 1 ; Statue of Liberty
+tour-de-pise.jpg ; 1 ; Leaning Tower of Pisa|Tower of Pisa
+colisee.jpg ; 1 ; Colosseum|Coliseum
+pyramides-de-gizeh.jpg ; 1 ; Pyramids of Giza|pyramids|Great Pyramid
+sphinx.jpg ; 1 ; Great Sphinx|Sphinx
+stonehenge.jpg ; 2 ; Stonehenge
+arc-de-triomphe.jpg ; 2 ; Arc de Triomphe
+golden-gate.jpg ; 2 ; Golden Gate Bridge|Golden Gate
+grande-muraille.jpg ; 2 ; Great Wall of China|Great Wall
+taj-mahal.jpg ; 2 ; Taj Mahal
+kremlin.jpg ; 2 ; Kremlin
+sagrada-familia.jpg ; 2 ; Sagrada Família|Sagrada Familia
+acropole.jpg ; 2 ; Acropolis|Parthenon
+sacre-c-ur.jpg ; 3 ; Sacré-Cœur|Sacre Coeur|Sacred Heart
+cite-interdite.jpg ; 3 ; Forbidden City
+mont-saint-michel.jpg ; 3 ; Mont-Saint-Michel|Mont Saint Michel
+machu-picchu.jpg ; 3 ; Machu Picchu
+notre-dame-de-paris.jpg ; 3 ; Notre-Dame|Notre-Dame de Paris|Notre Dame
+chateau-de-versailles.jpg ; 3 ; Palace of Versailles|Versailles
+porte-de-brandebourg.jpg ; 3 ; Brandenburg Gate
+chateau-de-neuschwanstein.jpg ; 3 ; Neuschwanstein|Neuschwanstein Castle
+carcassonne.jpg ; 4 ; Carcassonne
+abou-simbel.jpg ; 4 ; Abu Simbel
+alhambra.jpg ; 4 ; Alhambra
+angkor-vat.jpg ; 4 ; Angkor Wat
+petra.jpg ; 4 ; Petra
+sainte-sophie.jpg ; 4 ; Hagia Sophia
+cathedrale-saint-basile.jpg ; 4 ; St Basil's Cathedral|Saint Basil's
+moai.jpg ; 4 ; moai|Easter Island statues|Easter Island heads
+borobudur.jpg ; 5 ; Borobudur
+chichen-itza.jpg ; 5 ; Chichén Itzá|Chichen Itza
+persepolis.jpg ; 5 ; Persepolis
+alignements-de-carnac.jpg ; 5 ; Carnac stones|Carnac
+chateau-de-chenonceau.jpg ; 5 ; Château de Chenonceau|Chenonceau
+pavillon-d-or.jpg ; 5 ; Golden Pavilion|Kinkaku-ji
+chateau-de-chambord.jpg ; 5 ; Château de Chambord|Chambord
+pont-du-gard.jpg ; 5 ; Pont du Gard
+
+## en_pho_plats | Food and treats | pho_plats | cuisine
+croissant.jpg ; 1 ; croissant
+crepe.jpg ; 1 ; pancake|crêpe|crepe
+frites.jpg ; 1 ; chips|fries|French fries
+hamburger.jpg ; 1 ; hamburger|burger
+hot-dog.jpg ; 1 ; hot dog
+pizza.jpg ; 1 ; pizza
+glace.jpg ; 1 ; ice cream
+spaghettis.jpg ; 1 ; spaghetti|pasta
+pain-au-chocolat.jpg ; 2 ; pain au chocolat|chocolate croissant
+gaufre.jpg ; 2 ; waffle
+beignet.jpg ; 2 ; doughnut|donut
+lasagnes.jpg ; 2 ; lasagne|lasagna
+sushi.jpg ; 2 ; sushi
+omelette.jpg ; 2 ; omelette|omelet
+baguette.jpg ; 2 ; baguette|French stick
+macaron.jpg ; 2 ; macaron|macaroon
+paella.jpg ; 3 ; paella
+risotto.jpg ; 3 ; risotto
+taco.jpg ; 3 ; taco|tacos
+quiche.jpg ; 3 ; quiche
+fondue.jpg ; 3 ; fondue|cheese fondue
+couscous.jpg ; 3 ; couscous
+croque-monsieur.jpg ; 3 ; croque-monsieur|croque monsieur|toasted cheese and ham sandwich
+ratatouille.jpg ; 3 ; ratatouille
+tarte-tatin.jpg ; 4 ; tarte Tatin|upside-down apple tart
+raclette.jpg ; 4 ; raclette
+cassoulet.jpg ; 4 ; cassoulet
+bouillabaisse.jpg ; 4 ; bouillabaisse
+gaspacho.jpg ; 4 ; gazpacho
+baklava.png ; 4 ; baklava
+tajine.jpg ; 4 ; tagine|tajine
+b-uf-bourguignon.jpg ; 4 ; boeuf bourguignon|beef bourguignon|beef stew
+blanquette.jpg ; 5 ; blanquette|blanquette de veau
+choucroute.jpg ; 5 ; sauerkraut|choucroute
+kouign-amann.jpg ; 5 ; kouign-amann
+paris-brest.jpg ; 5 ; Paris-Brest
+aligot.jpg ; 5 ; aligot
+canele.jpg ; 5 ; canelé|canele
+kouglof.jpg ; 5 ; kugelhopf|kouglof|gugelhupf
+pot-au-feu.jpg ; 5 ; pot-au-feu
+
+## en_pho_outils | Tools | pho_outils | quotidien
+ciseaux.jpg ; 1 ; scissors
+clou.jpg ; 1 ; nail
+marteau.jpg ; 1 ; hammer
+pelle.jpg ; 1 ; spade|shovel
+pinceau.jpg ; 1 ; paintbrush|brush
+rateau.png ; 1 ; rake
+scie.jpg ; 1 ; saw
+tournevis.jpg ; 1 ; screwdriver
+arrosoir.png ; 2 ; watering can
+brouette.jpg ; 2 ; wheelbarrow
+hache.png ; 2 ; axe|ax
+metre-ruban.jpg ; 2 ; tape measure|measuring tape
+perceuse.jpg ; 2 ; drill|power drill
+pince.jpg ; 2 ; pliers
+pioche.jpg ; 2 ; pickaxe|pick
+echelle.png ; 2 ; ladder
+cadenas.jpg ; 3 ; padlock
+cle-a-molette.jpg ; 3 ; adjustable spanner|spanner|wrench|adjustable wrench
+niveau-a-bulle.jpg ; 3 ; spirit level|level
+ponceuse.jpg ; 3 ; sander
+secateur.jpg ; 3 ; secateurs|pruners|pruning shears
+tronconneuse.jpg ; 3 ; chainsaw
+truelle.jpg ; 3 ; trowel
+equerre.jpg ; 3 ; set square|square
+burin.jpg ; 4 ; chisel|cold chisel
+enclume.jpg ; 4 ; anvil
+fer-a-souder.jpg ; 4 ; soldering iron
+lime.png ; 4 ; file
+rabot.jpg ; 4 ; plane|hand plane
+serre-joint.jpg ; 4 ; clamp|G-clamp|C-clamp
+tenailles.jpg ; 4 ; pincers
+etau.jpg ; 4 ; vice|vise
+fil-a-plomb.jpg ; 5 ; plumb line|plumb bob
+gouge.jpg ; 5 ; gouge
+maillet.jpg ; 5 ; mallet
+pied-de-biche.jpg ; 5 ; crowbar|wrecking bar
+poincon.jpg ; 5 ; awl|bradawl
+serpe.jpg ; 5 ; billhook
+trusquin.jpg ; 5 ; marking gauge
+vilebrequin.jpg ; 5 ; brace|hand brace|brace and bit
+
+## en_pho_techno | Gadgets and appliances | pho_techno | quotidien
+aspirateur.png ; 1 ; vacuum cleaner|hoover|vacuum
+lave-linge.jpg ; 1 ; washing machine
+ordinateur-portable.jpg ; 1 ; laptop
+refrigerateur.jpg ; 1 ; fridge|refrigerator
+smartphone.jpg ; 1 ; smartphone|mobile phone|mobile|phone
+tablette.jpg ; 1 ; tablet
+bouilloire.jpg ; 1 ; kettle
+television.jpg ; 1 ; television|TV|telly
+telecommande.jpg ; 2 ; remote control|remote
+appareil-photo.jpg ; 2 ; camera
+clavier.jpg ; 2 ; keyboard
+grille-pain.jpg ; 2 ; toaster
+micro-ondes.jpg ; 2 ; microwave
+souris.jpg ; 2 ; mouse|computer mouse
+seche-cheveux.jpg ; 2 ; hairdryer|hair dryer
+ventilateur.jpg ; 2 ; fan|electric fan
+ecran.png ; 3 ; monitor|screen|computer screen
+casque-audio.jpg ; 3 ; headphones
+cle-usb.jpg ; 3 ; USB stick|memory stick|flash drive|USB drive
+friteuse.jpg ; 3 ; deep fat fryer|deep fryer|fryer
+imprimante.jpg ; 3 ; printer
+lave-vaisselle.jpg ; 3 ; dishwasher
+radio-reveil.jpg ; 3 ; clock radio|radio alarm clock|alarm clock
+webcam.jpg ; 3 ; webcam
+cafetiere.jpg ; 4 ; coffee maker|coffee machine
+disque-dur.jpg ; 4 ; hard drive|hard disk
+fer-a-repasser.jpg ; 4 ; iron
+haut-parleur.jpg ; 4 ; speaker|loudspeaker
+magnetoscope.png ; 4 ; VCR|video recorder|video player
+mixeur.jpg ; 4 ; blender
+multiprise.jpg ; 4 ; extension lead|extension cable|power strip
+presse-agrumes.jpg ; 4 ; juicer|lemon squeezer|citrus press
+barrette-de-memoire.jpg ; 5 ; RAM|memory module|RAM stick
+carte-graphique.png ; 5 ; graphics card
+carte-mere.jpg ; 5 ; motherboard
+disquette.jpg ; 5 ; floppy disk|floppy|diskette
+hotte.jpg ; 5 ; cooker hood|extractor hood|extractor fan|range hood
+magnetophone-a-cassettes.jpg ; 5 ; cassette player|cassette recorder|tape recorder
+microprocesseur.png ; 5 ; microprocessor|processor|CPU
+routeur.jpg ; 5 ; router
