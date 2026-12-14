@@ -84,7 +84,11 @@ function addCats(src,pack){
       if(typeof v.consigne==='string'&&v.consigne.trim())consigne=v.consigne.replace(/\s+/g,' ').trim();
       else console.warn('Consigne vide ignorée dans « '+k+' » : consigne du type utilisée.');
     }
-    if(items.length)DATA[k]={label:v.label,type,items,perso:!!v.perso,consigne,pack:pack==='pro'?'pro':'famille'};else console.warn('Catégorie vide ignorée :',k);
+    /* Affichage particulier (story 11.4, champ facultatif « affichage ») : « touches » montre un raccourci clavier en
+       touches (association seulement) ; toute autre valeur est ignorée avec un avertissement. */
+    let affichage='';
+    if(v.affichage!==undefined){if(v.affichage==='touches'&&type==='assoc')affichage='touches';else console.warn('Affichage ignoré dans « '+k+' » :',v.affichage)}
+    if(items.length)DATA[k]={label:v.label,type,items,perso:!!v.perso,consigne,affichage,pack:pack==='pro'?'pro':'famille'};else console.warn('Catégorie vide ignorée :',k);
   }
 }
 addCats(typeof CATEGORIES==='undefined'?null:CATEGORIES);

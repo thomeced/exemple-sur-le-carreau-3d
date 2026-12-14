@@ -28,8 +28,9 @@ function precharger(){
 }
 // Carte affichée : emoji (texte), mot à trous ou lettres mélangées (tuiles), photo, indices (liste), titre à l'envers
 // association (cons : consigne courte rappelée au-dessus du mot) ou silhouette de pays (disp = code). Sert aussi à la page arbitre.
-function paintCard(el,type,disp,img,cons){
+function paintCard(el,type,disp,img,cons,aff){
   el.className=type==='trous'||type==='melange'?'mot':type==='photo'?'pho':type==='indices'?'ind':type==='envers'?'env':type==='assoc'?'aso':type==='silhouette'?'sil':'';
+  if(type==='assoc'&&aff==='touches'&&window.SLC_PERSO){el.classList.add('touches');return SLC_PERSO.renderTouches(el,disp,cons)} // story 11.4
   if(type==='assoc'&&window.SLC_PERSO)return SLC_PERSO.renderAso(el,disp,cons);
   if(type==='silhouette'&&window.SLC_PERSO)return SLC_PERSO.renderSil(el,disp);
   if((type==='trous'||type==='melange')&&window.SLC_PERSO)return SLC_PERSO.renderMot(el,disp);
@@ -40,7 +41,7 @@ function paintCard(el,type,disp,img,cons){
 }
 function showCard(){
   if(!S.started){$('card').className='';$('card').textContent='';return}
-  paintCard($('card'),S.type,S.disp,S.cur[3]&&S.cur[3].img,S.consigne||TYPES[S.type].consigne);
+  paintCard($('card'),S.type,S.disp,S.cur[3]&&S.cur[3].img,S.consigne||TYPES[S.type].consigne,S.affichage);
 }
 function flash(cls,txt){$('msg').className=cls;$('msg').textContent=txt;clearTimeout(flashT);flashT=setTimeout(()=>{$('msg').className='';$('msg').textContent=''},1000)}
 function render(){
@@ -91,7 +92,7 @@ function revele(){
 }
 function push(){
   if(!(S&&S.oral&&S.link))return;
-  const k=S.cur[0],d={names:S.names,t:S.t.map(Math.round),sc:S.sc,turn:S.turn,card:[k,S.cur[1],S.cur[2]],disp:S.disp,lvl:S.lvl,over:S.over,lock:S.lock,started:S.started,count:S.counting?S.count:0,cat:S.cat,type:S.type,tnom:TYPES[S.type].nom,icone:TYPES[S.type].icone,consigne:S.consigne||TYPES[S.type].consigne,ccons:S.consigne?1:0,gold:S.gold};
+  const k=S.cur[0],d={names:S.names,t:S.t.map(Math.round),sc:S.sc,turn:S.turn,card:[k,S.cur[1],S.cur[2]],disp:S.disp,lvl:S.lvl,over:S.over,lock:S.lock,started:S.started,count:S.counting?S.count:0,cat:S.cat,type:S.type,tnom:TYPES[S.type].nom,icone:TYPES[S.type].icone,consigne:S.consigne||TYPES[S.type].consigne,ccons:S.consigne?1:0,aff:S.affichage||'',gold:S.gold};
   // Photo : la vignette n'est envoyée à l'arbitre qu'au changement d'image (et de temps en temps, au cas où).
   if(S.type==='photo'&&S.cur[3]&&(S.imgK!==k||++S.imgN%8===0)){d.img=S.cur[3].thumb;S.imgK=k}
   S.link.send('st',d);

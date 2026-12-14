@@ -29,7 +29,7 @@ function arbRender(){
   if(R.consigne)arbConsigne(!R.started||!!R.count);
   // Vignette de l'élément (association : sans la consigne, déjà dans #atype).
   const fk=R.started?'c|'+R.card[0]+'|'+R.disp+'|'+(R.type==='photo'&&AIMG.k===R.card[0]):'n|'+(R.count||'?');
-  if(fk!==AFACE){AFACE=fk;if(R.started)paintCard($('acard'),R.type||'emoji',R.disp!=null?R.disp:R.card[0],AIMG.k===R.card[0]?AIMG.src:null);else{$('acard').className='';$('acard').textContent=R.count||'?'}}
+  if(fk!==AFACE){AFACE=fk;if(R.started)paintCard($('acard'),R.type||'emoji',R.disp!=null?R.disp:R.card[0],AIMG.k===R.card[0]?AIMG.src:null,null,R.aff);else{$('acard').className='';$('acard').textContent=R.count||'?'}}
   $('aans').textContent=R.over?'Duel terminé':R.count?'Départ dans '+R.count+'…':!R.started?'Le duel n’a pas encore démarré':'À '+R.names[R.turn]+' (niveau '+R.lvl+') · réponse : '+R.card[1].split('|').join(' / ');
   $('bok').disabled=$('bpass').disabled=!R.started||R.over||R.lock||cool;
   if(typeof animRender==='function')animRender(); // aide à l'animation (js/animation.js, story 1.5)

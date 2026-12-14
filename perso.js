@@ -106,6 +106,43 @@
     q.style.fontSize=Math.max(10,Math.min(64*K,Math.floor(W*.9/(L*.62)),Math.floor(W*.9*2/(T*.62)),Math.floor(W/6)))+'px';
     box.appendChild(q);
   }
+  /* Raccourci clavier en touches (story 11.4, catégories en `affichage: "touches"`, comme « Raccourcis clavier » du pack
+     Pro). Le texte reste celui de la catégorie : « Ctrl (⌘) + Maj + T » (équivalent Mac d'une touche entre parenthèses,
+     juste après elle), « Alt + Tab (⌘ + Tab) » (combinaison Mac entière entre parenthèses, à la fin), « F2 ».
+     Rendu : chaque touche en tuile, reliées par « + » ; l'équivalent Mac d'une touche en petite tuile entre parenthèses
+     à côté ; une combinaison Mac entière sur une seconde ligne, plus petite, entre parenthèses. */
+  function touches(t){
+    t=String(t).replace(/\s+/g,' ').trim();
+    let mac=null;const m=/^(.*\S)\s*\(([^()]*\+[^()]*)\)$/.exec(t);
+    if(m){t=m[1];mac=m[2]}
+    const cles=s=>s.split(/\s+\+\s+/).map(k=>{const a=/^(.*\S)\s*\(([^()]+)\)$/.exec(k.trim());return a?{k:a[1],alt:a[2].trim()}:{k:k.trim()}}).filter(x=>x.k);
+    return{win:cles(t),mac:mac?cles(mac):null};
+  }
+  function renderTouches(el,disp,cons){
+    el.textContent='';
+    const W=el.clientWidth||320,K=+(el.dataset.big||1),r=touches(disp),box=document.createElement('div');
+    box.className='slcaso-b slck-b';el.appendChild(box);
+    if(cons){const c=document.createElement('p');c.className='slcaso-c';c.textContent=String(cons).trim();
+      c.style.fontSize=Math.max(13,Math.min(22*K,Math.floor(W/18)))+'px';box.appendChild(c)}
+    const ligne=(ks,cl)=>{
+      const p=document.createElement('p');p.className=cl;
+      ks.forEach((x,i)=>{
+        if(i){const plus=document.createElement('span');plus.className='slck-p';plus.textContent='+';p.appendChild(plus)}
+        const g=document.createElement('span');g.className='slck-g';
+        const k=document.createElement('kbd');k.className='slck';k.textContent=x.k;g.appendChild(k);
+        if(x.alt){const a=document.createElement('span');a.className='slck-alt';a.append('(');const ka=document.createElement('kbd');ka.className='slck';ka.textContent=x.alt;a.append(ka,')');g.appendChild(a)}
+        p.appendChild(g);
+      });
+      return p;
+    };
+    // Taille : la ligne Windows tient en largeur (longueur en caractères, touches et « + » compris).
+    const len=ks=>ks.reduce((n,x)=>n+[...x.k].length+1.6+(x.alt?[...x.alt].length+2.4:0),0)+(ks.length-1)*1.6;
+    const fs=Math.max(10,Math.min(64*K,Math.floor(W*.86/(len(r.win)*.66)),Math.floor(W/5)));
+    const l1=ligne(r.win,'slck-l');l1.style.fontSize=fs+'px';box.appendChild(l1);
+    if(r.mac){const l2=ligne(r.mac,'slck-l slck-mac');l2.style.fontSize=Math.max(9,Math.min(Math.round(fs*.62),Math.floor(W*.86/((len(r.mac)+2)*.66))))+'px';
+      l2.prepend('(');l2.append(')');box.appendChild(l2)}
+    box.setAttribute('aria-label',String(disp));
+  }
   // Affiche un mot masqué en tuiles, à une taille qui tient dans la largeur de l'élément.
   function renderMot(el,disp){
     el.textContent='';
@@ -158,6 +195,12 @@
       '.slcsil path{fill:#FFC53D;stroke:#FFF3C4;stroke-width:1.5px;stroke-linejoin:round;vector-effect:non-scaling-stroke}'+
       '.slcaso-c{margin:0 auto .35em;padding:0 .5em;text-align:center;line-height:1.2;font-family:Poppins,"DM Sans",system-ui,sans-serif;font-weight:600;color:#C9D6FF;letter-spacing:.01em}'+
       '.slcaso{margin:0 auto;padding:.1em .4em .2em;max-width:20em;text-align:center;line-height:1.1;font-family:Poppins,"DM Sans",system-ui,sans-serif;font-weight:800;color:#F4F6FF;overflow-wrap:anywhere;text-wrap:balance}'+
+      '.slck-l{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.25em .3em;margin:0;line-height:1;font-family:Poppins,"DM Sans",system-ui,sans-serif;font-weight:700;color:#F4F6FF}'+
+      '.slck-mac{margin-top:.5em;color:#C9D6FF;gap:.2em .25em}'+
+      '.slck-g{display:inline-flex;align-items:center;gap:.2em;white-space:nowrap}'+
+      '.slck{display:inline-block;min-width:1.4em;padding:.28em .45em .34em;border-radius:.22em;background:linear-gradient(#2A3C86,#16245E);border:.06em solid rgba(157,184,255,.85);box-shadow:0 .12em 0 #0A1238;font:inherit;text-align:center;color:#F4F6FF}'+
+      '.slck-alt{display:inline-flex;align-items:center;gap:.08em;font-size:.6em;color:#C9D6FF}'+
+      '.slck-p{color:#FFC53D;font-weight:800}'+
       '.slcind li::before{content:"";position:absolute;left:.6em;top:.82em;width:.4em;height:.4em;border-radius:50%;background:#FFC53D}';
     (document.head||document.documentElement).appendChild(st);
   })();
@@ -237,5 +280,5 @@
     return n;
   }
 
-  window.SLC_PERSO={TYPES,MIN,IND_MIN,IND_MAX,autoLevel,autoLevelInd,autoLevelMel,melange,renderEnv,renderAso,renderSil,renderInd,masque,renderMot,letters,list,save,newId,putPhoto,getPhoto,delPhoto,allPhotos,prepPhoto,persist,load,exportData,importData};
+  window.SLC_PERSO={TYPES,MIN,IND_MIN,IND_MAX,autoLevel,autoLevelInd,autoLevelMel,melange,renderEnv,renderAso,renderTouches,touches,renderSil,renderInd,masque,renderMot,letters,list,save,newId,putPhoto,getPhoto,delPhoto,allPhotos,prepPhoto,persist,load,exportData,importData};
 })();
