@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sur le carreau</title>
 <!-- Version des fichiers (cache de la TV) : définie ici seulement, recopiée partout par python3 tools/version.py. -->
-<meta name="slc-version" content="2026-12-13a">
+<meta name="slc-version" content="2026-12-14a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=DM+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=2026-12-13a">
-<script src="intro.js?v=2026-12-13a"></script>
-<script src="sons.js?v=2026-12-13a"></script>
-<script src="qrcode.js?v=2026-12-13a"></script>
+<link rel="stylesheet" href="style.css?v=2026-12-14a">
+<script src="intro.js?v=2026-12-14a"></script>
+<script src="sons.js?v=2026-12-14a"></script>
+<script src="qrcode.js?v=2026-12-14a"></script>
 </head>
 <body>
 <main>
 <!-- Écran d'accueil de l'écran du jeu : QR code pour que le téléphone prenne la main, puis attente de la configuration. -->
 <section id="home">
-  <h1 class="hlogo"><img src="assets/intro/logo.webp" alt="Sur le carreau" width="1000" height="400"></h1>
+  <h1 class="hlogo"><img src="assets/intro/logo.webp" alt="Sur le carreau" width="1000" height="400"><span class="pkbadge hpk" hidden> Édition Pro</span></h1>
   <div id="hconnect" class="gscreen hscreen">
     <div id="hqr" aria-hidden="true"></div>
     <div class="hside">
@@ -43,10 +43,15 @@
   </div>
   <ol class="steps" id="hsteps" aria-label="Étapes"><li>1. Connexion</li><li>2. Configuration</li><li>3. Partie</li></ol>
   <div class="hbottom">
-    <div class="seg hmode" role="group" aria-labelledby="hmodet"><span class="segl" id="hmodet">Lancement</span><button type="button" data-lm="funky" aria-pressed="true">Funky</button><button type="button" data-lm="serieux" aria-pressed="false">Sérieux</button></div>
+    <div class="hsegs">
+      <div class="seg hmode" role="group" aria-labelledby="hmodet"><span class="segl" id="hmodet">Lancement</span><button type="button" data-lm="funky" aria-pressed="true">Funky</button><button type="button" data-lm="serieux" aria-pressed="false">Sérieux</button></div>
+      <!-- Édition Famille ou Pro (story 11.2) : catégories proposées ; changement seulement entre deux parties. -->
+      <div class="seg hmode" role="group" aria-labelledby="hpackt"><span class="segl" id="hpackt">Édition</span><button type="button" data-pk="famille" aria-pressed="true">Famille</button><button type="button" data-pk="pro" aria-pressed="false">Pro</button></div>
+      <p class="pkmsg" data-pkmsg hidden>Changez d’édition après la partie</p>
+    </div>
     <p class="hlinks"><button type="button" class="lnk" id="hlocal">Configurer sur cet écran</button><a href="editeur.html" id="hedit">Créer mes catégories</a><a href="#arbitre">Ouvrir la régie ici</a></p>
   </div>
-  <p id="hver" class="hver">Version 2026-12-13a</p>
+  <p id="hver" class="hver">Version 2026-12-14a</p>
 </section>
 
 <section id="setup" hidden>
@@ -54,6 +59,10 @@
   <p class="lead" id="lead"></p>
   <p id="cerr" role="alert" hidden></p>
   <form id="form" class="panel setup">
+    <div class="lmode pkform"><span class="segt" id="pkft">Édition</span>
+      <div class="seg" role="group" aria-labelledby="pkft"><button type="button" data-pk="famille" aria-pressed="true">Famille</button><button type="button" data-pk="pro" aria-pressed="false">Pro (collègues)</button></div>
+      <p class="rnote pkmsg" data-pkmsg hidden>Changez d’édition après la partie</p>
+    </div>
     <label>Mode de jeu
       <select id="gmode"><option value="grid" selected>Grille de territoires</option><option value="duel">Duel à deux</option></select>
     </label>
@@ -185,6 +194,7 @@
   <!-- Régie refaite en story 5.4 (docs/ux.md §5.6) : en-tête (logo, écran relié, aide, menu « ⋯ »), étapes en barre fine. -->
   <div class="rtop">
     <img class="rlogo" src="assets/intro/logo.webp" alt="" width="1000" height="400">
+    <span class="pkbadge rpk" hidden>Pro</span>
     <p id="rscreen" class="rpill"></p>
     <button type="button" id="rhelp" class="rhelp" aria-label="Aide : guide de l’arbitre" aria-haspopup="dialog">?</button>
     <button type="button" id="rmenu" class="rmenu" aria-label="Menu : script de l’animateur, arrêter la partie, changer d’écran" aria-haspopup="true" aria-expanded="false" aria-controls="rmenup" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button>
@@ -228,6 +238,11 @@
       <span class="segt" id="rlmt">Lancement sur l’écran</span>
       <div class="seg" role="group" aria-labelledby="rlmt"><button type="button" data-lm="funky" aria-pressed="true">Funky (intro et son)</button><button type="button" data-lm="serieux" aria-pressed="false">Sérieux</button></div>
       <p class="rnote">Le mode sérieux, sans intro, convient mieux aux TV. En mode funky, la TV reste muette tant que personne n’a appuyé une fois sur OK de sa télécommande.</p>
+    </div>
+    <div id="rpack" class="lmode" hidden>
+      <span class="segt" id="rpkt">Édition</span>
+      <div class="seg" role="group" aria-labelledby="rpkt"><button type="button" data-pk="famille" aria-pressed="true">Famille</button><button type="button" data-pk="pro" aria-pressed="false">Pro (collègues)</button></div>
+      <p class="rnote pkmsg" data-pkmsg hidden>Changez d’édition après la partie</p>
     </div>
     <button type="button" id="rwbtn" hidden></button>
     <p id="rwlk" class="plnk"></p>
@@ -284,22 +299,23 @@
 
 </main>
 
-<script src="silhouettes.js?v=2026-12-13a"></script>
-<script src="categories.js?v=2026-12-13a"></script>
-<script src="photos.js?v=2026-12-13a"></script>
-<script src="perso.js?v=2026-12-13a"></script>
-<script src="js/base.js?v=2026-12-13a"></script>
-<script src="js/liaison.js?v=2026-12-13a"></script>
-<script src="js/duel.js?v=2026-12-13a"></script>
-<script src="js/accueil.js?v=2026-12-13a"></script>
-<script src="js/grille.js?v=2026-12-13a"></script>
-<script src="js/choix-categories.js?v=2026-12-13a"></script>
-<script src="js/plateau.js?v=2026-12-13a"></script>
-<script src="js/plateau-lite.js?v=2026-12-13a"></script>
-<script src="js/transitions.js?v=2026-12-13a"></script>
-<script src="js/regie.js?v=2026-12-13a"></script>
-<script src="js/aide.js?v=2026-12-13a"></script>
-<script src="js/animation.js?v=2026-12-13a"></script>
-<script src="js/main.js?v=2026-12-13a"></script>
+<script src="silhouettes.js?v=2026-12-14a"></script>
+<script src="categories.js?v=2026-12-14a"></script>
+<script src="photos.js?v=2026-12-14a"></script>
+<script src="packs/pro.js?v=2026-12-14a"></script>
+<script src="perso.js?v=2026-12-14a"></script>
+<script src="js/base.js?v=2026-12-14a"></script>
+<script src="js/liaison.js?v=2026-12-14a"></script>
+<script src="js/duel.js?v=2026-12-14a"></script>
+<script src="js/accueil.js?v=2026-12-14a"></script>
+<script src="js/grille.js?v=2026-12-14a"></script>
+<script src="js/choix-categories.js?v=2026-12-14a"></script>
+<script src="js/plateau.js?v=2026-12-14a"></script>
+<script src="js/plateau-lite.js?v=2026-12-14a"></script>
+<script src="js/transitions.js?v=2026-12-14a"></script>
+<script src="js/regie.js?v=2026-12-14a"></script>
+<script src="js/aide.js?v=2026-12-14a"></script>
+<script src="js/animation.js?v=2026-12-14a"></script>
+<script src="js/main.js?v=2026-12-14a"></script>
 </body>
 </html>

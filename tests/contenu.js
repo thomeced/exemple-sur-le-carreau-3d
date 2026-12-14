@@ -28,25 +28,28 @@ lancer('contenu',async env=>{
 
   etape('domaines');
   const dom=await jeu.evaluate(()=>{
-    const cles=Object.keys(DATA).filter(k=>!DATA[k].perso);
+    const cles=catalogue('famille').filter(k=>!DATA[k].perso),pro=catalogue('pro');
     return {
-      sans:cles.filter(k=>domaineDe(k)==='autre'),
-      inconnues:Object.keys(DOM_CAT).filter(k=>!DATA[k]),
-      invalides:Object.entries(DOM_CAT).filter(([k,d])=>!DOMAINES[d]).map(([k,d])=>k+' → '+d),
-      parDom:Object.keys(DOMAINES).map(d=>[DOMAINES[d],cles.filter(k=>domaineDe(k)===d).length])
+      sans:cles.filter(k=>domaineDe(k)==='autre'||!own(DOM_CAT,k)).concat(pro.filter(k=>domaineDe(k)==='autre'||!own(DOM_CAT_PRO,k))),
+      inconnues:Object.keys(DOM_CAT).filter(k=>!cles.includes(k)).concat(Object.keys(DOM_CAT_PRO).filter(k=>!pro.includes(k))),
+      invalides:Object.entries(DOM_CAT).filter(([k,d])=>!DOMAINES[d]).concat(Object.entries(DOM_CAT_PRO).filter(([k,d])=>!DOMAINES_PRO[d])).map(([k,d])=>k+' → '+d),
+      parDom:Object.keys(DOMAINES).map(d=>[DOMAINES[d],cles.filter(k=>domaineDe(k)===d).length]),
+      parDomPro:Object.keys(DOMAINES_PRO).map(d=>[DOMAINES_PRO[d],pro.filter(k=>domaineDe(k)===d).length])
     };
   });
-  attendu(!dom.sans.length,'Catégories sans domaine dans DOM_CAT : '+dom.sans.join(', '));
-  attendu(!dom.inconnues.length,'DOM_CAT cite des catégories inexistantes : '+dom.inconnues.join(', '));
-  attendu(!dom.invalides.length,'Domaines inconnus dans DOM_CAT : '+dom.invalides.join(', '));
+  attendu(!dom.sans.length,'Catégories sans domaine dans DOM_CAT (ou DOM_CAT_PRO pour le pack Pro) : '+dom.sans.join(', '));
+  attendu(!dom.inconnues.length,'DOM_CAT ou DOM_CAT_PRO cite des catégories inexistantes ou d’une autre édition : '+dom.inconnues.join(', '));
+  attendu(!dom.invalides.length,'Domaines inconnus dans DOM_CAT ou DOM_CAT_PRO : '+dom.invalides.join(', '));
   console.log('Catégories par domaine : '+dom.parDom.map(([n,c])=>n+' '+c).join(' · '));
+  console.log('Édition Pro (packs/pro.js), par domaine : '+dom.parDomPro.map(([n,c])=>n+' '+c).join(' · '));
 
   etape('quantités');
+  // Famille et pack Pro (story 11.2) : mêmes objectifs (texte 60, photo et emoji 40) ; les exceptions du pack à 40 viendront avec la story 11.3.
   const qte=await jeu.evaluate(()=>Object.keys(DATA).filter(k=>!DATA[k].perso).map(k=>{
     // Exception (story 8.2) : « Le petit de l'animal » vise 40 (8 par niveau), faute de noms de petits attestés en assez grand nombre.
     const d=DATA[k],img=d.type==='photo'||d.type==='emoji'||k==='aso_petits',obj=img?40:60,parNiv=img?8:12;
     const niv=LVLS.map(l=>d.items.filter(it=>it[2]===l).length);
-    return {k,label:d.label,type:d.type,n:d.items.length,niv,obj,parNiv,ok:d.items.length>=obj&&niv.every(x=>x>=parNiv)};
+    return {k,label:(d.pack==='pro'?'[Pro] ':'')+d.label,type:d.type,n:d.items.length,niv,obj,parNiv,ok:d.items.length>=obj&&niv.every(x=>x>=parNiv)};
   }));
   const manque=qte.filter(c=>!c.ok);
   console.log('Quantités (objectif : texte 60, 12 par niveau ; photo, emoji et « Le petit de l’animal » 40, 8 par niveau) : '+(qte.length-manque.length)+'/'+qte.length+' catégories à l’objectif');
@@ -56,7 +59,7 @@ lancer('contenu',async env=>{
   etape('tirage équilibré');
   const tir=await jeu.evaluate(()=>{
     const ecarts=[];
-    const doms=new Set(Object.keys(DATA).map(domaineDe)),D=doms.size;
+    const doms=new Set(catalogue().map(domaineDe)),D=doms.size; // édition Famille (par défaut)
     const verif=(choix,n,quoi)=>{
       if(choix.length!==n||new Set(choix).size!==n)return ecarts.push(quoi+' : '+choix.length+' catégories au lieu de '+n+' distinctes');
       const c={};for(const k of choix){const d=domaineDe(k);c[d]=(c[d]||0)+1}
@@ -74,6 +77,9 @@ lancer('contenu',async env=>{
     // pdraw (formulaire réel, taille par défaut) et pfill
     pdraw();verif(PICK.slice(),pneed(),'pdraw');
     PICK=PICK.slice(0,3);const ajout=pfill();verif(PICK.slice(),pneed(),'pfill');
+    // Édition Pro (story 11.2) : le tirage ne prend que des catégories du pack.
+    PACK='pro';const pro=ptirer(50,[]);PACK='famille';
+    if(!pro.length||pro.some(k=>DATA[k].pack!=='pro'))ecarts.push('tirage Pro hors du pack : '+pro.join(', '));
     return {ecarts:ecarts.slice(0,5),nb:ecarts.length,D,besoin:pneed(),ajout};
   });
   attendu(!tir.nb,tir.nb+' tirage(s) déséquilibré(s), par exemple :\n'+tir.ecarts.join('\n'));

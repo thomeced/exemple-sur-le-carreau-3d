@@ -21,6 +21,7 @@ const onmsg=(topic,d)=>{
     else if(d.c==='new'&&G&&G.over)gnouvelle(); // après le sacre : fondu au noir et logo (story 7.3)
     else if(d.c==='new'||d.c==='quit'||d.c==='prep')toPrep();
     else if(d.c==='lance')lanceDistant(d.p);
+    else if(d.c==='pack')packChoisir(d.p); // édition choisie sur la régie (story 11.2), refusée pendant une partie
     else gridCmd(d);
     gsSend(true);
   }
@@ -151,6 +152,7 @@ function homeRender(){
   if(ps.textContent!==pt)ps.textContent=pt;ps.classList.toggle('on',on);
   $('hph2').textContent=HOMEST==='launch'?'Lancement…':'Partie en préparation sur le téléphone…';
   setSteps($('hsteps'),prep&&on?1:0);
+  packRender();
   // Cartes « Comment jouer » (js/aide.js) : seulement pendant la préparation sur le téléphone, régie connectée.
   if(!$('home').hidden&&HOMEST==='prep'&&on)aideCartes(AIDE_MODE);else if(AIDE.mode)aideCartesStop();
 }
@@ -222,7 +224,7 @@ function gsSend(force){
   const d={phase:gphase(),code:LCODE,info:ginfo(),win:/Windows/.test(navigator.userAgent),perso:persoList(),
     duel:!!(S&&!S.over&&!$('game').hidden),wait:!!(S&&S.oral&&S.link&&!S.started&&!S.counting&&!S.over&&!$('game').hidden),
     grid:gridState(),back:!!(S&&S.pid&&!S.started&&!S.counting&&!S.over&&!$('game').hidden),again:!!(S&&S.pid&&S.over&&!$('end').hidden&&S.winP!=null&&!S.retourFait),
-    mode:lmode(),
+    mode:lmode(),pack:PACK, // édition de l'écran (story 11.2) : la régie s'y cale
     son:window.SLC_SND?{on:SLC_SND.enabled(),ok:SLC_SND.unlocked()}:null}; // son bloqué sur l'écran du jeu : la régie le signale (story 2.9)
   const k=JSON.stringify(d);
   if(!force&&k===GSK&&Date.now()-GST<3000)return;
@@ -276,12 +278,15 @@ function startDuel(o){
 }
 // Configuration lue sur le formulaire de départ (le même sur l'écran du jeu et sur la régie).
 function formCfg(){
-  if($('gmode').value==='grid')return{mode:'grid',size:$('gsize').value,names:[...$('gnames').querySelectorAll('input')].map(x=>x.value.trim()),keys:PICK.slice(),spec:specs()};
-  return{mode:'duel',names:[$('n0').value.trim(),$('n1').value.trim()],cat:$('cat').value};
+  if($('gmode').value==='grid')return{mode:'grid',pack:PACK,size:$('gsize').value,names:[...$('gnames').querySelectorAll('input')].map(x=>x.value.trim()),keys:PICK.slice(),spec:specs()};
+  return{mode:'duel',pack:PACK,names:[$('n0').value.trim(),$('n1').value.trim()],cat:$('cat').value};
 }
 // Vérifie une configuration et lance la partie. Renvoie un message d'erreur, ou '' si tout va bien.
 function applyCfg(c){
   if(!c||typeof c!=='object')return'Configuration illisible.';
+  // Édition (story 11.2) : la régie doit être sur celle de l'écran (elle s'y cale dès qu'elle reçoit gs.pack).
+  if(c.pack!==undefined&&c.pack!==PACK)return'L’écran du jeu est en édition '+PACKS[PACK]+' : la configuration du téléphone a été refaite pour cette édition. Vérifiez-la, puis réessayez.';
+  const horsEd=ks=>ks.filter(k=>hasCat(k)&&!enCatalogue(k)).map(k=>DATA[k].label);
   const nm=(a,n)=>Array.from({length:n},(_,i)=>(Array.isArray(a)&&typeof a[i]==='string'?a[i].replace(/\s+/g,' ').trim().slice(0,14):'')||'Joueur '+(i+1));
   if(c.mode==='grid'){
     const dim=gdim(c.size);if(!dim)return'Taille de grille inconnue.';
@@ -289,6 +294,7 @@ function applyCfg(c){
     const keys=Array.isArray(c.keys)?[...new Set(c.keys)]:[];
     const miss=keys.filter(k=>!hasCat(k));
     if(miss.length)return'Catégorie inconnue sur l’écran du jeu : '+miss.join(', ')+'. Rechargez les deux appareils.';
+    const hors=horsEd(keys);if(hors.length)return'Catégorie absente de l’édition '+PACKS[PACK]+' : '+hors.join(', ')+'.';
     if(keys.length!==nb)return'Il faut '+nb+' catégories pour une grille '+gdimNom(size)+' ('+keys.length+' reçues).';
     // Spécialistes (story 9.1) : une catégorie de la partie par joueur au plus, et pas deux joueurs sur la même.
     const spec=Array.from({length:nb},(_,i)=>Array.isArray(c.spec)&&typeof c.spec[i]==='string'&&c.spec[i]?c.spec[i]:null);
@@ -301,6 +307,7 @@ function applyCfg(c){
   }
   if(c.mode==='duel'){
     const d=hasCat(c.cat)&&DATA[c.cat];if(!d)return'Catégorie inconnue sur l’écran du jeu. Rechargez les deux appareils.';
+    if(horsEd([c.cat]).length)return'Catégorie absente de l’édition '+PACKS[PACK]+' : '+d.label+'.';
     avecIntro(()=>startDuel({names:nm(c.names,2),src:d.items,cat:d.label,type:d.type,consigne:d.consigne,T:DUEL_SEC*1000,oral:true}));return'';
   }
   return'Mode de jeu inconnu.';
@@ -312,3 +319,28 @@ $('form').onsubmit=e=>{
   ORIGIN='screen';applyCfg(formCfg());
 };
 
+/* ---------- Édition Famille ou Pro (story 11.2) ----------
+   Bascule « Édition » sur l'accueil, en tête du formulaire de départ et dans l'attente de la régie ([data-pk]).
+   Changement seulement entre deux parties (accueil, préparation, configuration sur l'écran) : pendant une partie, la
+   bascule est grisée avec « Changez d'édition après la partie ». L'écran du jeu fait foi : il retient l'édition
+   (slc-pack), l'envoie à la régie (gs.pack) et applique celle que la régie demande (cmd « pack »). */
+const PACK_LIBRE=['home','prep','local'];
+function packLibre(){
+  if(isArb)return!!GS&&PACK_LIBRE.includes(GS.phase)&&Date.now()-GSAT<9000&&!CFGW;
+  return PACK_LIBRE.includes(gphase());
+}
+function packRender(){
+  const libre=packLibre();
+  document.querySelectorAll('[data-pk]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.pk===PACK?'true':'false');b.disabled=!libre});
+  document.querySelectorAll('[data-pkmsg]').forEach(m=>m.hidden=libre||isArb&&!GS);
+  document.querySelectorAll('.pkbadge').forEach(b=>b.hidden=PACK!=='pro');
+  document.documentElement.dataset.pack=PACK;
+}
+// Écran du jeu : choix sur l'écran ou demandé par la régie. Renvoie true si l'édition est (déjà) celle demandée.
+function packChoisir(p){
+  if(isArb||!PACKS[p])return false;
+  if(p!==PACK&&!packLibre()){packRender();return false}
+  try{localStorage.setItem('slc-pack',p)}catch(e){}
+  packMet(p);packRender();gsSend(true);return true;
+}
+if(!isArb)document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>packChoisir(b.dataset.pk)); // premier affichage : js/main.js

@@ -25,22 +25,27 @@ function gtargets(){const f=gfoes();return G.cells.map((_,i)=>i).filter(i=>f.inc
 /* ---------- Joueurs et spécialités (story 9.1) ----------
    Sous chaque nom, une catégorie attribuée (« spécialiste » de sa case) ou « Au hasard ». Noms et spécialités des
    16 places sont retenus sur l'appareil qui configure (localStorage slc-joueurs) ; une grille réduite cache les
-   joueurs du bout sans les oublier. Une spécialité inconnue sur cet appareil (catégorie perso pas encore arrivée,
+   joueurs du bout sans les oublier. Une spécialité inconnue sur cet appareil ou hors de l'édition en cours (catégorie perso pas encore arrivée,
    ou supprimée) est ignorée sans être effacée. Le lien avec PICK est dans js/choix-categories.js (pspecMet…). */
 const GMAX=16;
 let gnbtnRender=null; // bouton « Joueurs et spécialités » de la régie (js/regie.js)
-let NOMS=Array(GMAX).fill(''),SPEC=Array(GMAX).fill('');
+/* Spécialités par édition (story 11.2) : SPECS = {famille: [...], pro: [...]}, SPEC = celles de l'édition en cours
+   (PACK). Les noms sont communs aux deux éditions. Ancien format (spec en liste) : repris comme spécialités Famille. */
+const specLue=a=>Array.from({length:GMAX},(_,i)=>Array.isArray(a)&&typeof a[i]==='string'?a[i]:'');
+let NOMS=Array(GMAX).fill(''),SPECS={famille:specLue(),pro:specLue()};
 try{const m=JSON.parse(localStorage.getItem('slc-joueurs')||'null');
   if(m&&Array.isArray(m.names))NOMS=Array.from({length:GMAX},(_,i)=>typeof m.names[i]==='string'?m.names[i].slice(0,14):'');
-  if(m&&Array.isArray(m.spec))SPEC=Array.from({length:GMAX},(_,i)=>typeof m.spec[i]==='string'?m.spec[i]:'');
+  if(m&&Array.isArray(m.spec))SPECS.famille=specLue(m.spec);
+  else if(m&&m.spec&&typeof m.spec==='object')for(const p of Object.keys(PACKS))SPECS[p]=specLue(m.spec[p]);
 }catch(e){}
-function joueursSave(){try{localStorage.setItem('slc-joueurs',JSON.stringify({names:NOMS,spec:SPEC}))}catch(e){}}
+let SPEC=SPECS[PACK];
+function joueursSave(){try{localStorage.setItem('slc-joueurs',JSON.stringify({names:NOMS,spec:SPECS}))}catch(e){}}
 const gnb=()=>{const d=gdim($('gsize').value)||[2,2];return d[0]*d[1]};
 const nomDe=i=>NOMS[i].trim()||'Joueur '+(i+1);
 // Spécialités en jeu : une par joueur affiché, catégorie connue ici, la première attribution d'une catégorie l'emporte.
 function specs(){
   const n=gnb(),out=Array(n).fill(null),vu=new Set();
-  for(let i=0;i<n;i++){const k=SPEC[i];if(k&&DATA[k]&&!vu.has(k)){out[i]=k;vu.add(k)}}
+  for(let i=0;i<n;i++){const k=SPEC[i];if(k&&enCatalogue(k)&&!vu.has(k)){out[i]=k;vu.add(k)}}
   return out;
 }
 const specKeys=()=>specs().filter(Boolean);
