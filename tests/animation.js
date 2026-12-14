@@ -12,6 +12,9 @@
      fermé par Échap et par « Fermer », focus rendu ;
    - édition Pro (story 11.6) : chaque réplique Pro proposée à son étape en Pro (avec « Autre idée »), aucune en Famille,
      2 répliques au plus, partie « 13. Édition Pro » du script complet seulement en Pro ;
+   - anglais (story 13.8) : mêmes étapes, groupes et champs qu'en français, chaque réplique et chaque type proposés sans
+     texte français ; encadré et script en anglais avec un écran en anglais, y compris sur une régie réglée en français
+     (seule l'interface de la régie reste en français) ; spécialistes « Léa on “Animals” and Dad on “Acronyms” » ;
    - boutons d'au moins 44 px.
    Le test échoue à la moindre erreur JavaScript ou console.error, dans l'un ou l'autre onglet. */
 const {lancer,ouvrirEcranEtRegie,pause,etape,allumerEtTirer}=require('./serveur.js');
@@ -162,5 +165,59 @@ lancer('animation',async env=>{
   attendu(pro.cles.every(Boolean),'Répliques du plan absentes : '+JSON.stringify(pro.cles));
   attendu(pro.sp===14&&pro.spro==='13. Édition Pro'&&pro.sf===13&&pro.sfin!=='13. Édition Pro','Script complet : Pro '+pro.sp+' parties ('+pro.spro+'), Famille '+pro.sf+' ('+pro.sfin+')');
   console.log('Édition Pro : '+pro.n+' répliques en plus, toutes proposées en Pro, aucune en Famille ; script complet en 14 parties en Pro');
+
+  /* Anglais (story 13.8) : écran en ?lang=en. Les répliques suivent la langue du contenu (LANGC), même sur une régie
+     réglée en français ; mêmes étapes, groupes et champs qu'en français ; aucune réplique française. */
+  etape('anglais : structure des blocs');
+  const e2=await ouvrirEcranEtRegie(env,{params:'&lang=en'});
+  const R2=e2.regie;
+  await R2.setViewportSize({width:390,height:844});
+  await R2.waitForFunction(()=>LANGC==='en'&&LANG==='en');
+  await R2.waitForSelector('#arb #setup:not([hidden])');
+  const en=await R2.evaluate(()=>{
+    const F=TXT.fr,E=TXT.en,champs=g=>g==null?'null':[...new Set(g.join(' ').match(/\{\w+\}/g)||[])].sort().join(),pb=[];
+    for(const k of Object.keys(F.anim)){const f=F.anim[k],e=E.anim[k];
+      if(!e){pb.push('étape absente : '+k);continue}
+      [0,1].forEach(i=>{if(champs(f[i])!==champs(e[i]))pb.push(k+'['+i+'] : '+champs(f[i])+' / '+champs(e[i]));if((f[i]==null)!==(e[i]==null)||f[i]&&!f[i].length!==!e[i].length)pb.push(k+'['+i+'] : groupe vide ou absent')})}
+    for(const k of Object.keys(E.anim))if(!F.anim[k])pb.push('étape en trop : '+k);
+    for(const t of Object.keys(TYPES))if(!(E['anim.type'][t]||[]).length||champs(E['anim.type'][t])!==champs(F['anim.type'][t]))pb.push('type : '+t);
+    // Toutes les répliques proposées, à chaque étape (« Autre idée » × 30) et pour chaque type.
+    const v={ch:'Léa',foes:'Tom and Zoé',foe1:'Tom',foe:'Tom',cat:'Countries',orq:'Léa',win:'Léa',lose:'Tom',nb:'4',spec:'Léa on “Animals”',a:'Léa',b:'Tom',consigne:'give the opposite.'},vu=new Set();
+    const ctx=[...Object.keys(E.anim).filter(k=>k!=='avant').map(k=>({k,...v})),{k:'or',suite:'choix',...v},{k:'defiOr',suite:'defi',...v},{k:'attente',suite:'specialistes',...v},...Object.keys(TYPES).map(t=>({k:'avant',type:t,...v}))];
+    for(const c of ctx)for(let n=0;n<30;n++){ANIMST.n=n;const l=animLignes(c);if(!l.length||l.length>2)pb.push(c.k+' : '+l.length+' répliques');l.forEach(t=>vu.add(t))}
+    ANIMST.n=0;
+    // Aucune réplique française : ni les modèles (sans leurs champs), ni l'accent typographique « », ni « Sur le carreau ! » à la française.
+    const morceaux=JSON.stringify([F.anim,F['anim.type'],F['anim.script']]).match(/[^"{}\[\],]{12,}/g).flatMap(m=>m.split(/\{\w+\}/)).map(x=>x.trim()).filter(x=>x.length>=15&&/ /.test(x)); // bouts de phrase (pas « Sur le carreau » ni « incorruptible »)
+    const tout=[...vu].join('\n')+'\n'+JSON.stringify(E['anim.script']);
+    const fr=morceaux.filter(m=>tout.includes(m));
+    if(/[«»]| [!?:;]/.test(tout))pb.push('ponctuation française : '+(tout.match(/.{0,30}([«»]| [!?:;]).{0,10}/)||[''])[0]);
+    return{pb,fr:fr.slice(0,5),n:vu.size,sacre:animLignes({k:'sacre',...v}),or:animLignes({k:'or',suite:'choix',...v}),defiOr:animLignes({k:'defiOr',suite:'defi',...v}),assoc:animLignes({k:'avant',type:'assoc',...v})[1]};
+  });
+  attendu(!en.pb.length,'Répliques anglaises : '+en.pb.join(' | '));
+  attendu(!en.fr.length,'Répliques françaises en anglais : '+en.fr.join(' | '));
+  attendu(/golden tile/.test(en.or[0])&&/secret weapon/.test(en.defiOr[0])&&/winner of Sur le carreau/.test(en.sacre[0]),'Répliques clés : '+JSON.stringify([en.or[0],en.defiOr[0],en.sacre[0]]));
+  attendu(en.assoc==='A word is about to appear, and the rule is simple: give the opposite. No time to think!','Phrase du type association : '+en.assoc);
+
+  etape('anglais : encadré « To say » et script, régie en anglais puis en français');
+  const ecran=async(quoi,titre)=>{
+    const l=await verifier(R2,quoi);
+    attendu(/Sur le carreau|welcome|Good evening|rules|question|strategy|knock|victory|superpower|Everyone|Keeping/.test(l.join(' '))&&!/[«»]/.test(l.join(' ')),quoi+' : pas en anglais : '+l.join(' / '));
+    await R2.click('#ranfull');await R2.waitForSelector('#rscript:not([hidden])');
+    const s=await R2.evaluate(()=>({h:[...document.querySelectorAll('#rscbody h3')].map(h=>h.textContent),t:document.getElementById('rsct').textContent,corps:document.getElementById('rscbody').innerText}));
+    await R2.keyboard.press('Escape');
+    attendu(s.h.length===13&&s.h[0]==='How to use it'&&s.h[12]==='12. The close'&&!/[«»]/.test(s.corps),quoi+' : script '+s.h.length+' parties ('+s.h[0]+')');
+    attendu(s.t===titre,quoi+' : titre du script « '+s.t+' »');
+  };
+  await ecran('régie en anglais','The host\'s script');
+  await R2.click('#rmenu');await R2.click('[data-rl="fr"]');
+  await R2.waitForFunction(()=>LANG==='fr'&&LANGC==='en');
+  await R2.keyboard.press('Escape');
+  await ecran('régie en français, écran en anglais','Script de l’animateur'); // interface de la régie en français, paroles en anglais
+  attendu((await R2.textContent('#ranhide'))==='Masquer','Bouton « Masquer » pas en français sur une régie en français');
+  // Spécialistes : « Léa on “Animals” and Dad on “Acronyms” », dans la langue du contenu même si la régie est en français.
+  const sp=await R2.evaluate(()=>{const g=GS;GS={phase:'play',grid:{attente:1,nb:4,spec:[['Léa','Animals'],['Dad','Acronyms']]}};const c=animCtx(),l=animLignes(c);GS=g;return{spec:c.spec,l}});
+  attendu(sp.spec==='Léa on “Animals” and Dad on “Acronyms”'&&sp.l.length===2&&sp.l[1].includes(sp.spec),'Spécialistes en anglais : '+JSON.stringify(sp));
+  await R2.click('#rmenu');await R2.click('[data-rl=""]');await R2.keyboard.press('Escape');
+  console.log('Anglais : '+en.n+' répliques différentes, mêmes étapes et champs qu’en français, en anglais même sur une régie en français');
   console.log('Animation : 3 duels commentés, dernière réplique « '+fin[0].slice(0,60)+'… »');
 });

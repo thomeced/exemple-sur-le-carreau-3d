@@ -8,6 +8,7 @@
 /* Répliques (ANIM), phrase par type (ANIM_TYPE), répliques Pro (ANIM_PRO, story 11.6) et script complet (ANIM_SCRIPT) :
    dans js/textes.js (story 13.2), blocs « anim », « anim.type », « anim.pro » et « anim.script », lus dans la langue en cours. */
 // Langue du contenu (LANGC, story 13.3) : l'animateur parle aux joueurs, dans la langue de l'écran, quelle que soit celle de la régie.
+// Anglais adapté en story 13.8 ; les morceaux insérés dans les répliques (« et », « Léa en « Animaux » ») aussi, en LANGC.
 Object.defineProperties(window,{ANIM:{get:()=>TB('anim',LANGC)},ANIM_TYPE:{get:()=>TB('anim.type',LANGC)},ANIM_PRO:{get:()=>TB('anim.pro',LANGC)},ANIM_SCRIPT:{get:()=>TB('anim.script',LANGC)}});
 // 2e réplique avant le départ : une phrase par type de jeu (clés de TYPES).
 
@@ -31,16 +32,16 @@ function animCtx(){
   if(g){
     if(g.over)return null;
     if(g.attente){
-      const sp=(g.spec||[]).map(x=>T('anim.spec',{nom:x[0],cat:x[1]})),spec=sp.length<2?sp.join(''):sp.slice(0,-1).join(', ')+T('et')+sp[sp.length-1];
+      const sp=(g.spec||[]).map(x=>T('anim.spec',{nom:x[0],cat:x[1]},LANGC)),spec=sp.length<2?sp.join(''):sp.slice(0,-1).join(', ')+T('et',null,LANGC)+sp[sp.length-1];
       return spec?{k:'attente',nb:g.nb?String(g.nb):'',suite:'specialistes',spec}:{k:'attente',nb:g.nb?String(g.nb):''};
     }
     if(g.draw)return{k:'tirage'};
-    const foes=g.foes||[],noms=foes.map(f=>f[1]),liste=noms.length<2?noms.join(''):noms.slice(0,-1).join(', ')+T('et')+noms[noms.length-1];
+    const foes=g.foes||[],noms=foes.map(f=>f[1]),liste=noms.length<2?noms.join(''):noms.slice(0,-1).join(', ')+T('et',null,LANGC)+noms[noms.length-1];
     const v={ch:g.name,foes:liste,foe1:noms[0]};
     if(g.sel!=null){
       const f=foes.find(x=>x[0]===g.sel);if(f){v.foe=f[1];v.cat=f[2]}
       const or=(g.gold||[]).filter(x=>x[2]).map(x=>x[1]);
-      if(or.length)return{k:'defiOr',suite:'defi',...v,orq:or.join(T('et'))};
+      if(or.length)return{k:'defiOr',suite:'defi',...v,orq:or.join(T('et',null,LANGC))};
       return{k:'defi',...v};
     }
     const vivants=g.mini?new Set(g.mini.c).size:0;

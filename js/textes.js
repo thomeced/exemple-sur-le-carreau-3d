@@ -628,9 +628,9 @@ const TXT={fr:{
 /* Anglais britannique (story 13.4, epic E13) : interface de l'écran et de la régie, aide, consignes des types.
    Mêmes clés que fr. Orthographe britannique (colour, favourite) ; vocabulaire du jeu : board (plateau), tile (case),
    golden tile (case d'or), referee (arbitre), control (régie), draw (tirage), « Back to the tiles » (retourner sur le
-   sol), Pass (Passé). Le nom « Sur le carreau » est gardé (décision 4) avec un sous-titre. Pas encore traduits, donc
-   lus en français : les répliques et le script de l'animateur (anim, anim.type, anim.pro, anim.script et leurs
-   textes), adaptés en story 13.8. */
+   sol), Pass (Passé). Le nom « Sur le carreau » est gardé (décision 4) avec un sous-titre. Répliques et script
+   de l'animateur (anim, anim.type, anim.script, anim.spec) adaptés pour un animateur britannique en story 13.8, pas
+   traduits mot à mot. Restent en français, faute d'édition Pro en anglais : anim.pro, anim.prenom, anim.script.pro.*. */
 en:{
 "type.emoji.nom":"Pictures",
 "type.emoji.consigne":"Name what the picture shows.",
@@ -933,6 +933,188 @@ en:{
 "guide.ferme":"Guide closed.",
 "guide.termine":"Guide finished.",
 "anim.afficher":"Show",
+"anim.spec":"{nom} on “{cat}”",
+// Host’s lines (story 13.8): adapted for a British game-show host, not translated word for word. Same steps, groups and
+// {fields} as the French blocks. Spoken to the players, so read in the content language (LANGC), whatever the control’s.
+"anim":{
+  prep:[[
+    'Ladies and gentlemen, boys and girls, bad losers and very bad losers… good evening and welcome to the most ruthless show in the living room: Sur le carreau!',
+    'Everyone starts with a single tile, and every tile hides a category. By the end, only one of you will rule the whole board. The rest? Swept off the tiles.',
+    'Keeping order tonight, our referee: incorruptible, impartial, and open only to bribes in chocolate. If the referee says “Pass”… there’s no arguing.',
+    'Good evening, everyone. One rule: answer faster than your opponent. One goal: conquer the whole board. Contestants, take your places.'
+  ],[
+    'The rules: you attack a neighbour, but you play in THEIR category. Forty seconds each; a “Pass” costs three seconds; whoever hits zero is out.',
+    'Win three duels in a row and you get the golden tile: five bonus seconds. But going back to the tiles resets your streak. Are you a saver or a spender?',
+    'A question for each contestant: on a scale of one to ten, how bad a loser are you?',
+    'Your strategy tonight: attack everyone, or keep your head down in your corner?',
+    'Who in this room would you most like to knock out first? You’re allowed to lie.',
+    'Can we hear your victory cry now, just to get us in the mood?',
+    'What’s your hidden superpower: a memory like an elephant, the speed of a cheetah, or world-class cheek?'
+  ]],
+  choix:[[
+    '{ch}, over to you. Your neighbours: {foes}. Take a good look… Which one looks the most nervous?',
+    '{ch} has control! Who’s next for the chop: {foes}?',
+    '{ch}, who are you going to attack? And remember: you play in the category of the person you attack.'
+  ],[
+    'No rush, have a think… but not too long.',
+    'Personal grudge or clever tactics? We want to know.',
+    '{foe1} is doing puppy-dog eyes. Is it working on you, {ch}?',
+    'Somebody else’s category always looks harder than your own.'
+  ]],
+  choixSol:[[
+    '{ch}, the big question: do you keep going while you’re on a roll, or go back to the tiles and let fate decide?'
+  ],[
+    'If they keep going: “Somebody’s hungry! Who’s next on the list?”',
+    'If they go back to the tiles: “Very wise. Fate will now choose our next player…”'
+  ]],
+  or:[[
+    'Stop everything! {ch} has just won three duels in a row… and lands the golden tile! Five bonus seconds. Look at that territory: it’s glowing!'
+  ],[
+    '{ch}, are you saving it for later, or using it straight away?',
+    'Everyone wants your golden tile, {ch}. Keep an eye on your neighbours.'
+  ]],
+  dernier:[[
+    'This is it. Only two contestants left on the board: {ch} and {foe1}. Everything you see on that screen goes to one of them. The final duel!',
+    'The final duel! {ch} against {foe1}, for the whole board. Is everybody still awake?'
+  ],[
+    'The audience holds its breath!',
+    'Territory: you win it, you lose it, you win it back. But not this time. No second chances.'
+  ]],
+  defi:[[
+    '{foe}, you’re under attack on home turf, in “{cat}”. Any words for your opponent?',
+    '{foe}, {ch} is coming for you on your own ground, in “{cat}”. Feeling confident?',
+    '{ch} against {foe}, in “{cat}”. {ch}, do you even know what “{cat}” is?'
+  ],[
+    'A word of intimidation each? Nothing nasty!',
+    'Those who are out: hands up for your predictions. Who’s going to win?',
+    'You’ve got control… and the nerves that come with it.'
+  ]],
+  defiOr:[[
+    '{orq} brings out the secret weapon: the golden tile! Forty-five seconds instead of forty!'
+  ],[]],
+  avant:[[
+    'Duel! {a} against {b}, in “{cat}”. Forty seconds each. And {a} goes first. Quiet, please…',
+    '{a} against {b}, in “{cat}”. The clock never lies. Ready?'
+  ],null], // the 2nd line depends on the game type (ANIM_TYPE)
+  fin:[[
+    'And it’s {win} who takes it! That duel is yours! How are you feeling?',
+    'A masterclass, {win}. Nothing more to say.',
+    'Victory for {win}! That’s what we call winning on nerve.'
+  ],[
+    '{lose}, that’s the end of the road for you tonight. But you leave with your head held high. Any last words?',
+    'A huge round of applause for {lose}!',
+    '{lose}, you’re out, but you still have a vital job: official supporter. Pick your side.'
+  ]],
+  // Board lit, before “Start the draw” (story 7.1): the host introduces the players.
+  attente:[[
+    '{nb} contestants, {nb} categories, one winner! Before the first duel, let’s meet our players.',
+    'The board is lit and the contestants are in place. Introductions, please: your name and your category!',
+    'Take a good look at them: in a few minutes, they won’t be speaking to each other. Contestants, introduce yourselves!'
+  ],[
+    'Your category: good news or disaster?',
+    'On a scale of one to ten, how bad a loser are you?',
+    'Your strategy tonight: attack everyone, or keep your head down in your corner?',
+    'If you win tonight, who are you dedicating it to?',
+    'Once everyone has been introduced, start the draw: fate picks the first attacker.'
+  ]],
+  // Specialists (story 9.1): {spec} = “Léa on “Animals” and Dad on “Acronyms””.
+  specialistes:[[
+    'And tonight we have specialists: {spec}. Attacking them on home turf takes courage… or madness!',
+    'Careful, there are experts on the board: {spec}. Don’t take them on in their own category without thinking!',
+    'Our specialists have been revising, apparently: {spec}. Who’s brave enough to go after them?'
+  ]],
+  tirage:[[
+    'Fate will now choose our next player… Here comes the draw…',
+    'Fate knows what it’s doing. Sometimes.'
+  ],[
+    'Who’ll be next to attack? Place your bets!'
+  ]],
+  sacre:[[
+    'Ladies and gentlemen, the board has a champion! {win}, you are the winner of Sur le carreau! A speech? An apology to your victims?'
+  ],[
+    'Thank you to our contestants, thank you to our referee, and thank you to our audience. Rematch in five minutes for anyone with a score to settle!'
+  ]]
+},
+"anim.type":{
+  photo:['A photo is about to appear. You know it, you say it. Eyes peeled.'],
+  emoji:['Little pictures, and you have to decode them. Anyone who texts in emojis all day has the edge. Or not.'],
+  trous:['Some letters have gone missing. Make sure your brain doesn’t.'],
+  indices:['Several clues on screen, just one answer. Time to play detective.'],
+  melange:['The letters have been out all night and they’ve come home in a right muddle. Put them back in order.'],
+  envers:['A famous title, but every word has been swapped for its opposite. “Front from the Past”… Back to the Future! Over to you.'],
+  // {consigne}: the category’s instruction (or the type’s), lower case, with its full stop (“name the baby.”).
+  assoc:['A word is about to appear, and the rule is simple: {consigne} No time to think!'],
+  silhouette:['A shape is about to appear: it’s a country, seen from above, with no name on it. Can you tell which one?']
+},
+"anim.script":[
+  ['How to use it',[
+    ['p','Lines to pick from, not to read word for word. The “To say” box on the control suggests two at each step, with the real names; here is the whole script.']]],
+  ['1. The opening',[
+    ['p','The funky version, during or just after the intro:'],
+    ['q','Ladies and gentlemen, boys and girls, bad losers and very bad losers… good evening and welcome to the most ruthless show in the living room: Sur le carreau!'],
+    ['q','Tonight, [number] contestants will fight over this board. Everyone starts with a single tile, and every tile hides a category. Your tile is your home, your kingdom, your specialist subject. But be warned: by the end of the evening, there can be only one. One player to rule the whole board!'],
+    ['q','The rest? Swept off the tiles. (Pause. Wait for the laugh, or don’t.)'],
+    ['q','Keeping order tonight, our referee, [referee’s name]: incorruptible, impartial, and open only to bribes in chocolate. Their phone is the law. If the referee says “Correct”, it’s correct. If the referee says “Pass”… there’s no arguing.'],
+    ['q','So, are you ready? I can’t hear you. ARE YOU READY? Then… let’s play Sur le carreau!'],
+    ['p','The serious version, shorter:'],
+    ['q','Good evening, everyone. [Number] contestants, [number] tiles, [number] categories. One rule: answer faster than your opponent. One goal: conquer the whole board. Last one standing wins. Contestants, take your places.']]],
+  ['2. The rules, as the host says them',[
+    ['p','While the “How to play” cards are on screen, or just before the first game.'],
+    ['q','It’s very simple. Everyone has a tile and a category.'],
+    ['q','When it’s your turn, you attack a neighbour: a tile that touches yours, side by side, not diagonally. And here’s the catch: you play in the category of the person you attack. Fancy your little sister’s tile? You’ll have to beat her on her own ground.'],
+    ['q','The duel: you each have 40 seconds. A picture or a word appears, and the first player answers out loud. Correct? Control passes to the other player, and now their clock is running. Stuck? Say “Pass”: we show you the answer, but it costs you 3 seconds. Whoever’s clock hits zero is out.'],
+    ['q','The winner takes all the loser’s tiles. Then they choose: attack again, or go back to the tiles and let fate pick the next player.'],
+    ['q','And finally, the golden tile: win three duels in a row and you earn 5 bonus seconds, to use whenever you like in a later duel. But if you go back to the tiles, your streak starts again from zero. Are you a saver or a spender?']]],
+  ['3. Introducing the contestants',[
+    ['q','On the top-left tile, it’s [name], and their category is [category]. [Name], a simple question: on a scale of one to ten, how bad a loser are you?'],
+    ['p','Ice-breakers to pick from:'],
+    ['ul',['Your strategy tonight: attack everyone, or keep your head down in your corner?','Who in this room would you most like to knock out first? You’re allowed to lie.','Your category is [category]: good news or disaster?','If you win tonight, who are you dedicating it to?','Can we hear your victory cry now, just to get us in the mood?','What’s your hidden superpower: a memory like an elephant, the speed of a cheetah, or world-class cheek?','(For a child) Have you ever beaten your mum or dad at a game? Is it going to happen again tonight?','(For a grown-up) Feeling the pressure against [child], who’s been revising all week?']],
+    ['p','If the referee has given out categories (“Players and specialities”):'],
+    ['q','And tonight we have specialists: [name] on [category], [name] on [category]. Attacking them on home turf takes courage… or madness!'],
+    ['q','Thank you all. You seem lovely. In ten minutes, you won’t be speaking to each other.'],
+    ['p','The board stays lit and waits: once everyone has been introduced, the referee presses “Start the draw” and fate picks the first attacker.']]],
+  ['4. Before each duel',[
+    ['q','[Name], over to you. Your neighbours are [A], [B] and [C]. Take a good look… Which one looks the most nervous?'],
+    ['ul',['No rush, have a think… but not too long.','[A] is doing puppy-dog eyes. Is it working on you?','Careful, you’re attacking [B] in [category]. Do you even know what [category] is?','Personal grudge or clever tactics? We want to know.']],
+    ['p','Once the choice is made, to the defender:'],
+    ['q','[B], you’re under attack on home turf, in your own category. Any words for your opponent?'],
+    ['p','The referee reads out the instruction on screen (“Announce: …”), then:'],
+    ['q','Duel! [A] against [B], in [category]. Forty seconds each. And [A] goes first. Quiet, please… Three… two… one…'],
+    ['p','Depending on the type of category:'],
+    ['ul',['Photos: “A photo is about to appear. You know it, you say it. Eyes peeled.”','Pictures: “Little pictures, and you have to decode them. Anyone who texts in emojis all day has the edge. Or not.”','Missing letters: “Some letters have gone missing. Make sure your brain doesn’t.”','Clues: “Several clues on screen, just one answer. Time to play detective.”','Scrambled letters: “The letters have been out all night and they’ve come home in a right muddle. Put them back in order.”','Opposite titles: “A famous title, but every word has been swapped for its opposite. ‘Front from the Past’… Back to the Future! Over to you.”','Word association: “A word is about to appear, and the rule is simple: name the baby (or the opposite, the capital… depending on the category). No time to think!”','Silhouette: “A shape is about to appear: it’s a country, seen from above, with no name on it. Can you tell which one?”']]]],
+  ['5. During the duel',[
+    ['p','Say little (the players need to hear and think), but react fast.'],
+    ['ul',['A run of correct answers: “It’s quick, it’s very quick!”, “Ping, pong, ping, pong!”, “They’re on fire tonight!”','On a “Pass”: “Ooh, three seconds gone…”, “No shame in passing. Well, a little.”','Clock in the red: “It’s going red, it’s getting hot!”, “Five seconds… can you hear it ticking?”','The level goes up: “Up a level! The warm-up is over.”, “Now it starts to sting.”']]]],
+  ['6. After the duel',[
+    ['q','And it’s [A] who takes it! [A] takes all of [B]’s tiles. Watch the wave on the board… That territory is yours! How are you feeling?'],
+    ['ul',['A masterclass. Nothing more to say.','How long did you have left, two seconds? That’s what we call winning on nerve.','Your territory is growing… Your neighbours are starting to sweat.']],
+    ['p','For the loser, always kindly:'],
+    ['q','[B], that’s the end of the road for you tonight. But you leave with your head held high. Any last words?'],
+    ['ul',['You’re out, but you still have a vital job: official supporter. Pick your side.','A huge round of applause for [B]!','(For a child) You were really brave. Next game, you win, deal?']],
+    ['p','Attack or go back to the tiles:'],
+    ['q','[A], the big question: do you keep going while you’re on a roll, or go back to the tiles and let fate decide?']]],
+  ['7. The golden tile',[
+    ['q','Stop everything! [Name] has just won three duels in a row… and lands the golden tile! Five bonus seconds, to use whenever they like. Look at that territory: it’s glowing!'],
+    ['ul',['Are you saving it for later, or using it straight away?','Everyone wants your golden tile. Keep an eye on your neighbours.','When they use it: “Out comes the secret weapon! Forty-five seconds instead of forty!”','If they are knocked out holding it: “Oh no… the golden tile goes with them. What a waste.”']]]],
+  ['8. The final duel and the win',[
+    ['q','This is it. Only two contestants left on the board: [A] and [C]. Everything you see on that screen goes to one of them. Is everybody sitting comfortably? Still awake? Then… the final duel!'],
+    ['q','Ladies and gentlemen, the board has a champion! [Name], you are the winner of Sur le carreau! The whole board is yours! A speech? Some thank-yous? An apology to your victims?']]],
+  ['9. Little scenes',[
+    ['p','Child against parent:'],
+    ['q','[Child], you can attack Dad or [name]. Who do you choose? — Dad! — Ooh, a family feud! Dad, feeling confident? — Very confident. — He’s very confident. We’ll make a note of that. Let’s talk again in forty seconds. (If the child wins) Dad, you were “very confident”. Would you like to rephrase that?'],
+    ['p','The category nobody knows:'],
+    ['q','You’re attacking [B] in Musical instruments. Do you play anything? — The recorder, in Year 4. — The recorder, in Year 4. The board has seen more impressive starts to a career. Shall we?'],
+    ['p','The photo finish:'],
+    ['q','Three seconds against four! Nobody breathe! (They pass and lose) Ohhh! Beaten by a single second. But it was beautiful.'],
+    ['p','The protest:'],
+    ['q','But I said the right answer! — Let’s go to the referee. Your decision? — The decision stands. — On Sur le carreau, the referee is always right, and when they’re wrong, they’re still right. Next duel!']]],
+  ['10. Games between duels',[
+    ['ul',['The audience prediction: before each duel, those who are out vote with a show of hands. The best forecaster earns the title of “Mystic of the Tiles”.','The fighting talk: each player says one line to intimidate their opponent, nothing nasty. The audience applauds the best one.','The guest commentator: someone who is out commentates on the next duel like a football match, in a whisper.','The Pass master: count everyone’s “Pass”; an honorary title at the end.','The audience question: someone who is out asks a bonus question out loud (it doesn’t count).','The one-minute portrait: ask whoever has just conquered a big territory what they’ll call their kingdom.']]]],
+  ['11. Handy one-liners',[
+    ['ul',['On Sur le carreau, we don’t cry. Or only quietly.','Territory: you win it, you lose it, you win it back.','Somebody else’s category always looks harder than your own.','The clock never lies.','You’ve got control… and the nerves that come with it.','Fate knows what it’s doing. Sometimes.','We applaud courage, we applaud talent, and we applaud when nobody quite knows what just happened.']]]],
+  ['12. The close',[
+    ['q','That’s the end of this game of Sur le carreau. Thank you to our contestants, thank you to our referee, and thank you to our audience, who shouted just the right amount. Rematch in five minutes for anyone with a score to settle! Goodnight, everybody… and see you on the tiles!']]]
+],
 "son.couper":"Mute the game sounds",
 "son.activer":"Turn on the game sounds",
 "son.actives":"Game sounds: on",

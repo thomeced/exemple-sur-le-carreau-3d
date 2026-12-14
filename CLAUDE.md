@@ -45,8 +45,8 @@ Jeu web de salon inspiré de The Floor : duels de catégories sur une grille de 
 - TV Samsung : mode allégé automatique (`LITE` ; `?lite=1` en secours, mémorisé).
 
 ## Points ouverts
-- **À tester en vrai** (`docs/test-reel.md`) : liaison sur le même wifi après la story 2.11 (A4.5) ; sur la TV : intro, son bloqué et bruitages, transitions, nouveaux types (A1.x, A3.x) ; en soirée : aide à l'animation, spécialistes en 4×4, ton des répliques Pro et des textes anglais, niveaux anglais.
-- **Epic E13** (`plans/epic-13-edition-anglaise.md`) : reste 13.8 (animateur en anglais : répliques encore en français) puis 13.9 (nom et logo, facultative). Test avec la famille anglaise abandonné.
+- **À tester en vrai** (`docs/test-reel.md`) : liaison sur le même wifi après la story 2.11 (A4.5) ; sur la TV : intro, son bloqué et bruitages, transitions, nouveaux types (A1.x, A3.x) ; en soirée : aide à l'animation, spécialistes en 4×4, ton des répliques Pro, des textes et des répliques anglais, niveaux anglais.
+- **Epic E13** (`plans/epic-13-edition-anglaise.md`) : 13.8 (animateur en anglais, répliques adaptées, dans la langue de l'écran même sur une régie en français) faite ; reste 13.9 (nom et logo, facultative). Test avec la famille anglaise abandonné.
 - **Epic E11** : 11.1 (test du wifi du bureau, Ced) pas faite.
 - Limites connues : pas de sauvegarde de partie (un rechargement la perd) ; codes à 4 caractères devinables ; PeerJS et relais TURN publics sans garantie ; 4G + wifi ne marche pas.
 
