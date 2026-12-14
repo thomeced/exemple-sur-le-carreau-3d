@@ -154,7 +154,7 @@ Idée de Ced du 9 décembre 2026, cadrée le 14/12 (plan `plans/epic-13-edition-
 | Story | Titre | Dépend de | Statut |
 |---|---|---|---|
 | 13.1 | Décisions de cadrage (Ced) | — | Faite (14/12) |
-| [13.2](13.2-textes-interface.md) | Textes de l'interface regroupés dans `js/textes.js` (français seulement, comportement identique) | — | En revue |
+| [13.2](13.2-textes-interface.md) | Textes de l'interface regroupés dans `js/textes.js` (français seulement, comportement identique) | — | En revue (PR #85) |
 | 13.3 | Moteur de langue (écran, régie, `?lang=`, catalogue par langue) | 13.2 | Brouillon |
 | 13.4 | Interface en anglais (`TXT.en`) | 13.3 | Brouillon |
 | 13.5 | Contenu, lot 1 (20 catégories) | 13.3 | Brouillon |
