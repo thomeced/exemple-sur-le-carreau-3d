@@ -341,7 +341,7 @@ function packRender(){
   document.querySelectorAll('[data-pk]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.pk===PACK?'true':'false');b.disabled=!libre||seulFr&&b.dataset.pk==='pro'});
   document.querySelectorAll('[data-pkmsg]').forEach(m=>{m.hidden=(libre&&!seulFr)||isArb&&!GS;const t=libre?T('langue.pro'):T('edition.apres');if(m.textContent!==t)m.textContent=t});
   langueRender();
-  document.querySelectorAll('.pkbadge').forEach(b=>b.hidden=PACK!=='pro');
+  document.querySelectorAll('.pkbadge:not(.hsub)').forEach(b=>b.hidden=PACK!=='pro');
   document.documentElement.dataset.pack=PACK;
 }
 // Écran du jeu : choix sur l'écran ou demandé par la régie. Renvoie true si l'édition est (déjà) celle demandée.
@@ -364,6 +364,8 @@ function langueRender(){
   document.querySelectorAll('[data-lg]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.lg===LANGC?'true':'false');b.disabled=!libre||pro&&b.dataset.lg!=='fr'});
   document.querySelectorAll('[data-lgmsg]').forEach(m=>{m.hidden=(libre&&!pro)||isArb&&!GS;const t=libre?T('langue.pro'):T('langue.apres');if(m.textContent!==t)m.textContent=t});
   document.querySelectorAll('[data-rl]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rl===REG_LANGUE?'true':'false'));
+  // Sous-titre du logo (story 13.4) : seulement s'il existe dans la langue (« the category duel game » en anglais) ; jamais avec le badge Pro.
+  document.querySelectorAll('.hsub').forEach(e=>e.hidden=!T('accueil.soustitre')||PACK==='pro');
 }
 // Écran du jeu : choix sur l'écran ou demandé par la régie. Renvoie true si la langue est (déjà) celle demandée.
 function langueChoisir(l){
