@@ -651,7 +651,7 @@ en:{
 "type.silhouette.consigne":"Name the country.",
 "nom":"On the Tiles",
 "badge.pro":"Pro edition",
-"accueil.soustitre":"the category duel game",
+"accueil.soustitre":"", // vide depuis le logo « On the Tiles » (story 13.9) : le nom anglais suffit
 "accueil.scan":"Scan with your phone to take control",
 "accueil.code":"Code",
 "accueil.code.aria":"Screen code",

@@ -155,7 +155,7 @@ html.lite #gboard svg.gtrace .gneon,html.lite #gboard svg.gtrace .gbed{stroke-da
 .gseclair{position:absolute;inset:0;background:#fff;opacity:0}
 .gsacrec{position:absolute;left:50%;top:50%;width:min(68vw,1300px);height:min(70vh,760px);margin:0;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,.6vw,12px);text-align:center;box-sizing:border-box;padding:2% 4%;opacity:0;transform-origin:50% 50%}
 .gsacrec.fondu{transition:opacity .6s ease}
-.gslogo{width:min(24vw,460px);height:auto}
+.gslogo{width:min(19.2vw,368px);height:auto}
 .gsacrec .dcup{width:clamp(60px,5.7vw,110px)}
 /* Nom du vainqueur : overflow:hidden (points de suspension) coupait le halo en rectangle et le bas des g, p, y.
    La marge intérieure de .3em (environ 50 px en 1920) laisse la place au halo de 40 px et aux jambages ;
@@ -166,7 +166,7 @@ html.lite .gsn{text-shadow:none}
 .gsfl{fill:#fff;opacity:0;pointer-events:none}
 .gsfl.on{animation:gsfl 500ms ease-out}
 @keyframes gsfl{from{opacity:var(--a,.8)}to{opacity:0}}
-.gmid{position:fixed;left:50%;top:50%;width:min(43vw,820px);height:auto;translate:-50% -50%;z-index:61;opacity:0;transform:scale(.85);transition:opacity 1s,transform 1.2s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.gmid{position:fixed;left:50%;top:50%;width:min(34.4vw,656px);height:auto;translate:-50% -50%;z-index:61;opacity:0;transform:scale(.85);transition:opacity 1s,transform 1.2s cubic-bezier(.2,.7,.2,1);pointer-events:none}
 .gmid.on{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.gmid{transform:none;transition:opacity .3s}}
 /* Retour au plateau (story 7.2, docs/ux.md §6.2) : barre dorée de 4 s sous « NOM remporte le duel ! », puis le duel,
@@ -242,10 +242,10 @@ a.btnlink:focus-visible{outline:3px solid var(--p1);outline-offset:2px}
    L'accueil prend toute la largeur (le reste du jeu garde la colonne de main). */
 #home{--hw:min(calc(100vw - 48px),1760px);width:var(--hw);margin-left:calc(50% - var(--hw)/2);text-align:center;
   display:flex;flex-direction:column;align-items:center;gap:clamp(10px,.9vw,20px);min-height:calc(100vh - 52px)}
-.hlogo{margin:0;line-height:0;text-shadow:none}
-.hlogo img{display:block;width:min(39vw,51vh,750px);height:auto;filter:drop-shadow(0 0 2vw rgba(255,197,61,.35))}
+.hlogo{margin:0;line-height:0;text-shadow:none} /* logos en 2:1 (1000×500) depuis le 14/12 : largeurs × 0,8 pour garder la même hauteur */
+.hlogo img{display:block;width:min(31.2vw,40.8vh,600px);height:auto;filter:drop-shadow(0 0 2vw rgba(255,197,61,.35))}
 html.lite .hlogo img{filter:none}
-#home.hp .hlogo img{width:min(23vw,30vh,440px)} /* story 13.3 : place pour la bascule de langue */
+#home.hp .hlogo img{width:min(18.4vw,24vh,352px)} /* story 13.3 : place pour la bascule de langue */
 /* Cadre « grand écran » : bord doré, liseré bleu nuit, halo bleu (sans flou en mode allégé). */
 .gscreen{background:radial-gradient(ellipse at 50% 30%,#2353E0,#0B1F8A 70%);border:clamp(3px,.31vw,6px) solid #F2C44E;border-radius:clamp(10px,.94vw,18px);
   box-shadow:0 0 0 clamp(5px,.52vw,10px) #071340,0 0 0 clamp(7px,.73vw,14px) rgba(242,196,78,.5),0 0 6vw rgba(80,130,255,.55)}
@@ -396,7 +396,7 @@ html.slc-serieux .dstage::before,html.slc-serieux .dstage::after{display:none}
 .dgold:empty{display:none}
 /* Attente du départ : le logo seul, centré. */
 .dwait{flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,1.4vw,28px);text-align:center;height:100%;width:100%}
-.dlogo{width:min(31vw,62vh,600px);height:auto;filter:drop-shadow(0 0 2vw rgba(255,197,61,.4))}
+.dlogo{width:min(24.8vw,49.6vh,480px);height:auto;filter:drop-shadow(0 0 2vw rgba(255,197,61,.4))}
 html.lite .dlogo{filter:none}
 /* Attente épurée (Ced, 28/11) : le logo seul ; qui contre qui, consigne, état de la régie et boutons sont sur le téléphone.
    #wait reste dans le code (« Démarrer le duel » de l'écran, commandes de la régie) mais n'est plus affiché. */
@@ -500,7 +500,7 @@ body:has(#grid:not([hidden])) .arbadge.on{display:none}
 
 /* ---------- Régie refaite (story 5.4, docs/ux.md §5.6) ---------- */
 .rtop{display:flex;align-items:center;gap:8px;margin:0 0 10px;position:relative}
-.rlogo{width:90px;height:auto;flex:0 0 auto}
+.rlogo{width:72px;height:auto;flex:0 0 auto}
 .rpill{flex:1 1 auto;display:flex;justify-content:center;margin:0}
 .rpill:empty{visibility:hidden}
 #rscreen{text-align:center;margin:0;font:600 .9rem/1 var(--disp);opacity:1}

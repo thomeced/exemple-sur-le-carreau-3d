@@ -116,7 +116,7 @@
   const FOND=12.2,SC=.0123,HOST_Z=8,FOCALE=1.1,XM=9.5;
   const CANDS=[ // [X, Z, taille], sur les carreaux, en quinconce de part et d'autre de l'allée
     [-1,2,1.82],[2,2,1.8],[1,3,1.72],[-2,3,1.85],[-1,4,1.78],[2,4,1.7],[1,5,1.84],[-2,5,1.76],[-1,6,1.7],[2,6,1.8],[1,7,1.75],[-2,7,1.82]];
-  const LOGO_Y=(512-327)*SC,LOGO_W=4.4; // logo au centre de l'écran du plateau
+  const LOGO_Y=(512-327)*SC,LOGO_W=3.52; // logo au centre de l'écran du plateau (2:1 : 3,52 m × 1,76 m, même hauteur qu'avant)
   /* Temps, calés sur les coups du générique (generique.mp3, repérés par analyse du fichier) : silence jusqu'à 1,5 s,
      coup d'entrée à 1,56 s, un coup par seconde de 2 à 10 s (relances à 5,43 et 9,43 s), accents à 10,81 et 11,81 s,
      roulement de 13,06 à 13,8 s, pause de 14 à 15,5 s, relance à 15,56 s, coup final à 16,06 s, puis échos toutes les
@@ -211,7 +211,7 @@
     const lc=P3(0,LOGO_Y,FOND),lw=LOGO_W*F/lc[2],pre=smooth(on(t,LOGO_T,1.5));
     const lo=reduce?1:Math.max(t<HIT?.42*pre:0,cl((t-HIT)/.12));let ls=t>HIT&&!reduce?1+.12*Math.exp(-(t-HIT)*6):(reduce?1:.94+.06*pre);if(t>HIT+.3)ls*=1+.05*pu;
     const lk=lw/100*ls;
-    S.logo.style.transform='translate3d('+(lc[0]-50*lk).toFixed(1)+'px,'+(lc[1]-20*lk).toFixed(1)+'px,0) scale('+lk.toFixed(4)+')';S.logo.style.opacity=lo;
+    S.logo.style.transform='translate3d('+(lc[0]-50*lk).toFixed(1)+'px,'+(lc[1]-25*lk).toFixed(1)+'px,0) scale('+lk.toFixed(4)+')';S.logo.style.opacity=lo;
     const fo=t>HIT&&!reduce?Math.max(.9*Math.exp(-(t-HIT)*3.5),.32*pu):0,fk=lw*1.9/100;
     S.flash.style.transform='translate3d('+(lc[0]-50*fk).toFixed(1)+'px,'+(lc[1]-50*fk).toFixed(1)+'px,0) scale('+fk.toFixed(4)+')';S.flash.style.opacity=fo.toFixed(3);
     // Personnes
