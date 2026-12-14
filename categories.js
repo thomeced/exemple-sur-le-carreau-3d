@@ -25,6 +25,8 @@
  *     dans son champ « consigne » : { label: "Le petit de l'animal", type: "assoc", consigne: "Donnez le nom du petit", items: […] }.
  *   - "silhouette" (story 8.4) : items: [["FRA", "France", 1], ["USA", "États-Unis|USA", 1]] (le code du pays dans
  *     SILHOUETTES de silhouettes.js, puis la réponse et ses variantes, et le niveau) ; un code sans forme est ignoré.
+ * Champ « affichage » (facultatif, story 11.4) : "touches" montre le stimulus d'une association en touches de clavier
+ *   (« Ctrl (⌘) + C », « Alt + Tab (⌘ + Tab) ») ; utilisé par « Raccourcis clavier » du pack Pro (packs/pro.js).
  * Champ « consigne » (facultatif, tous types) : ce que l'arbitre annonce pour cette catégorie, à la place de la consigne
  *   du type (« Annoncez : Association, donnez le nom du petit. »). Une consigne vide est ignorée.
  * Les catégories créées avec editeur.html restent dans le navigateur (voir perso.js), pas dans ce fichier.

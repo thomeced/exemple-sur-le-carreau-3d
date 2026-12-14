@@ -6,6 +6,8 @@
  *   - les marques sont autorisées (Jira, Excel, Teams…), décision de Ced du 09/12/2026.
  * Contenu rédigé et validé dans le projet claude.ai « The Floor Hess » (plans/epic-11-contenu/), versé ici :
  * les 16 catégories texte en stories 11.2 et 11.3, les 2 en photos en story 11.5.
+ * Champ « affichage » (story 11.4) : "touches" montre le stimulus d'une association en touches de clavier
+ *   (« Ctrl (⌘) + Maj + T », « Alt + Tab (⌘ + Tab) »).
  * Domaine : chaque catégorie a un domaine de DOMAINES_PRO dans DOM_CAT_PRO, en bas de ce fichier.
  * Humour sur des métiers et des situations, jamais sur des personnes (ni genre, ni âge, ni origine, ni collègue,
  * entreprise ou client identifiables).
@@ -530,6 +532,7 @@ const CATEGORIES_PRO = {
     label: "Raccourcis clavier",
     type: "assoc",
     consigne: "Que fait ce raccourci ?",
+    affichage: "touches",
     items: [
       ["Ctrl (⌘) + C", "copier", 1],
       ["Ctrl (⌘) + V", "coller", 1],
