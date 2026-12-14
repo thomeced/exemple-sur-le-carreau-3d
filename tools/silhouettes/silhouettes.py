@@ -22,10 +22,11 @@ Pour chaque pays de liste.txt :
 5. chemin SVG « d » (à remplir avec fill-rule="evenodd") et ratio = largeur / hauteur.
 
 Sorties : silhouettes.js à la racine (const SILHOUETTES={code:{d, ratio}} et SILHOUETTES_PAYS, les éléments de la
-catégorie « Pays en silhouette » ; à ne pas modifier à la main) et
+catégorie « Pays en silhouette », et SILHOUETTES_PAYS_EN, ceux de « Countries in silhouette » d'après le champ « en: »,
+story 13.5 ; à ne pas modifier à la main) et
 tools/silhouettes/planche.html (planche de contrôle à ouvrir dans un navigateur, non versionnée).
 """
-import json, math, os, sys, urllib.request
+import json, math, os, re, sys, urllib.request
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.dirname(os.path.dirname(ICI))
@@ -47,13 +48,23 @@ def lire_liste():
         if not ligne or ligne.startswith('#'):
             continue
         champs = [c.strip() for c in ligne.split(';')]
-        if len(champs) not in (3, 4):
-            sys.exit(f'liste.txt, ligne {n} : 3 ou 4 champs attendus')
+        # Champ anglais facultatif (story 13.5) : « en: réponses », avec « (niveau N) » à la fin s'il diffère.
+        en = [c for c in champs[3:] if c.startswith('en:')]
+        champs = [c for c in champs if not c.startswith('en:')]
+        if len(champs) not in (3, 4) or len(en) > 1:
+            sys.exit(f'liste.txt, ligne {n} : 3 ou 4 champs attendus, et un seul champ « en: »')
         code, rep, niv = champs[:3]
         cadre = [float(x) for x in champs[3].split()] if len(champs) == 4 else None
         if cadre and len(cadre) != 4:
             sys.exit(f'liste.txt, ligne {n} : cadre « ouest sud est nord » attendu')
-        pays.append({'code': code, 'rep': rep, 'nom': rep.split('|')[0], 'niv': int(niv), 'cadre': cadre})
+        p = {'code': code, 'rep': rep, 'nom': rep.split('|')[0], 'niv': int(niv), 'cadre': cadre}
+        if en:
+            m = re.fullmatch(r'en:\s*(.+?)(?:\s*\(niveau ([1-5])\))?', en[0])
+            if not m:
+                sys.exit(f'liste.txt, ligne {n} : champ « en: réponses (niveau N) » mal formé')
+            p['en'] = m.group(1)
+            p['niv_en'] = int(m.group(2) or niv)
+        pays.append(p)
     return pays
 
 
@@ -199,9 +210,18 @@ def main():
           '/* Éléments de la catégorie « Pays en silhouette » (story 8.4, lue par categories.js) : [code, réponses, niveau]. */\n'
           'const SILHOUETTES_PAYS = [\n' +
           ',\n'.join('  ' + json.dumps([p['code'], p['rep'], p['niv']], ensure_ascii=False) for p in pays) + '\n];\n')
+    anglais = [p for p in pays if 'en' in p]
+    if anglais:
+        js += ('/* Éléments de « Countries in silhouette » (story 13.5, édition anglaise, lue par langues/en.js) : mêmes formes,\n'
+               '   réponses et niveaux du champ « en: » de liste.txt. */\n'
+               'const SILHOUETTES_PAYS_EN = [\n' +
+               ',\n'.join('  ' + json.dumps([p['code'], p['en'], p['niv_en']], ensure_ascii=False) for p in anglais) + '\n];\n')
     octets = len(js.encode('utf-8'))
     par_niv = {n: sum(1 for p in pays if p['niv'] == n) for n in range(1, 6)}
     print(f'{len(formes)} pays, par niveau {par_niv}, {octets / 1000:.0f} Ko (maximum {MAX_OCTETS // 1000} Ko)')
+    if anglais:
+        par_niv_en = {n: sum(1 for p in anglais if p['niv_en'] == n) for n in range(1, 6)}
+        print(f'En anglais : {len(anglais)} pays, par niveau {par_niv_en}')
     if octets > MAX_OCTETS:
         sys.exit('silhouettes.js trop lourd')
     if verifier:

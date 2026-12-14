@@ -14,7 +14,9 @@
    - spécialités retenues par langue ; configuration refusée si la régie n'est pas sur la langue de l'écran, ou si une
      catégorie d'une autre langue y figure (« Catégorie absente de la langue « English » ») ;
    - duel simple en anglais lancé depuis la régie : consigne de la catégorie anglaise ; changement de langue refusé
-     pendant la partie (bascules grisées, commande ignorée).
+     pendant la partie (bascules grisées, commande ignorée) ;
+   - chaque catégorie anglaise (langues/en.js) se prépare en duel simple, et chacun de ses éléments s'affiche (texte,
+     tuiles ou silhouette) ; les lettres mélangées changent bien de place, les titres à l'envers sont entre guillemets anglais “…” (story 13.5).
    Le test échoue à la moindre erreur JavaScript ou console.error. */
 const {lancer,ouvrirEcranEtRegie,pause,etape}=require('./serveur.js');
 const attendu=(ok,msg)=>{if(!ok)throw new Error(msg)};
@@ -110,6 +112,27 @@ lancer('langue',async env=>{
   attendu(await autre.evaluate(()=>LANGC==='en'&&document.documentElement.lang==='en'),'?lang=en');
   await autre.goto(env.url+'index.html?mode=serieux');
   attendu(await autre.evaluate(()=>LANGC==='en'),'Langue retenue perdue au rechargement');
+
+  etape('chaque catégorie anglaise se joue en duel simple et chaque élément s’affiche (story 13.5)');
+  const joues=await autre.evaluate(()=>{
+    const ko=[],P=SLC_PERSO,el=document.createElement('div');el.style.width='900px';document.body.appendChild(el);
+    for(const k of catalogue('famille','en')){
+      const e=applyCfg({mode:'duel',langue:'en',pack:'famille',names:['Ann','Tom'],cat:k});
+      if(e||!S||S.cat!==DATA[k].label||!S.cur){ko.push(k+' : '+(e||'duel non préparé'));toPrep();continue}
+      for(const it of S.src){
+        const t=S.type,mot=t==='melange'?P.melange(it[1],it[2]):'';
+        const disp=t==='melange'?mot:t==='envers'?it[3].env:t==='assoc'?it[3].aso:t==='silhouette'?it[3].sil:it[0];
+        paintCard(el,t,disp,null,S.consigne||TYPES[t].consigne,S.affichage);
+        if(!el.textContent.trim()&&!el.querySelector('svg path'))ko.push(k+' : '+it[0]+' vide à l’écran');
+        if(t==='melange'&&mot===it[1].toUpperCase())ko.push(k+' : '+it[1]+' pas mélangé');
+        if(t==='envers'&&!/^“.+”$/.test(el.textContent))ko.push(k+' : guillemets '+el.textContent);
+      }
+      toPrep();
+    }
+    el.remove();
+    return ko;
+  });
+  attendu(!joues.length,'Catégories anglaises injouables : '+joues.join(' ; '));
 
   etape('en Pro, English refusé');
   await autre.goto(env.url+'index.html?mode=serieux&lang=fr&pack=pro');

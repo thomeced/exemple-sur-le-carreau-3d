@@ -6,12 +6,13 @@
    Charge le jeu dans le navigateur, pour vérifier les catégories avec la vraie validation (normItem, addCats). Vérifie :
    - aucun élément ignoré au chargement (format invalide, doublon) : avertissements de la console ;
    - chaque catégorie de categories.js et de photos.js a un domaine de DOMAINES dans DOM_CAT, et DOM_CAT ne cite
-     aucune catégorie inexistante ;
+     aucune catégorie inexistante ; de même pour le pack Pro (DOM_CAT_PRO) et les catégories anglaises (DOM_CAT_EN,
+     langues/en.js, story 13.5) ;
    - quantités face aux objectifs d'E4 : types texte 60 éléments (12 par niveau), photos, emojis et « Le petit de l'animal » 40 (8 par niveau) ;
      affichées seulement, sauf avec --strict ;
    - masquage du mot à trous : part de lettres cachées croissante du niveau 1 au niveau 5 (story 4.2) ;
    - tirage équilibré (ptirer, pdraw, pfill) : en 2×2, 3×3 et 4×4, sur 300 tirages chacun, chaque domaine apparaît
-     autant de fois que les autres, à une près. */
+     autant de fois que les autres, à une près ; en anglais, seulement les tailles que le catalogue anglais remplit. */
 const {lancer,etape}=require('./serveur.js');
 const attendu=(ok,msg)=>{if(!ok)throw new Error(msg)};
 const STRICT=process.argv.includes('--strict');
@@ -28,20 +29,25 @@ lancer('contenu',async env=>{
 
   etape('domaines');
   const dom=await jeu.evaluate(()=>{
-    const cles=catalogue('famille').filter(k=>!DATA[k].perso),pro=catalogue('pro');
+    const cles=catalogue('famille','fr').filter(k=>!DATA[k].perso),pro=catalogue('pro','fr'),en=catalogue('famille','en');
     return {
-      sans:cles.filter(k=>domaineDe(k)==='autre'||!own(DOM_CAT,k)).concat(pro.filter(k=>domaineDe(k)==='autre'||!own(DOM_CAT_PRO,k))),
-      inconnues:Object.keys(DOM_CAT).filter(k=>!cles.includes(k)).concat(Object.keys(DOM_CAT_PRO).filter(k=>!pro.includes(k))),
-      invalides:Object.entries(DOM_CAT).filter(([k,d])=>!DOMAINES[d]).concat(Object.entries(DOM_CAT_PRO).filter(([k,d])=>!DOMAINES_PRO[d])).map(([k,d])=>k+' → '+d),
+      sans:cles.filter(k=>domaineDe(k)==='autre'||!own(DOM_CAT,k)).concat(pro.filter(k=>domaineDe(k)==='autre'||!own(DOM_CAT_PRO,k)),
+        en.filter(k=>domaineDe(k)==='autre'||!own(DOM_CAT_EN,k))),
+      inconnues:Object.keys(DOM_CAT).filter(k=>!cles.includes(k)).concat(Object.keys(DOM_CAT_PRO).filter(k=>!pro.includes(k)),
+        Object.keys(DOM_CAT_EN).filter(k=>!en.includes(k))),
+      invalides:Object.entries(DOM_CAT).filter(([k,d])=>!DOMAINES[d]).concat(Object.entries(DOM_CAT_PRO).filter(([k,d])=>!DOMAINES_PRO[d]),
+        Object.entries(DOM_CAT_EN).filter(([k,d])=>!DOMAINES[d])).map(([k,d])=>k+' → '+d),
       parDom:Object.keys(DOMAINES).map(d=>[DOMAINES[d],cles.filter(k=>domaineDe(k)===d).length]),
-      parDomPro:Object.keys(DOMAINES_PRO).map(d=>[DOMAINES_PRO[d],pro.filter(k=>domaineDe(k)===d).length])
+      parDomPro:Object.keys(DOMAINES_PRO).map(d=>[DOMAINES_PRO[d],pro.filter(k=>domaineDe(k)===d).length]),
+      parDomEn:Object.keys(DOMAINES).map(d=>[DOMAINES[d],en.filter(k=>domaineDe(k)===d).length]).filter(([n,c])=>c),nEn:en.length
     };
   });
-  attendu(!dom.sans.length,'Catégories sans domaine dans DOM_CAT (ou DOM_CAT_PRO pour le pack Pro) : '+dom.sans.join(', '));
-  attendu(!dom.inconnues.length,'DOM_CAT ou DOM_CAT_PRO cite des catégories inexistantes ou d’une autre édition : '+dom.inconnues.join(', '));
-  attendu(!dom.invalides.length,'Domaines inconnus dans DOM_CAT ou DOM_CAT_PRO : '+dom.invalides.join(', '));
+  attendu(!dom.sans.length,'Catégories sans domaine dans DOM_CAT (DOM_CAT_PRO pour le pack Pro, DOM_CAT_EN en anglais) : '+dom.sans.join(', '));
+  attendu(!dom.inconnues.length,'DOM_CAT, DOM_CAT_PRO ou DOM_CAT_EN cite des catégories inexistantes ou d’une autre édition ou langue : '+dom.inconnues.join(', '));
+  attendu(!dom.invalides.length,'Domaines inconnus dans DOM_CAT, DOM_CAT_PRO ou DOM_CAT_EN : '+dom.invalides.join(', '));
   console.log('Catégories par domaine : '+dom.parDom.map(([n,c])=>n+' '+c).join(' · '));
   console.log('Édition Pro (packs/pro.js), par domaine : '+dom.parDomPro.map(([n,c])=>n+' '+c).join(' · '));
+  console.log('En anglais (langues/en.js), '+dom.nEn+' catégories, par domaine : '+dom.parDomEn.map(([n,c])=>n+' '+c).join(' · '));
 
   etape('quantités');
   // Famille et pack Pro (story 11.2) : mêmes objectifs (texte 60, photo et emoji 40) ; les exceptions du pack à 40 viendront avec la story 11.3.
@@ -50,7 +56,7 @@ lancer('contenu',async env=>{
     // Pack Pro (story 11.3) : visio, raccourcis et extensions visent aussi 40 (plan E11 : 60 aurait forcé des éléments artificiels).
     const d=DATA[k],img=d.type==='photo'||d.type==='emoji'||['aso_petits','pro_visio','pro_raccourcis','pro_extensions'].includes(k),obj=img?40:60,parNiv=img?8:12;
     const niv=LVLS.map(l=>d.items.filter(it=>it[2]===l).length);
-    return {k,label:(d.pack==='pro'?'[Pro] ':'')+d.label,type:d.type,n:d.items.length,niv,obj,parNiv,ok:d.items.length>=obj&&niv.every(x=>x>=parNiv)};
+    return {k,label:(d.pack==='pro'?'[Pro] ':'')+(d.langue==='en'?'[EN] ':'')+d.label,type:d.type,n:d.items.length,niv,obj,parNiv,ok:d.items.length>=obj&&niv.every(x=>x>=parNiv)};
   }));
   const manque=qte.filter(c=>!c.ok);
   console.log('Quantités (objectif : texte 60, 12 par niveau ; photo, emoji, « Le petit de l’animal », visio, raccourcis et extensions 40, 8 par niveau) : '+(qte.length-manque.length)+'/'+qte.length+' catégories à l’objectif');
@@ -68,27 +74,32 @@ lancer('contenu',async env=>{
       const max=Math.max(...[...doms].map(d=>c[d]||0));
       if([...doms].some(d=>(c[d]||0)<max-1&&(c[d]||0)<dispo[d]))ecarts.push(quoi+' : '+JSON.stringify(c));
     };
-    const D=new Set(catalogue('famille').map(domaineDe)).size,DP=new Set(catalogue('pro').map(domaineDe)).size;
-    for(const ed of ['pro','famille']){ // famille en dernier : le formulaire (pdraw, pfill) reste dans l'édition par défaut
-    PACK=ed;doms=new Set(catalogue().map(domaineDe));for(const d of doms)dispo[d]=catalogue().filter(k=>domaineDe(k)===d).length;
+    const D=new Set(catalogue('famille','fr').map(domaineDe)).size,DP=new Set(catalogue('pro','fr').map(domaineDe)).size,
+      DE=new Set(catalogue('famille','en').map(domaineDe)).size,tailles=[];
+    // Anglais d'abord (story 13.5), puis Pro, puis Famille en français en dernier : le formulaire (pdraw, pfill) reste
+    // dans l'édition et la langue par défaut. En anglais, seules les tailles que le catalogue remplit (lot 1 : 10 catégories).
+    for(const [ed,lg] of [['famille','en'],['pro','fr'],['famille','fr']]){
+    PACK=ed;LANGC=lg;doms=new Set(catalogue().map(domaineDe));for(const k in dispo)delete dispo[k];
+    for(const d of doms)dispo[d]=catalogue().filter(k=>domaineDe(k)===d).length;
     for(const t of [2,3,4]){
-      const n=t*t;
+      const n=t*t;if(n>catalogue().length)continue;tailles.push(lg+' '+ed+' '+t+'×'+t);
       for(let i=0;i<300;i++){
-        verif(ptirer(n,[]),n,ed+' : ptirer '+t+'×'+t);
+        verif(ptirer(n,[]),n,ed+' '+lg+' : ptirer '+t+'×'+t);
         if(ed==='pro'&&ptirer(n,[]).some(k=>DATA[k].pack!=='pro'))ecarts.push('tirage Pro hors du pack');
+        if(ptirer(n,[]).some(k=>(DATA[k].langue||'fr')!==lg))ecarts.push('tirage '+lg+' hors de sa langue');
         // pfill : partir de la grille plus petite et compléter
-        const a=ptirer((t-1)*(t-1),[]);verif(a.concat(ptirer(n-a.length,a)),n,ed+' : complément '+(t-1)+'×'+(t-1)+' → '+t+'×'+t);
+        const a=ptirer((t-1)*(t-1),[]);verif(a.concat(ptirer(n-a.length,a)),n,ed+' '+lg+' : complément '+(t-1)+'×'+(t-1)+' → '+t+'×'+t);
       }
     }
     }
     // pdraw (formulaire réel, taille par défaut) et pfill
     pdraw();verif(PICK.slice(),pneed(),'pdraw');
     PICK=PICK.slice(0,3);const ajout=pfill();verif(PICK.slice(),pneed(),'pfill');
-    return {ecarts:ecarts.slice(0,5),nb:ecarts.length,D,DP,besoin:pneed(),ajout};
+    return {ecarts:ecarts.slice(0,5),nb:ecarts.length,D,DP,DE,tailles,besoin:pneed(),ajout};
   });
   attendu(!tir.nb,tir.nb+' tirage(s) déséquilibré(s), par exemple :\n'+tir.ecarts.join('\n'));
   attendu(tir.ajout===tir.besoin-3,'pfill a ajouté '+tir.ajout+' catégories au lieu de '+(tir.besoin-3));
-  console.log('Tirage : Famille '+tir.D+' domaines, Pro '+tir.DP+' domaines, 3 600 tirages équilibrés (2×2, 3×3, 4×4, et compléments)');
+  console.log('Tirage : Famille '+tir.D+' domaines, Pro '+tir.DP+' domaines, anglais '+tir.DE+' domaines ; '+(tir.tailles.length*600).toLocaleString('fr-FR')+' tirages équilibrés ('+tir.tailles.join(', ')+', et compléments)');
 
   etape('masquage du mot à trous selon le niveau');
   // Story 4.2 : la part de lettres cachées monte avec le niveau, de 1 à 5, et chaque mot garde une lettre visible.
