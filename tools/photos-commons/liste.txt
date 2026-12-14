@@ -696,15 +696,15 @@
 4|hump bridge|humpback bridge > File:UK traffic sign 528.svg
 4|clearway|no stopping > File:UK traffic sign 642.svg
 4|dual carriageway ends > File:UK traffic sign 520.svg
-4|level crossing without barrier|level crossing without gates|level crossing > File:UK traffic sign 776.svg
+4|level crossing without barrier|level crossing without gates|level crossing > File:UK traffic sign 771.svg
 5|quayside or river bank|quayside|river bank > File:UK traffic sign 555.1.svg
 5|low-flying aircraft|aircraft|low flying aircraft > File:UK traffic sign 558.svg
-5|side winds|crosswinds > File:UK traffic sign 582.svg
+5|military vehicles|tanks|tank crossing|army vehicles > File:UK traffic sign 582.svg
 5|tunnel ahead|tunnel > File:UK traffic sign 529.1.svg
-5|opening bridge|swing bridge|opening or swing bridge > File:UK traffic sign 530.svg
+5|maximum headroom|low bridge|height limit|headroom > File:UK traffic sign 530.svg
 5|accompanied horses or ponies|horses|horse riders > File:UK traffic sign 550.1.svg
-5|risk of ice|ice|icy road > File:UK traffic sign 554.svg
-5|migratory toads|toads|toad crossing > File:UK traffic sign 551.3.svg
+5|risk of ice|ice|icy road|snow > File:UK traffic sign 554.2.svg
+5|migratory toads|toads|toad crossing > File:UK traffic sign 551.1.svg
 ## pro_objets | Les objets du bureau | P18
 # Story 11.5 : édition Pro (clés pro_*, versées dans CATEGORIES_PHOTOS_PRO par tools/photos-js.py, jamais en Famille).
 # Homonymes à surveiller à la relecture : trombone (instrument), punaise (insecte), massicot (minéral), fontaine.

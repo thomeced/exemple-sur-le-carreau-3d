@@ -398,5 +398,9 @@ Chaque chantier est prévu dans sa propre conversation du projet, sur sa propre 
 - Choix de Ced : compte à rebours, départ, bonne réponse, fin du tirage, case d'or gagnée et utilisée, pulsation (battement de cœur) en fichiers ; le reste garde le son synthétisé.
 - `assets/sons/` (8 fichiers, 232 Ko, recette `tools/sons/earshot.sh`) ; `sons.js` télécharge dès l'ouverture, décode au premier geste et garde le son synthétisé en secours. Nouveau test `tests/sons-fichiers.js`. Version `2026-12-12a`.
 
+## UK road signs (story 13.6, fin, 14 décembre 2026)
+- 53e catégorie anglaise, `en_pho_panneaux` : 40 panneaux britanniques (série « UK traffic sign » de Commons), téléchargés par Ced sur son Mac ; Claude a écrit `liste.txt` et relu les planches directement dans son dossier (pont avec le Mac).
+- `photos-js.py` : clés `en_*` dans `CATEGORIES_PHOTOS_EN_PROPRES` ; `photos-commons.py` : licence OGL acceptée, titres proches proposés pour un `File:` introuvable. Numéros de schéma donnés de mémoire : 35 justes du premier coup, 5 corrigés à la relecture (dont « Ford », qui écrivait la réponse). Version `2026-12-14n`.
+
 ## Comment reprendre dans un nouveau projet Claude
 Reliez le dépôt GitHub (référence du code) et gardez ce document dans le projet, puis demandez par exemple : « Lis le document de contexte et reprends le jeu : ajoute l'éditeur de catégories. » Le fichier `sur-le-carreau.html` du projet est la version autonome du jeu (catégories incluses) ; la référence reste le dépôt.
