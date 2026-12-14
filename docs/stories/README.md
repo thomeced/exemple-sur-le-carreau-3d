@@ -158,8 +158,8 @@ Idée de Ced du 9 décembre 2026, cadrée le 14/12 (plan `plans/epic-13-edition-
 | [13.3](13.3-moteur-langue.md) | Moteur de langue (écran, régie, `?lang=`, catalogue par langue, 2 premières catégories anglaises) | 13.2 | Faite (PR #86) |
 | [13.4](13.4-interface-anglais.md) | Interface en anglais (`TXT.en`, sous-titre « the category duel game ») | 13.3 | Faite (PR #87) |
 | [13.5](13.5-contenu-lot1.md) | Contenu, lot 1 : les 10 catégories texte (Countries in silhouette, emojis, Baby animals, Who wrote…?, Opposite titles, Scrambled) ; les 10 photo viennent avec la 13.6 | 13.3 | Faite (PR #88) |
-| [13.6](13.6-photos-anglais.md) | Photos en anglais et UK road signs : 1re passe (10 catégories du lot 1), 2e passe (5 catégories, avec la 13.7) ; UK road signs à télécharger | 13.3 | 2 passes faites (PR #89 et 13.7) ; UK road signs en attente |
-| [13.7](13.7-contenu-lot2.md) | Contenu, lot 2 : 27 catégories texte et 5 photo (catalogue anglais à 52 catégories) | 13.5 | Faite, sauf UK road signs |
+| [13.6](13.6-photos-anglais.md) | Photos en anglais et UK road signs : 1re passe (10 catégories du lot 1), 2e passe (5 catégories, avec la 13.7) ; UK road signs à télécharger | 13.3 | Faite (PR #89, 13.7 et UK road signs) |
+| [13.7](13.7-contenu-lot2.md) | Contenu, lot 2 : 27 catégories texte, 5 photo et UK road signs (catalogue anglais à 53 catégories) | 13.5 | Faite |
 | 13.8 | Aide à l'animation en anglais | 13.4 | Brouillon |
 | 13.9 | Nom et logo (facultatif) | — | Brouillon |
 | 13.10 | Test réel avec la famille anglaise (Ced) | 13.5, 13.6 | Abandonnée (Ced, 14/12 : on avance sans) |

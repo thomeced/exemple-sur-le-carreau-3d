@@ -661,6 +661,50 @@
 5|distance de sécurité|intervalle obligatoire|interdiction de circuler sans intervalle > File:France road sign B17.svg
 5|chaînes à neige obligatoires|chaînes obligatoires|équipements spéciaux obligatoires > File:France road sign B26.svg
 5|tramway|traversée de voies de tramway|passage de tramway > File:France road sign A9.svg
+## en_pho_panneaux | UK road signs | P18
+# Story 13.6 (édition anglaise) : remplace « Panneaux du code de la route » en anglais. 40 panneaux britanniques,
+# SVG imposés de la série « UK traffic sign <n° de schéma TSRGD> » de Commons (doc uk-road-signs, projet claude.ai).
+# Clé en_* : tools/photos-js.py la verse dans CATEGORIES_PHOTOS_EN_PROPRES (seule catégorie photo anglaise à images propres).
+1|stop > File:UK traffic sign 601.1.svg
+1|give way > File:UK traffic sign 602.svg
+1|no entry > File:UK traffic sign 616.svg
+1|30 mph speed limit|30 mph|speed limit|30 limit > File:UK traffic sign 670V30.svg
+1|traffic lights ahead|traffic signals|traffic lights > File:UK traffic sign 543.svg
+1|roundabout ahead|roundabout > File:UK traffic sign 510.svg
+1|parking|car park > File:UK traffic sign 801.svg
+1|school|children|children going to or from school > File:UK traffic sign 545.svg
+2|national speed limit|national speed limit applies > File:UK traffic sign 671.svg
+2|no overtaking > File:UK traffic sign 632.svg
+2|no right turn > File:UK traffic sign 612.svg
+2|no U-turns|no U-turn > File:UK traffic sign 614.svg
+2|one-way traffic|one way > File:UK traffic sign 652.svg
+2|road works|roadworks|men at work > File:UK traffic sign 7001.svg
+2|slippery road|slippery when wet > File:UK traffic sign 557.svg
+2|wild animals|deer|deer crossing > File:UK traffic sign 551.svg
+3|mini-roundabout|mini roundabout > File:UK traffic sign 611.1.svg
+3|keep left > File:UK traffic sign 610.svg
+3|no through road|dead end|cul-de-sac > File:UK traffic sign 816.svg
+3|road narrows|road narrows on both sides > File:UK traffic sign 516.svg
+3|two-way traffic|two-way traffic ahead > File:UK traffic sign 521.svg
+3|bend to the right|bend ahead|right bend > File:UK traffic sign 512.svg
+3|no cycling|no bicycles > File:UK traffic sign 951.svg
+3|level crossing with barrier|level crossing with gates|level crossing > File:UK traffic sign 770.svg
+4|give way to oncoming vehicles|give priority to oncoming traffic > File:UK traffic sign 615.svg
+4|priority over oncoming vehicles|you have priority > File:UK traffic sign 811.svg
+4|steep hill downwards|steep descent|steep hill > File:UK traffic sign 523.1.svg
+4|road humps|speed humps|humps > File:UK traffic sign 557.1.svg
+4|hump bridge|humpback bridge > File:UK traffic sign 528.svg
+4|clearway|no stopping > File:UK traffic sign 642.svg
+4|dual carriageway ends > File:UK traffic sign 520.svg
+4|level crossing without barrier|level crossing without gates|level crossing > File:UK traffic sign 771.svg
+5|quayside or river bank|quayside|river bank > File:UK traffic sign 555.1.svg
+5|low-flying aircraft|aircraft|low flying aircraft > File:UK traffic sign 558.svg
+5|military vehicles|tanks|tank crossing|army vehicles > File:UK traffic sign 582.svg
+5|tunnel ahead|tunnel > File:UK traffic sign 529.1.svg
+5|maximum headroom|low bridge|height limit|headroom > File:UK traffic sign 530.svg
+5|accompanied horses or ponies|horses|horse riders > File:UK traffic sign 550.1.svg
+5|risk of ice|ice|icy road|snow > File:UK traffic sign 554.2.svg
+5|migratory toads|toads|toad crossing > File:UK traffic sign 551.1.svg
 ## pro_objets | Les objets du bureau | P18
 # Story 11.5 : édition Pro (clés pro_*, versées dans CATEGORIES_PHOTOS_PRO par tools/photos-js.py, jamais en Famille).
 # Homonymes à surveiller à la relecture : trombone (instrument), punaise (insecte), massicot (minéral), fontaine.
