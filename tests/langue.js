@@ -69,7 +69,8 @@ lancer('langue',async env=>{
     applyCfg({mode:'duel',pack:'famille',langue:'fr',names:['A','B'],cat:'en_capitales'}),
     applyCfg({mode:'duel',pack:'famille',langue:'en',names:['A','B'],cat:'aso_capitales'})
   ]);
-  attendu(/langue « English »/.test(refus[0])&&/Catégorie absente de la langue « English » : La capitale du pays/.test(refus[1]),'Refus : '+JSON.stringify(refus));
+  // Messages de l'écran, dans sa langue (anglais depuis la story 13.4).
+  attendu(/set to “English”/.test(refus[0])&&/Category not available in English: La capitale du pays/.test(refus[1]),'Refus : '+JSON.stringify(refus));
 
   etape('spécialités par langue');
   const sp=await regie.evaluate(()=>{SPEC[0]='en_capitales';joueursSave();return JSON.parse(localStorage.getItem('slc-joueurs')).spec});

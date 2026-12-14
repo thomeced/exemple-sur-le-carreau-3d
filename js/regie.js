@@ -3,7 +3,7 @@
    Connexion à l'écran du jeu (code ou QR code), configuration de la partie (formulaire #setup, déplacé ici),
    puis arbitrage. La vue suit l'étape envoyée par l'écran (message gs). Le code est retenu (localStorage
    « slc-arb-code » et adresse #arbitre=CODE) : après une mise en veille ou un rechargement, la régie se reconnecte seule. */
-let RJOIN=0,RLST='',ATK='',R,L,cool=false,AFACE='',AIMG={k:null,src:null},GSAT=0,RCODE='',CFGW=null,CFGT=0,PSK='',RWIN=null;
+let RJOIN=0,RLST='',RLMODE=null,ATK='',R,L,cool=false,AFACE='',AIMG={k:null,src:null},GSAT=0,RCODE='',CFGW=null,CFGT=0,PSK='',RWIN=null;
 function arbRender(){
   if(!R){$('ast').textContent=T('regie.attente.duel');$('bok').disabled=$('bpass').disabled=true;if(typeof animRender==='function')animRender();return}
   $('ast').textContent='';
@@ -191,7 +191,7 @@ function relier(){
   if(L){try{L.close()}catch(e){}L=null}
   const n=++RLIENS;RJOIN=GSAT=Date.now();RLST='';
   arbView();$('alk').textContent=$('rwlk').textContent=T('liaison.connexion');
-  link(RCODE,'arb',ronmsg,(m,st)=>{if(n!==RLIENS)return;RLST=st;$('alk').textContent=$('rwlk').textContent=linkMsg(m,st)}).then(l=>{
+  link(RCODE,'arb',ronmsg,(m,st)=>{if(n!==RLIENS)return;RLST=st;RLMODE=m;$('alk').textContent=$('rwlk').textContent=linkMsg(m,st)}).then(l=>{
     if(n!==RLIENS){l.close();return}
     L=l;L.send('hi',{mode:$('gmode').value});
   });
@@ -240,7 +240,8 @@ function arbLangueUI(){
   if(typeof SCRIPT!=='undefined'){SCRIPT.fait=null;if(SCRIPT.ouvert)scriptConstruire()}
   if(typeof GUIDE!=='undefined'&&GUIDE.ouvert)guidePage(GUIDE.i);
   if(gnbtnRender)gnbtnRender();
-  if(!$('setup').hidden){$('gosubmit').textContent=CFGW?T('cfg.envoi'):goText();gmodeRender()}
+  gmodeRender();$('gosubmit').textContent=CFGW?T('cfg.envoi'):goText(); // formulaire, même caché (story 13.4)
+  $('alk').textContent=$('rwlk').textContent=RLMODE?linkMsg(RLMODE,RLST):T('liaison.connexion'); // état de la liaison
   arbView();arbRender();
 }
 if(isArb)document.querySelectorAll('[data-lm]').forEach(b=>b.onclick=()=>{cmd('lance',b.dataset.lm);document.querySelectorAll('[data-lm]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.lm===b.dataset.lm?'true':'false'))});

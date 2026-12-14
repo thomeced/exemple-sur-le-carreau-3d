@@ -9,12 +9,16 @@
    - index.html garde le texte français de chaque data-t et data-ta : textesAppliquer(), passé sur la page telle que le
      serveur l'envoie, ne change rien (sinon, le HTML et js/textes.js ont divergé) ;
    - écran du jeu et régie ouverts : AIDE_TXT, ANIM… se lisent (accesseurs) et les constantes sont remplies ;
-     T() remplace les {params} et laisse les autres.
+     T() remplace les {params} et laisse les autres ;
+   - anglais (story 13.4) : chaque clé et chaque bloc de TXT.fr existe dans TXT.en, avec les mêmes {params} (sauf les
+     répliques et le script de l'animateur, adaptés en story 13.8) ; une partie 2×2 jouée en anglais depuis une régie en
+     anglais (accueil, préparation, configuration, plateau, « Détails », duel, fin) n'affiche aucun texte français de
+     TXT.fr, ni sur l'écran ni sur la régie.
    Le test échoue à la moindre erreur JavaScript ou console.error (une clé inconnue en est une). */
 const fs=require('fs');
 const path=require('path');
 const vm=require('vm');
-const {lancer,ouvrirEcranEtRegie,etape,RACINE}=require('./serveur.js');
+const {lancer,ouvrirEcranEtRegie,etape,pause,ouvrirDetails,allumerEtTirer,RACINE}=require('./serveur.js');
 const attendu=(ok,msg)=>{if(!ok)throw new Error(msg)};
 
 // TXT.fr, lu hors du navigateur
@@ -28,8 +32,8 @@ const COMPOSEES=['nb.'];
 
 lancer('textes',async env=>{
   etape('clés du code');
-  const src=fs.readFileSync(path.join(RACINE,'js/textes.js'),'utf8'),vu=new Set(),doubles=[];
-  for(const m of src.matchAll(/^"([^"]+)":/gm)){if(vu.has(m[1]))doubles.push(m[1]);vu.add(m[1])}
+  const src=fs.readFileSync(path.join(RACINE,'js/textes.js'),'utf8'),doubles=[];
+  for(const part of src.split(/\nen:\{/)){const vu=new Set();for(const m of part.matchAll(/^"([^"]+)":/gm)){if(vu.has(m[1]))doubles.push(m[1]);vu.add(m[1])}} // par langue
   attendu(!doubles.length,'Clés en double dans js/textes.js (la dernière gagne) : '+doubles.join(', '));
   const vues=new Set(),manquent=[];
   for(const f of FICHIERS){
@@ -46,6 +50,16 @@ lancer('textes',async env=>{
   attendu(!orphelines.length,'Textes de TXT.fr qui ne servent nulle part : '+orphelines.join(', '));
   for(const b of ['aide','anim','anim.type','anim.pro','anim.script'])attendu(FR[b]&&typeof FR[b]==='object','Bloc absent : '+b);
   for(const w of ['element','categorie','specialite'])attendu(typeof FR['nb.'+w]==='string'&&typeof FR['nb.'+w+'s']==='string','Pluriel absent : nb.'+w);
+
+  etape('anglais : mêmes clés que le français');
+  const EN=bac.TXT.en,PLUS_TARD=k=>/^anim(\.spec|\.prenom|\.script\.pro|$|\.type$|\.pro$|\.script$)/.test(k); // story 13.8
+  const params=v=>JSON.stringify((typeof v==='string'?v:JSON.stringify(v)).match(/\{\w+\}/g)?.sort()||[]);
+  const sansEn=Object.keys(FR).filter(k=>!PLUS_TARD(k)&&!(k in EN));
+  attendu(!sansEn.length,'Textes absents de TXT.en : '+sansEn.join(', '));
+  const enTrop=Object.keys(EN).filter(k=>!(k in FR));
+  attendu(!enTrop.length,'Textes de TXT.en sans équivalent français : '+enTrop.join(', '));
+  const parDiff=Object.keys(EN).filter(k=>params(FR[k])!==params(EN[k]));
+  attendu(!parDiff.length,'Paramètres différents en anglais : '+parDiff.join(', '));
 
   const {jeu,regie}=await ouvrirEcranEtRegie(env,{});
   for(const [nom,p] of [['écran',jeu],['régie',regie]]){
@@ -75,4 +89,56 @@ lancer('textes',async env=>{
   attendu(v.t==='À Léa de jouer (niveau 3)'&&v.reste==='À Léa de jouer (niveau {niveau})','T() et ses paramètres : '+v.t+' / '+v.reste);
   attendu(v.type==='Mot à trous / Retrouvez le mot complet.'&&v.ed==='Pro','TYPES ou PACKS : '+v.type+' / '+v.ed);
   attendu((await jeu.evaluate(()=>document.documentElement.lang))==='fr','<html lang>');
+  await jeu.close();await regie.close();
+
+  // Partie en anglais : écran (?lang=en) et régie « comme l'écran ». Deux catégories anglaises de test en plus de
+  // langues/en.js, pour une grille 2×2. À chaque étape : aucun texte français de TXT.fr visible.
+  const restes=async(p,ou)=>{
+    const r=await p.evaluate(()=>{
+      // Répliques de l'animateur (encadré « À dire », script) : adaptées en story 13.8, pas vérifiées ici.
+      const caches=['ranim','rscript'].map(id=>document.getElementById(id)).filter(Boolean),avant=caches.map(e=>e.style.display);
+      caches.forEach(e=>e.style.display='none');
+      const enTout=Object.values(TXT.en).filter(v=>typeof v==='string').join('\n'),txt=document.body.innerText,out=[];
+      caches.forEach((e,i)=>e.style.display=avant[i]);
+      for(const [k,v] of Object.entries(TXT.fr)){
+        if(typeof v!=='string'||/^anim\.(spec|prenom|script\.pro)/.test(k))continue;
+        for(const f of v.replace(/<[^>]+>/g,'').split(/\{\w+\}/)){const t=f.trim();if(t.length>=8&&/[a-zà-ÿ]{3}/i.test(t)&&!enTout.includes(t)&&txt.includes(t))out.push(k+' : '+t)}
+      }
+      return out;
+    });
+    attendu(!r.length,'Texte français affiché en anglais ('+ou+') : '+r.join(' | '));
+  };
+  const TEST=`addCats({en_t1:{label:'Test one',type:'assoc',consigne:'Give the answer',items:${JSON.stringify(Array.from({length:20},(_,i)=>['question '+(i+1),'answer '+(i+1),1+i%5]))}},
+    en_t2:{label:'Test two',type:'trous',items:${JSON.stringify(['apple','banana','cherry','orange','lemon','mango','grape','peach'])}}},'famille','en');
+    DOM_CAT_EN.en_t1='sport';DOM_CAT_EN.en_t2='cuisine';catsUI();`;
+  const e2=await ouvrirEcranEtRegie(env,{params:'&lang=en'});
+  const J=e2.jeu,Rg=e2.regie;
+  await J.setViewportSize({width:1920,height:1080});await Rg.setViewportSize({width:390,height:844});
+  await J.evaluate(TEST+'gsSend(true)');
+  await Rg.waitForFunction(()=>LANGC==='en'&&LANG==='en');
+  await Rg.evaluate(TEST+"const s=document.getElementById('gsize');s.value='2';s.dispatchEvent(new Event('change'));pdraw();pickRender()");
+  etape('anglais : accueil, préparation, configuration');
+  await J.waitForFunction(()=>!document.getElementById('hcards').hidden);
+  await restes(J,'préparation');await restes(Rg,'configuration');
+  await Rg.click('#rmenu');await restes(Rg,'menu');await Rg.keyboard.press('Escape');
+  etape('anglais : plateau');
+  await Rg.click('#gosubmit');
+  await J.waitForFunction(()=>!!G);
+  await allumerEtTirer(J,Rg);
+  for(let k=0;k<60&&await J.evaluate(()=>G.draw);k++){await J.clock.runFor(250);await pause(10)}
+  await ouvrirDetails(J);await restes(J,'plateau');
+  await Rg.waitForSelector('#rgrid [data-f^="sel"]');await restes(Rg,'choix de l’adversaire');
+  await Rg.click('#rgrid [data-f^="sel"]');await Rg.waitForSelector('#rgrid [data-f="duel"]');
+  await restes(Rg,'adversaire choisi');await restes(J,'adversaire choisi');
+  etape('anglais : duel');
+  await Rg.click('#rgrid [data-f="duel"]');
+  await Rg.waitForSelector('#rgo:not([hidden])');await restes(Rg,'avant le duel');
+  await Rg.click('#rgo');
+  for(let k=0;k<30&&!(await J.evaluate(()=>S&&S.started));k++){await J.clock.runFor(500);await pause(10)}
+  await Rg.waitForSelector('#bok:not([disabled])');
+  await restes(J,'duel');await restes(Rg,'duel');
+  await Rg.click('#bpass');await pause(200);await restes(J,'après Pass');
+  for(let k=0;k<120&&!(await J.evaluate(()=>S.over));k++){await J.clock.runFor(1000);await pause(5)}
+  await pause(300);await restes(J,'fin du duel');await restes(Rg,'fin du duel');
+  attendu(await J.evaluate(()=>document.documentElement.lang)==='en','<html lang> en anglais');
 });
