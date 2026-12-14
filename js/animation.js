@@ -7,7 +7,8 @@
    Chaque réplique est un modèle : {a}, {b}… sont remplacés par animCtx() ; un modèle dont un champ manque est écarté. */
 /* Répliques (ANIM), phrase par type (ANIM_TYPE), répliques Pro (ANIM_PRO, story 11.6) et script complet (ANIM_SCRIPT) :
    dans js/textes.js (story 13.2), blocs « anim », « anim.type », « anim.pro » et « anim.script », lus dans la langue en cours. */
-Object.defineProperties(window,{ANIM:{get:()=>TB('anim')},ANIM_TYPE:{get:()=>TB('anim.type')},ANIM_PRO:{get:()=>TB('anim.pro')},ANIM_SCRIPT:{get:()=>TB('anim.script')}});
+// Langue du contenu (LANGC, story 13.3) : l'animateur parle aux joueurs, dans la langue de l'écran, quelle que soit celle de la régie.
+Object.defineProperties(window,{ANIM:{get:()=>TB('anim',LANGC)},ANIM_TYPE:{get:()=>TB('anim.type',LANGC)},ANIM_PRO:{get:()=>TB('anim.pro',LANGC)},ANIM_SCRIPT:{get:()=>TB('anim.script',LANGC)}});
 // 2e réplique avant le départ : une phrase par type de jeu (clés de TYPES).
 
 /* Édition Pro (story 11.6) : répliques en plus, par étape et par groupe ([1re réplique, 2e réplique]), ajoutées devant
@@ -96,15 +97,16 @@ $('ranhide').onclick=()=>{ANIMST.cache=!ANIMST.cache;try{localStorage.setItem('s
    Blocs : ['p', texte] paragraphe, ['q', texte] réplique à dire, ['ul', [lignes]] liste. */
 
 // Édition Pro (story 11.6) : une partie de plus à la fin du script, seulement quand l'écran est en Pro.
-Object.defineProperty(window,'ANIM_SCRIPT_PRO',{get:()=>[T('anim.script.pro.titre'),[
-  ['p',T('anim.script.pro.p')],
+Object.defineProperty(window,'ANIM_SCRIPT_PRO',{get:()=>[T('anim.script.pro.titre',null,LANGC),[
+  ['p',T('anim.script.pro.p',null,LANGC)],
   ['q',ANIM_PRO.prep[0][0]],['q',ANIM_PRO.prep[1][1]],
-  ['ul',[ANIM_PRO.attente[1][0],ANIM_PRO.choix[1][0],ANIM_PRO.avant[1][0],ANIM_PRO.defi[1][0],ANIM_PRO.or[1][0],ANIM_PRO.tirage[1][0],ANIM_PRO.fin[1][0].replace('{lose}',T('anim.prenom'))]],
-  ['q',ANIM_PRO.sacre[0][0].replace('{win}',T('anim.prenom'))],['q',ANIM_PRO.sacre[1][0]]]]});
+  ['ul',[ANIM_PRO.attente[1][0],ANIM_PRO.choix[1][0],ANIM_PRO.avant[1][0],ANIM_PRO.defi[1][0],ANIM_PRO.or[1][0],ANIM_PRO.tirage[1][0],ANIM_PRO.fin[1][0].replace('{lose}',T('anim.prenom',null,LANGC))]],
+  ['q',ANIM_PRO.sacre[0][0].replace('{win}',T('anim.prenom',null,LANGC))],['q',ANIM_PRO.sacre[1][0]]]]});
 const SCRIPT={ouvert:false,retour:null,fait:false};
 function scriptConstruire(){
   const ed=typeof PACK!=='undefined'?PACK:'famille';
-  if(SCRIPT.fait===ed)return;SCRIPT.fait=ed;
+  const cle=ed+'|'+LANGC; // refait quand l'édition ou la langue du contenu change (story 13.3)
+  if(SCRIPT.fait===cle)return;SCRIPT.fait=cle;
   const b=$('rscbody'),el=(t,x,cl)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(cl)e.className=cl;return e};
   b.textContent='';
   for(const[titre,blocs]of ed==='pro'?ANIM_SCRIPT.concat([ANIM_SCRIPT_PRO]):ANIM_SCRIPT){

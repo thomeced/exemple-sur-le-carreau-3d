@@ -192,12 +192,27 @@ if(window.SLC_PERSO&&!isArb)SLC_PERSO.load().then(p=>{if(Object.keys(p).length){
    tirage neuf dans la nouvelle édition, avec ses spécialistes (spécialités retenues par édition, js/grille.js). */
 function packMet(p){
   if(!PACKS[p]||p===PACK)return false;
-  PACK=p;SPEC=SPECS[p];PTOUCH=false;
+  PACK=p;SPEC=specDe(p,LANGC);PTOUCH=false;
   catsUI();if($('gmode').value!=='grid')gnamesRender(); // listes des spécialistes prêtes même en duel simple
   gspecMaj();
   pnote(T('edition.note',{ed:PACKS[p],nb:pplural(PICK.length,'categorie')}));pickRender();
   if(typeof packRender==='function')packRender();
   document.dispatchEvent(new CustomEvent('slc:pack',{detail:p}));
+  return true;
+}
+/* Change la langue du contenu sur cet appareil (story 13.3, sans la retenir : voir langueChoisir et la régie). Comme
+   packMet : listes refaites et tirage neuf dans la langue, avec ses spécialistes. Sur l'écran, l'interface suit
+   (langueUI, js/accueil.js) ; sur la régie, elle suit seulement si sa préférence est « comme l'écran ». */
+function langueMet(l){
+  if(!LANGUES[l]||l===LANGC)return false;
+  LANGC=l;SPEC=specDe(PACK,l);PTOUCH=false;
+  if(!isArb||!REG_LANGUE)LANG=l;
+  if(typeof langueUI==='function')langueUI();
+  catsUI();if($('gmode').value!=='grid')gnamesRender();
+  gspecMaj();
+  pnote(T('langue.note',{langue:LANGUES[l],nb:pplural(PICK.length,'categorie')}));pickRender();
+  if(typeof packRender==='function')packRender();
+  document.dispatchEvent(new CustomEvent('slc:langue',{detail:l}));
   return true;
 }
 // o = {size, names, keys} (size : valeur de #gsize, '2', '3', '4x3' ou '4', voir GTAILLES) : depuis l'écran de départ (gridFromForm) ou depuis la régie (cfg).

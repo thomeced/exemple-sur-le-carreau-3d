@@ -11,7 +11,7 @@
    - régie : bascule en tête de « Préparez la partie » ; « Pro » envoyé à l'écran, qui l'applique, la retient (slc-pack)
      et la renvoie ; badge sur l'écran et la régie ; tirage neuf ; listes (catégories, ajout, spécialistes, duel simple)
      limitées au pack ; catégories perso cachées en Pro et de retour en Famille ;
-   - spécialités retenues par édition (slc-joueurs : spec = {famille, pro}), noms communs ; reprise de l'ancien format ;
+   - spécialités retenues par édition (slc-joueurs : spec = {famille: {fr, en}, pro: {fr}} depuis la story 13.3), noms communs ; reprise de l'ancien format ;
    - applyCfg refuse une édition différente et une catégorie hors de l'édition ;
    - chaque catégorie du pack (hors catégories de test) se prépare en duel simple (story 11.3) ;
    - partie Pro 2×2 lancée depuis la régie : catégories du pack sur le plateau ; changement d'édition refusé pendant la
@@ -130,7 +130,8 @@ lancer('pack',async env=>{
   await regie.waitForFunction(()=>PACK==='pro'&&PICK.includes('pro_t1'));
   attendu(await regie.evaluate(()=>specs()[0]==='pro_t1'&&!specs()[1]),'Spécialités Pro perdues : '+await regie.evaluate(()=>JSON.stringify(specs())));
   const mem=await regie.evaluate(()=>JSON.parse(localStorage.getItem('slc-joueurs')));
-  attendu(mem.spec&&mem.spec.pro[0]==='pro_t1'&&mem.spec.famille[1]===kf&&mem.names[0]==='Léa','slc-joueurs : '+JSON.stringify(mem).slice(0,200));
+  // Story 13.3 : spécialités par édition et par langue, spec = {famille: {fr, en}, pro: {fr}}.
+  attendu(mem.spec&&mem.spec.pro.fr[0]==='pro_t1'&&mem.spec.famille.fr[1]===kf&&mem.names[0]==='Léa','slc-joueurs : '+JSON.stringify(mem).slice(0,200));
 
   etape('applyCfg');
   const fk=await jeu.evaluate(()=>catalogue('famille').slice(0,4));
@@ -196,7 +197,7 @@ lancer('pack',async env=>{
   await old.evaluate(()=>localStorage.setItem('slc-joueurs',JSON.stringify({names:['Ana','Bob'],spec:['aso_capitales','']})));
   await old.reload();
   await old.waitForFunction(()=>typeof SPECS!=='undefined');
-  const rep=await old.evaluate(()=>({f:SPECS.famille[0],p:SPECS.pro.filter(Boolean).length,n:NOMS[0]}));
+  const rep=await old.evaluate(()=>({f:SPECS.famille.fr[0],p:SPECS.pro.fr.filter(Boolean).length,n:NOMS[0]})); // format de la story 13.3
   attendu(rep.f==='aso_capitales'&&!rep.p&&rep.n==='Ana','Ancien format : '+JSON.stringify(rep));
 
   attendu(avert.some(a=>/clé sans « pro_ »/.test(a)),'Pas d’avertissement pour la clé sans « pro_ »');

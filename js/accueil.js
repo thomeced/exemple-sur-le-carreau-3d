@@ -22,6 +22,7 @@ const onmsg=(topic,d)=>{
     else if(d.c==='new'||d.c==='quit'||d.c==='prep')toPrep();
     else if(d.c==='lance')lanceDistant(d.p);
     else if(d.c==='pack')packChoisir(d.p); // édition choisie sur la régie (story 11.2), refusée pendant une partie
+    else if(d.c==='langue')langueChoisir(d.p); // langue choisie sur la régie (story 13.3), refusée pendant une partie
     else gridCmd(d);
     gsSend(true);
   }
@@ -225,6 +226,7 @@ function gsSend(force){
     duel:!!(S&&!S.over&&!$('game').hidden),wait:!!(S&&S.oral&&S.link&&!S.started&&!S.counting&&!S.over&&!$('game').hidden),
     grid:gridState(),back:!!(S&&S.pid&&!S.started&&!S.counting&&!S.over&&!$('game').hidden),again:!!(S&&S.pid&&S.over&&!$('end').hidden&&S.winP!=null&&!S.retourFait),
     mode:lmode(),pack:PACK, // édition de l'écran (story 11.2) : la régie s'y cale
+    langue:LANGC, // langue du contenu (story 13.3) : la régie s'y cale
     son:window.SLC_SND?{on:SLC_SND.enabled(),ok:SLC_SND.unlocked()}:null}; // son bloqué sur l'écran du jeu : la régie le signale (story 2.9)
   const k=JSON.stringify(d);
   if(!force&&k===GSK&&Date.now()-GST<3000)return;
@@ -278,14 +280,17 @@ function startDuel(o){
 }
 // Configuration lue sur le formulaire de départ (le même sur l'écran du jeu et sur la régie).
 function formCfg(){
-  if($('gmode').value==='grid')return{mode:'grid',pack:PACK,size:$('gsize').value,names:[...$('gnames').querySelectorAll('input')].map(x=>x.value.trim()),keys:PICK.slice(),spec:specs()};
-  return{mode:'duel',pack:PACK,names:[$('n0').value.trim(),$('n1').value.trim()],cat:$('cat').value};
+  if($('gmode').value==='grid')return{mode:'grid',pack:PACK,langue:LANGC,size:$('gsize').value,names:[...$('gnames').querySelectorAll('input')].map(x=>x.value.trim()),keys:PICK.slice(),spec:specs()};
+  return{mode:'duel',pack:PACK,langue:LANGC,names:[$('n0').value.trim(),$('n1').value.trim()],cat:$('cat').value};
 }
 // Vérifie une configuration et lance la partie. Renvoie un message d'erreur, ou '' si tout va bien.
 function applyCfg(c){
   if(!c||typeof c!=='object')return T('cfg.illisible');
   // Édition (story 11.2) : la régie doit être sur celle de l'écran (elle s'y cale dès qu'elle reçoit gs.pack).
   if(c.pack!==undefined&&c.pack!==PACK)return T('cfg.edition',{ed:PACKS[PACK]});
+  // Langue du contenu (story 13.3) : même règle. Une catégorie d'une autre langue est refusée avec son propre message.
+  if(c.langue!==undefined&&c.langue!==LANGC)return T('cfg.langue',{langue:LANGUES[LANGC]});
+  const horsLg=ks=>ks.filter(k=>hasCat(k)&&(DATA[k].langue||'fr')!==LANGC).map(k=>DATA[k].label);
   const horsEd=ks=>ks.filter(k=>hasCat(k)&&!enCatalogue(k)).map(k=>DATA[k].label);
   const nm=(a,n)=>Array.from({length:n},(_,i)=>(Array.isArray(a)&&typeof a[i]==='string'?a[i].replace(/\s+/g,' ').trim().slice(0,14):'')||T('joueur.n',{n:i+1}));
   if(c.mode==='grid'){
@@ -294,6 +299,7 @@ function applyCfg(c){
     const keys=Array.isArray(c.keys)?[...new Set(c.keys)]:[];
     const miss=keys.filter(k=>!hasCat(k));
     if(miss.length)return T('cfg.inconnues',{cats:miss.join(', ')});
+    const hl=horsLg(keys);if(hl.length)return T('cfg.horslangue',{langue:LANGUES[LANGC],cats:hl.join(', ')});
     const hors=horsEd(keys);if(hors.length)return T('cfg.horsedition',{ed:PACKS[PACK],cats:hors.join(', ')});
     if(keys.length!==nb)return T('cfg.nombre',{nb,taille:gdimNom(size),recues:keys.length});
     // Spécialistes (story 9.1) : une catégorie de la partie par joueur au plus, et pas deux joueurs sur la même.
@@ -307,6 +313,7 @@ function applyCfg(c){
   }
   if(c.mode==='duel'){
     const d=hasCat(c.cat)&&DATA[c.cat];if(!d)return T('cfg.inconnue');
+    if(horsLg([c.cat]).length)return T('cfg.horslangue',{langue:LANGUES[LANGC],cats:d.label});
     if(horsEd([c.cat]).length)return T('cfg.horsedition',{ed:PACKS[PACK],cats:d.label});
     avecIntro(()=>startDuel({names:nm(c.names,2),src:d.items,cat:d.label,type:d.type,consigne:d.consigne,affichage:d.affichage,T:DUEL_SEC*1000,oral:true}));return'';
   }
@@ -330,17 +337,50 @@ function packLibre(){
   return PACK_LIBRE.includes(gphase());
 }
 function packRender(){
-  const libre=packLibre();
-  document.querySelectorAll('[data-pk]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.pk===PACK?'true':'false');b.disabled=!libre});
-  document.querySelectorAll('[data-pkmsg]').forEach(m=>m.hidden=libre||isArb&&!GS);
+  const libre=packLibre(),seulFr=LANGC!=='fr'; // Pro n'existe qu'en français (story 13.3)
+  document.querySelectorAll('[data-pk]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.pk===PACK?'true':'false');b.disabled=!libre||seulFr&&b.dataset.pk==='pro'});
+  document.querySelectorAll('[data-pkmsg]').forEach(m=>{m.hidden=(libre&&!seulFr)||isArb&&!GS;const t=libre?T('langue.pro'):T('edition.apres');if(m.textContent!==t)m.textContent=t});
+  langueRender();
   document.querySelectorAll('.pkbadge').forEach(b=>b.hidden=PACK!=='pro');
   document.documentElement.dataset.pack=PACK;
 }
 // Écran du jeu : choix sur l'écran ou demandé par la régie. Renvoie true si l'édition est (déjà) celle demandée.
 function packChoisir(p){
   if(isArb||!PACKS[p])return false;
-  if(p!==PACK&&!packLibre()){packRender();return false}
+  if(p!==PACK&&(!packLibre()||p==='pro'&&LANGC!=='fr')){packRender();return false} // Pro n'existe qu'en français (story 13.3)
   try{localStorage.setItem('slc-pack',p)}catch(e){}
   packMet(p);packRender();gsSend(true);return true;
 }
 if(!isArb)document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>packChoisir(b.dataset.pk)); // premier affichage : js/main.js
+
+/* ---------- Langue (story 13.3, epic E13) ----------
+   Bascule « Langue : Français | English » ([data-lg]) sous « Édition », sur l'accueil, en tête du formulaire de départ
+   et dans l'attente de la régie. Mêmes règles que l'édition : changement entre deux parties seulement (packLibre),
+   l'écran fait foi (slc-langue, gs.langue, cmd « langue »), tirage refait. Pro n'existe qu'en français : en anglais, la
+   bascule Pro est grisée ; en Pro, la bascule English l'est, avec « L'édition Pro n'existe qu'en français ».
+   Sur l'écran, l'interface suit la langue du contenu ; sur la régie, elle suit sa préférence (menu « ⋯ »). */
+function langueRender(){
+  const libre=packLibre(),pro=PACK==='pro';
+  document.querySelectorAll('[data-lg]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.lg===LANGC?'true':'false');b.disabled=!libre||pro&&b.dataset.lg!=='fr'});
+  document.querySelectorAll('[data-lgmsg]').forEach(m=>{m.hidden=(libre&&!pro)||isArb&&!GS;const t=libre?T('langue.pro'):T('langue.apres');if(m.textContent!==t)m.textContent=t});
+  document.querySelectorAll('[data-rl]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rl===REG_LANGUE?'true':'false'));
+}
+// Écran du jeu : choix sur l'écran ou demandé par la régie. Renvoie true si la langue est (déjà) celle demandée.
+function langueChoisir(l){
+  if(isArb||!LANGUES[l])return false;
+  if(l!==LANGC&&(!packLibre()||PACK==='pro')){langueRender();return false}
+  try{localStorage.setItem('slc-langue',l)}catch(e){}
+  langueMet(l);langueRender();gsSend(true);return true;
+}
+/* Interface dans la langue LANG : balisage (textesAppliquer), <html lang>, puis tout ce que le code écrit lui-même.
+   Appelé par langueMet (écran, ou régie « comme l'écran ») et par le choix de langue de la régie. */
+function langueUI(){
+  document.documentElement.lang=LANG;
+  textesAppliquer();
+  if(!isArb){
+    pairRender();if(typeof aideCartesStop==='function'&&AIDE.mode)aideCartesStop();homeRender();
+    if(typeof gmodeRender==='function')gmodeRender();
+  }else if(typeof arbLangueUI==='function')arbLangueUI();
+  packRender();modeRender();
+}
+if(!isArb)document.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>langueChoisir(b.dataset.lg));

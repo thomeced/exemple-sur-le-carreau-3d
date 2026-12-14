@@ -18,7 +18,7 @@ const {lancer,ouvrirEcranEtRegie,etape,RACINE}=require('./serveur.js');
 const attendu=(ok,msg)=>{if(!ok)throw new Error(msg)};
 
 // TXT.fr, lu hors du navigateur
-const bac={console};vm.createContext(bac);
+const bac={console,location:{search:'',hash:''},document:{documentElement:{hasAttribute:()=>false}}};vm.createContext(bac); // textes.js lit l'adresse et le balisage (story 13.3)
 vm.runInContext(fs.readFileSync(path.join(RACINE,'js/textes.js'),'utf8')+';this.TXT=TXT;',bac);
 const FR=bac.TXT.fr;
 // Fichiers qui utilisent les textes (pas l'éditeur : hors périmètre, il ne charge textes.js que pour TYPES)
