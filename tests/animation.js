@@ -10,6 +10,8 @@
    - étapes rares calculées directement (animLignes) : case d'or gagnée, case d'or mise en jeu, dernier duel, chaque type ;
    - script complet (#rscript) : ouvert depuis l'encadré et depuis le menu « ⋯ », titre focalisé, 13 parties,
      fermé par Échap et par « Fermer », focus rendu ;
+   - édition Pro (story 11.6) : chaque réplique Pro proposée à son étape en Pro (avec « Autre idée »), aucune en Famille,
+     2 répliques au plus, partie « 13. Édition Pro » du script complet seulement en Pro ;
    - boutons d'au moins 44 px.
    Le test échoue à la moindre erreur JavaScript ou console.error, dans l'un ou l'autre onglet. */
 const {lancer,ouvrirEcranEtRegie,pause,etape,allumerEtTirer}=require('./serveur.js');
@@ -139,5 +141,26 @@ lancer('animation',async env=>{
   const champion=await jeu.evaluate(()=>G.players.find(p=>p.alive).name);
   const fin=await verifier(regie,'fin de la partie',[champion]);
   attendu(/grand vainqueur/.test(fin.join(' ')),'Pas de sacre en fin de partie : '+fin.join(' / '));
+
+  etape('édition Pro (story 11.6)');
+  const pro=await regie.evaluate(()=>{
+    const v={ch:'Léa',foes:'Tom et Papa',foe1:'Tom',foe:'Tom',cat:'Pays',win:'Léa',lose:'Tom',nb:'4',a:'Léa',b:'Tom',type:'trous',consigne:'donnez le mot.'};
+    const toutes=ed=>{PACK=ed;const vu=new Set();let trop=0,acc=0;
+      for(const k of Object.keys(ANIM))for(let n=0;n<30;n++){ANIMST.n=n;const l=animLignes({k,...v});if(l.length>2)trop++;for(const t of l){vu.add(t);if(/[{}\[\]]/.test(t))acc++}}
+      ANIMST.n=0;return{vu,trop,acc}};
+    const attendues=[];for(const k of Object.keys(ANIM_PRO))for(const g of ANIM_PRO[k])for(const m of g){const t=animFill(m,v);if(t)attendues.push(t)}
+    const avant=PACK,p=toutes('pro'),f=toutes('famille');PACK=avant;
+    // Script complet : la partie « Édition Pro » seulement en Pro.
+    const parties=ed=>{PACK=ed;scriptConstruire();const t=[...document.querySelectorAll('#rscbody h3')].map(h=>h.textContent);PACK=avant;return t};
+    const sp=parties('pro'),sf=parties('famille');scriptConstruire();
+    return{manquent:attendues.filter(t=>!p.vu.has(t)),enFamille:attendues.filter(t=>f.vu.has(t)),n:attendues.length,trop:p.trop+f.trop,acc:p.acc+f.acc,sp:sp.length,spro:sp[sp.length-1],sf:sf.length,sfin:sf[sf.length-1],
+      cles:['Pas de blocage','Petit point rapide','Livré en production'].map(x=>attendues.some(t=>t.startsWith(x)))};
+  });
+  attendu(!pro.manquent.length,'Répliques Pro jamais proposées en Pro : '+pro.manquent.join(' | '));
+  attendu(!pro.enFamille.length,'Répliques Pro proposées en Famille : '+pro.enFamille.join(' | '));
+  attendu(!pro.trop&&!pro.acc,'Plus de 2 répliques ou champ non rempli : '+pro.trop+' / '+pro.acc);
+  attendu(pro.cles.every(Boolean),'Répliques du plan absentes : '+JSON.stringify(pro.cles));
+  attendu(pro.sp===14&&pro.spro==='13. Édition Pro'&&pro.sf===13&&pro.sfin!=='13. Édition Pro','Script complet : Pro '+pro.sp+' parties ('+pro.spro+'), Famille '+pro.sf+' ('+pro.sfin+')');
+  console.log('Édition Pro : '+pro.n+' répliques en plus, toutes proposées en Pro, aucune en Famille ; script complet en 14 parties en Pro');
   console.log('Animation : 3 duels commentés, dernière réplique « '+fin[0].slice(0,60)+'… »');
 });
