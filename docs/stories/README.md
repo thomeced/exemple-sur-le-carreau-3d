@@ -135,8 +135,8 @@ Idée de Ced du 9 décembre 2026 (plan `plans/epic-11-edition-pro.md` du projet 
 | Story | Titre | Dépend de | Statut |
 |---|---|---|---|
 | [11.1](11.1-wifi-bureau.md) | Test du wifi du bureau (Ced) | — | À faire (Ced) |
-| [11.2](11.2-moteur-pack.md) | Moteur de pack et bascule d'édition Famille / Pro (2 premières catégories du pack) | — | En revue |
-| [11.3](11.3-contenu-pro.md) | Contenu texte du pack (16 catégories) | 11.2 | À faire |
+| [11.2](11.2-moteur-pack.md) | Moteur de pack et bascule d'édition Famille / Pro (2 premières catégories du pack) | — | Faite (PR #80) |
+| [11.3](11.3-contenu-pro.md) | Contenu texte du pack (16 catégories, 920 éléments) | 11.2 | En revue |
 | [11.4](11.4-raccourcis.md) | Affichage des raccourcis clavier en touches | 11.3 | À faire |
 | [11.5](11.5-photos-pro.md) | Photos du pack (objets du bureau, musée de l'informatique) | 11.2 | À faire |
 | [11.6](11.6-habillage-pro.md) | Habillage Pro : répliques d'animateur (facultatif) | 11.2 | À faire |

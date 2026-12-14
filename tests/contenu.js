@@ -47,44 +47,48 @@ lancer('contenu',async env=>{
   // Famille et pack Pro (story 11.2) : mêmes objectifs (texte 60, photo et emoji 40) ; les exceptions du pack à 40 viendront avec la story 11.3.
   const qte=await jeu.evaluate(()=>Object.keys(DATA).filter(k=>!DATA[k].perso).map(k=>{
     // Exception (story 8.2) : « Le petit de l'animal » vise 40 (8 par niveau), faute de noms de petits attestés en assez grand nombre.
-    const d=DATA[k],img=d.type==='photo'||d.type==='emoji'||k==='aso_petits',obj=img?40:60,parNiv=img?8:12;
+    // Pack Pro (story 11.3) : visio, raccourcis et extensions visent aussi 40 (plan E11 : 60 aurait forcé des éléments artificiels).
+    const d=DATA[k],img=d.type==='photo'||d.type==='emoji'||['aso_petits','pro_visio','pro_raccourcis','pro_extensions'].includes(k),obj=img?40:60,parNiv=img?8:12;
     const niv=LVLS.map(l=>d.items.filter(it=>it[2]===l).length);
     return {k,label:(d.pack==='pro'?'[Pro] ':'')+d.label,type:d.type,n:d.items.length,niv,obj,parNiv,ok:d.items.length>=obj&&niv.every(x=>x>=parNiv)};
   }));
   const manque=qte.filter(c=>!c.ok);
-  console.log('Quantités (objectif : texte 60, 12 par niveau ; photo, emoji et « Le petit de l’animal » 40, 8 par niveau) : '+(qte.length-manque.length)+'/'+qte.length+' catégories à l’objectif');
+  console.log('Quantités (objectif : texte 60, 12 par niveau ; photo, emoji, « Le petit de l’animal », visio, raccourcis et extensions 40, 8 par niveau) : '+(qte.length-manque.length)+'/'+qte.length+' catégories à l’objectif');
   for(const c of manque)console.log('  à compléter : '+c.label+' ('+c.type+') '+c.n+'/'+c.obj+', par niveau '+c.niv.join('-'));
   if(STRICT)attendu(!manque.length,manque.length+' catégorie(s) sous l’objectif (--strict)');
 
   etape('tirage équilibré');
   const tir=await jeu.evaluate(()=>{
-    const ecarts=[];
-    const doms=new Set(catalogue().map(domaineDe)),D=doms.size; // édition Famille (par défaut)
+    const ecarts=[],dispo={};let doms;
+    /* Équilibré : deux domaines ne diffèrent jamais de plus d'une catégorie, sauf si le moins représenté n'a plus
+       rien à donner (édition Pro, story 11.3 : domaines de 1 à 6 catégories, le 4×4 prend tout le pack). */
     const verif=(choix,n,quoi)=>{
       if(choix.length!==n||new Set(choix).size!==n)return ecarts.push(quoi+' : '+choix.length+' catégories au lieu de '+n+' distinctes');
       const c={};for(const k of choix){const d=domaineDe(k);c[d]=(c[d]||0)+1}
-      const v=[...doms].map(d=>c[d]||0),max=Math.max(...v),min=Math.min(...v);
-      if(max-min>1)ecarts.push(quoi+' : '+JSON.stringify(c));
+      const max=Math.max(...[...doms].map(d=>c[d]||0));
+      if([...doms].some(d=>(c[d]||0)<max-1&&(c[d]||0)<dispo[d]))ecarts.push(quoi+' : '+JSON.stringify(c));
     };
+    const D=new Set(catalogue('famille').map(domaineDe)).size,DP=new Set(catalogue('pro').map(domaineDe)).size;
+    for(const ed of ['pro','famille']){ // famille en dernier : le formulaire (pdraw, pfill) reste dans l'édition par défaut
+    PACK=ed;doms=new Set(catalogue().map(domaineDe));for(const d of doms)dispo[d]=catalogue().filter(k=>domaineDe(k)===d).length;
     for(const t of [2,3,4]){
       const n=t*t;
       for(let i=0;i<300;i++){
-        verif(ptirer(n,[]),n,'ptirer '+t+'×'+t);
+        verif(ptirer(n,[]),n,ed+' : ptirer '+t+'×'+t);
+        if(ed==='pro'&&ptirer(n,[]).some(k=>DATA[k].pack!=='pro'))ecarts.push('tirage Pro hors du pack');
         // pfill : partir de la grille plus petite et compléter
-        const a=ptirer((t-1)*(t-1),[]);verif(a.concat(ptirer(n-a.length,a)),n,'complément '+(t-1)+'×'+(t-1)+' → '+t+'×'+t);
+        const a=ptirer((t-1)*(t-1),[]);verif(a.concat(ptirer(n-a.length,a)),n,ed+' : complément '+(t-1)+'×'+(t-1)+' → '+t+'×'+t);
       }
+    }
     }
     // pdraw (formulaire réel, taille par défaut) et pfill
     pdraw();verif(PICK.slice(),pneed(),'pdraw');
     PICK=PICK.slice(0,3);const ajout=pfill();verif(PICK.slice(),pneed(),'pfill');
-    // Édition Pro (story 11.2) : le tirage ne prend que des catégories du pack.
-    PACK='pro';const pro=ptirer(50,[]);PACK='famille';
-    if(!pro.length||pro.some(k=>DATA[k].pack!=='pro'))ecarts.push('tirage Pro hors du pack : '+pro.join(', '));
-    return {ecarts:ecarts.slice(0,5),nb:ecarts.length,D,besoin:pneed(),ajout};
+    return {ecarts:ecarts.slice(0,5),nb:ecarts.length,D,DP,besoin:pneed(),ajout};
   });
   attendu(!tir.nb,tir.nb+' tirage(s) déséquilibré(s), par exemple :\n'+tir.ecarts.join('\n'));
   attendu(tir.ajout===tir.besoin-3,'pfill a ajouté '+tir.ajout+' catégories au lieu de '+(tir.besoin-3));
-  console.log('Tirage : '+tir.D+' domaines, 1 800 tirages équilibrés (2×2, 3×3, 4×4, et compléments)');
+  console.log('Tirage : Famille '+tir.D+' domaines, Pro '+tir.DP+' domaines, 3 600 tirages équilibrés (2×2, 3×3, 4×4, et compléments)');
 
   etape('masquage du mot à trous selon le niveau');
   // Story 4.2 : la part de lettres cachées monte avec le niveau, de 1 à 5, et chaque mot garde une lettre visible.
