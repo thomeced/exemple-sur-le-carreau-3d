@@ -22,6 +22,7 @@ Jeu web de salon inspiré de The Floor : duels de catégories sur une grille de 
 - `index.html` + `style.css` : écran du jeu (accueil au QR code, plateau, duels) et régie (`#arbitre`).
 - `js/textes.js` : **tous les textes de l'interface** (`TXT.fr`, `TXT.en`, `T('clé')`). Tout nouveau texte va ici.
 - `js/*.js` : scripts classiques à espace global partagé, chargés dans l'ordre d'`index.html` (un fichier n'utilise au chargement que ce qui est déclaré avant lui) : base, liaison, duel, accueil, grille, choix des catégories, plateau (+ `plateau-lite`), transitions, régie, aide, animation, main.
+- `js/scene3d.js` (v2) : module chargé en dernier, qui expose `SLC3D` (scène three.js, `pret`, `rendre()`) ; three.js copié dans `vendor/` (recette dans `vendor/README.md`), chargé seulement si la 3D est possible. Sinon rendu v1 ; `?3d=0` la coupe (mémorisé), `?3d=1` la force.
 - Catégories : `categories.js` (Famille FR), `packs/pro.js` (édition Pro, clés `pro_*`), `langues/en.js` (Famille EN, clés `en_*`). Format expliqué en tête de `categories.js`.
 - **Fichiers générés, jamais modifiés à la main** : `photos.js` (`tools/photos-js.py`), `langues/photos-en.js` (`tools/photos-en.py`, à relancer après chaque `photos-js.py`), `silhouettes.js` (`tools/silhouettes/silhouettes.py`), `assets/intro/` (`tools/intro/calques.py`, sauf `logo.webp` et `logo-en.webp`).
 - `perso.js` (types de jeu et leur rendu), `editeur.html` (catégories perso, pour la fille de Ced : mot à trous, photos, indices seulement), `intro.js` (intro « Allumage », 20 s, calée sur `generique.mp3`), `sons.js` + `assets/sons/` (bruitages Earshot, recette `tools/sons/earshot.sh`), `credits.html`.
@@ -47,7 +48,7 @@ Jeu web de salon inspiré de The Floor : duels de catégories sur une grille de 
 - TV Samsung : mode allégé automatique (`LITE` ; `?lite=1` en secours, mémorisé).
 
 ## Points ouverts
-- **Epic E14, v2 en 3D** (`plans/epic-14-v2-3d.md`, `docs/stories/README.md`) : en 3D l'intro, le plateau (allumage, tirage, capture, retour sur le sol) et la transition plateau → duel ; le duel reste en 2D pour l'instant. Sans WebGL, en mode allégé ou avec `prefers-reduced-motion` : rendu v1 à l'identique. Prochaine story : 14.1 (socle).
+- **Epic E14, v2 en 3D** (`plans/epic-14-v2-3d.md`, `docs/stories/README.md`) : en 3D l'intro, le plateau (allumage, tirage, capture, retour sur le sol) et la transition plateau → duel ; le duel reste en 2D pour l'instant. Sans WebGL, en mode allégé ou avec `prefers-reduced-motion` : rendu v1 à l'identique. 14.1 (socle, rien de visible) en revue ; prochaine : 14.2 (plateau 3D statique, maquette d'abord).
 - **À tester en vrai** (`docs/test-reel.md`) : liaison sur le même wifi après la story 2.11 (A4.5) ; sur la TV : intro, son bloqué et bruitages, transitions, nouveaux types (A1.x, A3.x) ; en soirée : aide à l'animation, spécialistes en 4×4, ton des répliques Pro, des textes et des répliques anglais, niveaux anglais.
 - **Epic E13** (`plans/epic-13-edition-anglaise.md`) : 13.8 (animateur en anglais, répliques adaptées, dans la langue de l'écran même sur une régie en français) et 13.9 (nom anglais « On the Tiles » : logo `assets/intro/logo-en.webp`, titre de la page, répliques) faites : **epic terminé**. Test avec la famille anglaise abandonné.
 - **Epic E11** : 11.1 (test du wifi du bureau, Ced) pas faite.

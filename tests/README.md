@@ -34,6 +34,7 @@ node tests/pack.js
 node tests/raccourcis.js
 node tests/textes.js
 node tests/langue.js
+node tests/scene3d.js
 ```
 
 Chaque test sert lui-même le dépôt (`python3 -m http.server` sur un port libre), affiche `OK …` ou `ÉCHEC …` avec la raison, et rend un code de sortie 0 ou 1. `VERBEUX=1 node tests/regie.js` affiche les étapes, pour voir où un test bloque.

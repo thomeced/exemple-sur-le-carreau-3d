@@ -169,7 +169,7 @@ Choix de Ced du 16 décembre 2026 (plan `plans/epic-14-v2-3d.md` du projet claud
 
 | Story | Titre | Dépend de | Statut |
 |---|---|---|---|
-| [14.1](14.1-socle-3d.md) | Socle 3D : Three.js dans le dépôt, module de scène, repli automatique sur le rendu v1 | — | Prête |
+| [14.1](14.1-socle-3d.md) | Socle 3D : Three.js dans le dépôt, module de scène, repli automatique sur le rendu v1 | — | En revue |
 | 14.2 | Plateau en 3D, statique (sol, lignes, liseré néon, projecteurs, étiquettes, couleurs `GC`) | 14.1 | Brouillon |
 | 14.3 | Allumage du plateau et tirage au sort en 3D (`gallumage`, `gtirage`, `gretour`) | 14.2 | Brouillon |
 | 14.4 | Vague de capture en 3D (`gcapture`) | 14.2 | Brouillon |
