@@ -1,4 +1,4 @@
-# Sur le carreau : état actuel (décembre 2026)
+# Sur le carreau v2 (3D) : état actuel (décembre 2026)
 
 > Doc court, lu au début de chaque chantier. **Le code du dépôt fait foi.** Le détail technique (fonctions, clés de stockage, temps d'animation, liste des tests) se lit dans le code, dans `docs/architecture.md` et dans `docs/reference-technique.md` (ancienne version longue de ce doc), seulement en cas de besoin. Historique : `docs/journal.md`.
 > Mise à jour en fin de chantier : **modifier les lignes concernées** (pas de réécriture complète, pas de section datée). Copie identique dans le projet claude.ai « The Floor Hess ».
@@ -6,9 +6,11 @@
 
 ## Objectif
 Jeu web de salon inspiré de The Floor : duels de catégories sur une grille de territoires. Réponses à l'oral, un arbitre valide sur son téléphone (la « régie »). Identité propre : rien de l'émission (nom, logo, polices, musiques, visuels). Cible : soirées entre amis et familles, sans que Ced ait à expliquer. 100 % statique et gratuit (GitHub Pages, PeerJS public). Plateforme visée : ordinateur branché en HDMI sur la TV (le navigateur de la TV Samsung marche, en mode allégé), téléphone en régie, **même wifi obligatoire**.
+- **v2** : évolution des animations vers Three.js (3D), à partir du code de la v1. La **v1 est gelée** : tag `V1.0` du dépôt `thomeced/sur-le-carreau`, plus de nouveau contenu dedans ; tout chantier se fait ici.
 
 ## Dépôt et façon de travailler
-- https://github.com/thomeced/sur-le-carreau, branche `main`, GitHub Pages (racine).
+- https://github.com/thomeced/exemple-sur-le-carreau-3d (v2), branche `main` ; GitHub Pages à vérifier pour ce dépôt.
+- v1 de référence : https://github.com/thomeced/sur-le-carreau, tag `V1.0` (lecture seule).
 - Un chantier = une conversation = une branche = une PR, relue et fusionnée par Ced. Commits signés `thomeced@users.noreply.github.com`.
 - **Chaque PR qui touche JS, CSS ou HTML** : `python3 tools/version.py` (version des fichiers contre le cache de la TV ; `--verifier` contrôle).
 - **Tests** (`tests/`, Node + Playwright de l'environnement, mode d'emploi dans `tests/README.md`) : avant la story, seulement les suites concernées ; après, toute la suite. N'afficher que les échecs.
@@ -45,6 +47,7 @@ Jeu web de salon inspiré de The Floor : duels de catégories sur une grille de 
 - TV Samsung : mode allégé automatique (`LITE` ; `?lite=1` en secours, mémorisé).
 
 ## Points ouverts
+- **v2 Three.js** : pas encore d'epic ni de story. À trancher : écrans passés en 3D, chargement de Three.js sans étape de build (site statique), tenue sur la TV Samsung et en mode allégé, coût en usage Claude.
 - **À tester en vrai** (`docs/test-reel.md`) : liaison sur le même wifi après la story 2.11 (A4.5) ; sur la TV : intro, son bloqué et bruitages, transitions, nouveaux types (A1.x, A3.x) ; en soirée : aide à l'animation, spécialistes en 4×4, ton des répliques Pro, des textes et des répliques anglais, niveaux anglais.
 - **Epic E13** (`plans/epic-13-edition-anglaise.md`) : 13.8 (animateur en anglais, répliques adaptées, dans la langue de l'écran même sur une régie en français) et 13.9 (nom anglais « On the Tiles » : logo `assets/intro/logo-en.webp`, titre de la page, répliques) faites : **epic terminé**. Test avec la famille anglaise abandonné.
 - **Epic E11** : 11.1 (test du wifi du bureau, Ced) pas faite.
