@@ -228,9 +228,13 @@ function gdrawOpen(){
    (G.lit = 'attente') : le tirage du premier attaquant ne part que sur « Lancer le tirage » (régie ou « Détails »).
    G.lit : false pendant l'allumage, 'attente', puis true une fois le tirage lancé. Mode allégé : ni éclair ni halo ;
    mouvement réduit : plateau entier en fondu de 0,3 s. */
-const LIT={noir:800,pause:500,trace:950,rang:320,fin:500};
+const LIT0={noir:800,pause:500,trace:950,rang:320,fin:500};
+/* En 3D (story 14.3, js/salle3d.js), l'allumage dure environ 10 s (choix de Ced) : liseré tracé en 1,8 s, un rang toutes
+   les 0,6 s, puis 2,7 s pour la cascade des lumières de la salle et le logo avant d'attendre l'arbitre. */
+const LIT3D={noir:800,pause:700,trace:1800,rang:600,fin:2700};
+const g3d=()=>!!(window.SLC3D&&SLC3D.pret&&SLC3D.plateau);
 function gallumage(){
-  const g0=G,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,n=G.rows||G.size,nx=G.size,noir=$('gnoir');
+  const g0=G,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,n=G.rows||G.size,nx=G.size,noir=$('gnoir'),LIT=g3d()?LIT3D:LIT0;
   G.lit=false;G.litRows=0;G.litTrace=false;
   const ok=()=>G===g0&&G.lit===false;
   const at=(ms,f)=>{G.litT=setTimeout(()=>{if(ok())f()},ms)};
@@ -270,12 +274,14 @@ function gallumageStop(){
 function gtirage(pool,fresh,ouv){
   const g0=G,pick=pool[Math.floor(Math.random()*pool.length)],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   G.draw=true;G.drawOpen=ouv;G.drawFresh=fresh;G.sel=null;gridRender();
-  const V0=GV,DUREE=reduce?600:6000,H=2000,t0=performance.now();
+  const V0=GV,DUREE=reduce?600:6000,H=2000;let t0d=performance.now();
   const cellsOf=o=>G.cells.map((c,i)=>c.owner===o?i:-1).filter(i=>i>=0);
   const paint=(o,col)=>cellsOf(o).forEach(i=>{const z=V0.zones[i];z.style.transition='none';z.setAttribute('fill',col)});
   const clear=()=>V0.zones.forEach((z,i)=>{z.style.transition='none';z.setAttribute('fill',G.players[G.cells[i].owner].gold?GC.gold:GC.base)});
   let last=-1,k=0;
   const alive=()=>G===g0&&GV===V0&&G.draw;
+  // En 3D (story 14.3), le tirage se joue en vue Grille : on attend que la caméra y soit arrivée (1,8 s).
+  const cam3d=g3d()?SLC3D.plateau.vers():0;
   const land=()=>{
     if(!alive())return;
     clear();paint(pick,GC.pick);cellsOf(pick).forEach(i=>V0.zones[i].classList.add('pick'));
@@ -288,7 +294,7 @@ function gtirage(pool,fresh,ouv){
   };
   const step=()=>{
     if(!alive())return;
-    const el=performance.now()-t0;if(el>=DUREE)return land();
+    const el=performance.now()-t0d;if(el>=DUREE)return land();
     if(reduce){G.drawT=setTimeout(step,DUREE-el);return} // mouvement réduit : pas de clignotement, la phrase du tirage reste 0,6 s
     clear();
     const n=pool.length>3&&Math.random()<.35?2:1,lit=[];
@@ -299,7 +305,7 @@ function gtirage(pool,fresh,ouv){
     last=lit[0];snd(k++%2?'tock':'tick');
     const p=el/DUREE;G.drawT=setTimeout(step,75+185*p*p);
   };
-  step();
+  if(cam3d)G.drawT=setTimeout(()=>{if(!alive())return;t0d=performance.now();step()},cam3d+100);else step();
 }
 function gbtn(txt,cls,fn){const b=document.createElement('button');b.type='button';b.textContent=txt;if(cls)b.className=cls;b.onclick=fn;return b}
 function gridRender(){
