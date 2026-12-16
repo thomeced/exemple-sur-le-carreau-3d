@@ -379,6 +379,18 @@ html.slc3d-grid #scene3d{display:block}
 html.slc3d-grid body::before,html.slc3d-grid body::after,html.slc3d-grid #grid::before,html.slc3d-grid #grid::after{display:none}
 html.slc3d-grid #grid{z-index:1}
 html.slc3d-grid #gboard svg{opacity:0;pointer-events:none}
+/* Vue Duel (story 14.6) : la salle 3D reste derrière le duel. Le contenu de l'écran (.dscreen : attente, compte à rebours,
+   élément, fin) est posé exactement sur le grand écran 3D (--e3l/t/w/h, js/salle3d.js), sans son cadre 2D ; le logo est celui
+   de l'écran 3D. Écran et bandeau apparaissent en fondu quand la caméra est arrivée (html.slc3d-pose). */
+html.slc3d-duel .dstage::before,html.slc3d-duel .dstage::after{display:none}
+html.slc3d-duel #game{position:relative;z-index:1}
+html.slc3d-duel .dstage{justify-content:flex-end}
+html.slc3d-duel #game .dscreen{position:fixed;left:var(--e3l);top:var(--e3t);width:var(--e3w);height:var(--e3h);flex:none;margin:0;background:none;border:0;border-radius:0;box-shadow:none;padding:2%;opacity:0;transition:opacity .45s}
+html.slc3d-duel #game .dlogo{visibility:hidden}
+html.slc3d-duel #game .dband{opacity:0;transition:opacity .45s}
+html.slc3d-duel.slc3d-pose #game .dscreen,html.slc3d-duel.slc3d-pose #game .dband{opacity:1}
+/* Retour au plateau en 3D : le duel s'efface pendant que la caméra revient en vue Grille. */
+html.slc3d-duel #game.dsort3{pointer-events:none}
 .slcdebug{position:fixed;left:6px;bottom:6px;z-index:99;max-width:min(70vw,900px);padding:4px 8px;font:12px/1.35 ui-monospace,monospace;background:#000;color:#9f9;border:1px solid #393;border-radius:3px;pointer-events:none;overflow-wrap:anywhere}
 
 /* Version des fichiers, en petit dans le coin de l'accueil (toujours visible, sans défiler) : pour vérifier ce que la TV a chargé. */

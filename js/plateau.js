@@ -426,6 +426,14 @@ function gretour(){
     return 0;
   }
   const duel=!game.hidden,r=game.getBoundingClientRect();
+  /* En 3D (story 14.6) : le contenu du duel s'efface (0,45 s) pendant que la caméra revient de la vue Duel à la vue
+     Grille par le chemin de l'aller ; la vague part une fois la caméra arrivée. */
+  if(window.SLC3D&&SLC3D.pret&&SLC3D.plateau&&SLC3D.plateau.visible()&&duel){
+    G.hold=true;show('grid');game.hidden=false;$('end').hidden=false;game.classList.add('dsort3');gridRender();
+    const D=Math.max(450,SLC3D.plateau.vers());
+    G.retT=setTimeout(()=>{if(G!==g0||!G.hold)return;gretourStop();G.hold=false;const A2=G.anim;G.anim=null;if(A2&&GV)gcapture(A2)},D);
+    return D;
+  }
   G.hold=true;show('grid');gridRender();
   // Le duel reste affiché par-dessus, à sa place, le temps de plonger (s'il était à l'écran).
   if(duel){game.hidden=false;$('end').hidden=false;game.classList.add('dsort');Object.assign(game.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})}
@@ -460,7 +468,7 @@ function gretour(){
 // Remet le duel et le plateau dans leur état normal (fin de la transition, partie arrêtée).
 function gretourDuel(){
   const game=$('game');
-  if(game.classList.contains('dsort')){game.classList.remove('dsort');game.removeAttribute('style');if(!$('grid').hidden){game.hidden=true;$('end').hidden=true}}
+  if(game.classList.contains('dsort')||game.classList.contains('dsort3')){game.classList.remove('dsort','dsort3');game.removeAttribute('style');if(!$('grid').hidden){game.hidden=true;$('end').hidden=true}}
 }
 function gretourStop(){
   const board=$('gboard');
