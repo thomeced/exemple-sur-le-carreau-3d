@@ -25,8 +25,7 @@ export function monter(S3){
   const comp=new THREE.EffectComposer(R,new THREE.WebGLRenderTarget(1,1,{samples:4,type:THREE.HalfFloatType}));
   comp.addPass(new THREE.RenderPass(scene,cam));
   const bloom=new THREE.UnrealBloomPass(new THREE.Vector2(1,1),.45,.3,1.0);comp.addPass(bloom);comp.addPass(new THREE.OutputPass());
-  scene.add(new THREE.HemisphereLight(0x8FA8FF,0x0A0F30,.5));
-  {const k=new THREE.DirectionalLight(0xFFFFFF,1.0);k.position.set(0,12,8);scene.add(k)}
+  const HEMI=new THREE.HemisphereLight(0x8FA8FF,0x0A0F30,.5),DIRL=new THREE.DirectionalLight(0xFFFFFF,1.0);DIRL.position.set(0,12,8);scene.add(HEMI,DIRL);
 
   /* Lumières de la salle (story 14.3) : chaque lumière a une phase ; sa couleur passe lentement du bleu à l'or (ambiance
      « Alterné » de la maquette) et elle s'allume en cascade, dans l'ordre des phases, à la fin de l'allumage du plateau.
@@ -100,8 +99,8 @@ export function monter(S3){
 
   /* ---------- Grand écran : cadre fin violet, logo ---------- */
   const rr=(W,H,r)=>{const p=new THREE.Path(),x=-W/2,y=-H/2;p.moveTo(x+r,y);p.lineTo(x+W-r,y);p.quadraticCurveTo(x+W,y,x+W,y+r);p.lineTo(x+W,y+H-r);p.quadraticCurveTo(x+W,y+H,x+W-r,y+H);p.lineTo(x+r,y+H);p.quadraticCurveTo(x,y+H,x,y+H-r);p.lineTo(x,y+r);p.quadraticCurveTo(x,y,x+r,y);return p};
-  let logoMat=null;
-  {const w=6.2,h=2.8;
+  let logoMat=null,LOGO=null,CART=null;const ECW=6.2,ECH=2.8;
+  {const w=ECW,h=ECH;
    const fo=new THREE.Shape(rr(w+.2,h+.2,.12).getPoints(48));fo.holes.push(new THREE.Path(rr(w+.01,h+.01,.05).getPoints(24)));
    const ca=new THREE.Mesh(new THREE.ExtrudeGeometry(fo,{depth:.04,bevelEnabled:true,bevelThickness:.02,bevelSize:.018,bevelSegments:4,curveSegments:16}),new THREE.MeshPhysicalMaterial({color:0x7B52E6,metalness:.65,roughness:.32,clearcoat:.3,clearcoatRoughness:.3,emissive:0x220E55}));ca.position.z=.03;
    const dos=new THREE.Mesh(new THREE.BoxGeometry(w+.16,h+.16,.08),new THREE.MeshStandardMaterial({color:0x0A0E2E,roughness:.6,metalness:.3}));dos.position.z=-.01;
@@ -110,10 +109,13 @@ export function monter(S3){
    const ft=new THREE.CanvasTexture(c2);ft.colorSpace=THREE.SRGBColorSpace;
    const fond=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:ft}));fond.position.z=.06;
    logoMat=new THREE.MeshBasicMaterial({transparent:true,toneMapped:false,opacity:0});
-   const logo=new THREE.Mesh(new THREE.PlaneGeometry(h*1.5,h*.75),logoMat);logo.position.z=.08;
+   const logo=new THREE.Mesh(new THREE.PlaneGeometry(h*1.5,h*.75),logoMat);logo.position.z=.1;LOGO=logo;
+   // Carton du sacre (story 14.5), dessiné au moment du sacre ; le logo reste devant et remonte en haut du carton.
+   const cc=document.createElement('canvas');cc.width=2214;cc.height=1000;const ct=new THREE.CanvasTexture(cc);ct.colorSpace=THREE.SRGBColorSpace;ct.anisotropy=8;
+   CART=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:ct,transparent:true,opacity:0,toneMapped:false,depthWrite:false}));CART.position.z=.09;CART.visible=false;CART.userData.c=cc;
    const li=new THREE.Shape(rr(w+.3,h+.3,.16).getPoints(48));li.holes.push(new THREE.Path(rr(w+.24,h+.24,.14).getPoints(48)));
    const lis=new THREE.Mesh(new THREE.ShapeGeometry(li,16),new THREE.MeshBasicMaterial({color:new THREE.Color(GC0.neon).multiplyScalar(1.15),toneMapped:false}));lis.position.z=-.03;LISERE=lis.material;
-   ecran.add(dos,ca,fond,logo,lis);}
+   ecran.add(dos,ca,fond,CART,logo,lis);}
   // Logo de la langue de l'écran (même fichier que l'accueil : <img data-logo>, js/accueil.js).
   function chargerLogo(){
     const img=document.querySelector('img[data-logo]');if(!img)return;
@@ -295,13 +297,15 @@ export function monter(S3){
   let tamis=1,niv=1,anc=0,orForce=0;
   const allume=ph=>Math.max(0,Math.min(1,(niv*(Math.PI*2+1.2)-(ph%(Math.PI*2)+Math.PI*2)%(Math.PI*2))/1.2));
   function couleurs(now){
-    const w=now/1400;
+    const w=now/1400,sb=(1-SB.pen*.8)*(1+SB.ecl*.6);
     // orForce (story 14.4) : la salle vire à l'or au gain de la case d'or, et brièvement à sa mise en jeu.
-    for(const l of LUM){teinte(l.ph+w,l.c).lerp(OR,orForce).multiplyScalar(l.f*allume(l.ph)*tamis*(1+orForce*.35))}
+    for(const l of LUM){teinte(l.ph+w,l.c).lerp(OR,orForce).multiplyScalar(l.f*allume(l.ph)*tamis*(1+orForce*.35)*sb)}
     if(POINTS){const{m,cols}=POINTS,c=new THREE.Color();for(let i=0;i<m.count;i++){const x=(i%cols)/(cols-1),on=Math.max(0,Math.min(1,(niv*1.25-Math.abs(x-.5)*2)/.25));
-      teinte(x*Math.PI*2+w,c).lerp(OR,orForce).multiplyScalar(1.25*on*(.4+.6*tamis));m.setColorAt(i,c)}m.instanceColor.needsUpdate=true}
-    LAMPES.forEach(([l,i])=>l.intensity=i*(.15+.85*niv));
-    if(LISERE)LISERE.color.set(GC0.neon).multiplyScalar(1.15*Math.min(1,.25+niv));
+      // Sacre : le mur de points ondule doucement, rang par rang, une fois la salle dorée.
+      const ond=SB.ond?1-SB.ond*.35+SB.ond*.35*(.5+.5*Math.sin(Math.floor(i/cols)*.9-now/260)):1;
+      teinte(x*Math.PI*2+w,c).lerp(OR,orForce).multiplyScalar(1.25*on*(.4+.6*tamis)*sb*ond);m.setColorAt(i,c)}m.instanceColor.needsUpdate=true}
+    LAMPES.forEach(([l,i])=>l.intensity=i*(.15+.85*niv)*(1-SB.pen*.7));HEMI.intensity=.5*(1-SB.pen*.7);DIRL.intensity=1-SB.pen*.7;
+    if(LISERE)LISERE.color.set(GC0.neon).multiplyScalar(1.15*Math.min(1,.25+niv)*(1+SB.ecl*.8));
   }
   function majAnim(now){
     if(!P)return false;let actif=false;
@@ -324,6 +328,7 @@ export function monter(S3){
       if(fx){const e=now-fx.t0;if(e<300)o*=1-ease(e/300);else{m.position.copy(fx.vers);o*=ease((e-300)/400);if(e>=700)m.userData.fx=null}actif=true}
       m.visible=o>0;m.material.opacity=o;if(t&&o<1)actif=true});
     if(orAnim(now))actif=true;
+    if(sacreAnim(now))actif=true;
     // Liseré : tracé en 1,8 s depuis l'avant, pendant l'allumage.
     const tr=!enAllumage?1:!P.ts?0:ease((now-P.ts)/TRACE);if(tr<1&&P.ts)actif=true;
     P.neons.forEach(m=>{const n=m.geometry.index.count;m.geometry.setDrawRange(0,tr>=1?n:Math.floor(n*tr/48)*48)});
@@ -332,7 +337,7 @@ export function monter(S3){
     logoMat.opacity=logoMat.map?(P.cs?ease((now-P.cs-1200)/1200):enAllumage?0:1):0;
     const tg=typeof G!=='undefined'&&G&&G.draw?.65:1;tamis+=(tg-tamis)*.08;if(Math.abs(tg-tamis)>.003)actif=true;else tamis=tg;
     // Caméra : vue des gradins pendant l'allumage, vue Grille dès que le tirage commence et jusqu'au duel.
-    if(vueVoulue()!==P.vue)vers(vueVoulue());
+    if(!SC&&vueVoulue()!==P.vue)vers(vueVoulue());
     if(anc){const u=Math.min(1,(now-anc.t0)/anc.d),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
       cam.position.lerpVectors(anc.p0,anc.p1,e);cam.position.y+=Math.sin(e*Math.PI)*1.2*P.k;CIBLE.lerpVectors(anc.c0,anc.c1,e);cam.lookAt(CIBLE);
       if(u>=1)anc=0;else actif=true}
@@ -390,6 +395,63 @@ export function monter(S3){
     x.shadowColor='rgba(255,190,60,.9)';x.shadowBlur=30;x.fillStyle='#FFE08A';x.fillText(T('or.plus3d',{s:GOLD_SEC}),256,132);PLUS.material.map.needsUpdate=true;
     PLUS.scale.set(3*P.k,1.5*P.k,1);PLUS.position.set(p.x,.9*P.k,p.z);PLUS.visible=true;
   }
+  /* ---------- Sacre (story 14.5) ----------
+     Maquette validée par Ced le 16/12/2026, variante A (carton sur le grand écran), salle qui reste dorée :
+     https://claude.ai/artifact/AFTXEH6Msv5e1RbHddZubP. js/transitions.js (gsacre) donne le temps t du générique
+     (sacre({t,nom}) à chaque image, jusqu'à 21 s ; sacre(null) pour arrêter) ; ici, t est prolongé ensuite à l'horloge.
+     Repères (SAC, js/transitions.js) : accents des projecteurs (10,05, 10,81, 11,81 s) pendant la dernière vague,
+     scintillement des cases sur le roulement, pénombre (14 à 15,5 s), coup final (16,06 s) : éclair, salle dorée,
+     toutes les cases s'allument, puis pulsations sur les échos. La caméra va de la vue Grille jusqu'au grand écran
+     (12,7 à 16,06 s) puis flotte doucement ; le logo de l'écran rapetisse et monte en haut du carton (14,3 à 15,9 s). */
+  let SC=null;const SB={pen:0,ecl:0,ond:0},ACC=[10.05,10.81,11.81];
+  const eio=u=>u<=0?0:u>=1?1:u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,sur=(t,b,d)=>Math.max(0,Math.min(1,(t-b)/d)),pop=(t,b,k)=>t>=b?Math.exp(-(t-b)*k):0;
+  function dessinerCarton(nom){
+    const cc=CART.userData.c,W=cc.width,H=cc.height,x=cc.getContext('2d'),g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2353E0');g.addColorStop(1,'#0B1F8A');x.fillStyle=g;x.fillRect(0,0,W,H);
+    const rg=x.createRadialGradient(W/2,H*.62,0,W/2,H*.62,W*.5);rg.addColorStop(0,'rgba(255,200,90,.22)');rg.addColorStop(1,'rgba(255,200,90,0)');x.fillStyle=rg;x.fillRect(0,0,W,H);
+    // Coupe dorée (même dessin que l'icône .dcup du carton v1, en plein).
+    x.save();x.translate(W/2,452);x.scale(1.35,1.35);const og=x.createLinearGradient(-45,-60,45,70);og.addColorStop(0,'#FFE7A0');og.addColorStop(.5,'#F2C44E');og.addColorStop(1,'#B9841C');
+    x.shadowColor='rgba(255,197,61,.7)';x.shadowBlur=30;x.fillStyle=og;x.strokeStyle=og;x.lineWidth=9;
+    x.beginPath();x.moveTo(-42,-55);x.lineTo(42,-55);x.lineTo(42,-15);x.quadraticCurveTo(42,30,0,32);x.quadraticCurveTo(-42,30,-42,-15);x.closePath();x.fill();
+    x.beginPath();x.arc(-42,-28,19,Math.PI*.5,Math.PI*1.5);x.stroke();x.beginPath();x.arc(42,-28,19,-Math.PI*.5,Math.PI*.5);x.stroke();
+    x.fillRect(-7,30,14,24);x.beginPath();x.roundRect(-30,52,60,13,4);x.fill();x.restore();
+    x.textAlign='center';x.textBaseline='middle';
+    let p=190;x.font='800 '+p+'px Poppins, sans-serif';while(x.measureText(nom).width>W-240&&p>80){p-=6;x.font='800 '+p+'px Poppins, sans-serif'}
+    x.shadowColor='rgba(255,197,61,.65)';x.shadowBlur=50;x.fillStyle='#FFC53D';x.fillText(nom,W/2,680);
+    let q=82;x.shadowBlur=0;x.fillStyle='#FFFFFF';const l=T('sacre.conquis');x.font='700 '+q+'px Poppins, sans-serif';while(x.measureText(l).width>W-200&&q>40){q-=4;x.font='700 '+q+'px Poppins, sans-serif'}x.fillText(l,W/2,860);
+    CART.material.map.needsUpdate=true;
+  }
+  function sacre(o){
+    const now=performance.now();
+    if(!o){if(!SC)return;SC=null;SB.pen=SB.ecl=SB.ond=0;CART.visible=false;CART.material.opacity=0;CART.scale.setScalar(1);LOGO.scale.setScalar(1);LOGO.position.y=0;bloom.strength=.45;
+      if(P){P.dalles.forEach(d=>{d.userData.sf=0;appliquer(d,1)});P.vue=vueVoulue();anc=0;cadrer()}demander();return}
+    if(!SC||SC.nom!==o.nom){SC={nom:o.nom,fired:new Set(),der:now};dessinerCarton(o.nom);CART.visible=true;anc=0;if(P){P.vue='sacre';P.dalles.forEach(d=>d.userData.sf=0)}}
+    SC.t=o.t;SC.at=now;demander();
+  }
+  function sacreAnim(now){
+    if(!SC||!P)return false;
+    const t=SC.t+(now-SC.at)/1000,dt=now-SC.der;SC.der=now;
+    const S0=SC,fire=(k,f)=>{if(!S0.fired.has(k)){S0.fired.add(k);f()}},fl=(i,a)=>{const u=P.dalles[i].userData;u.sf=Math.max(u.sf||0,a)},n=P.dalles.length;
+    SAC.BEATS.forEach((b,k)=>{if(t>=b)fire(b,()=>{const r=pseudo(((G&&G.seed)||1)+k*977);P.dalles.map((_,i)=>[r(),i]).sort((a,b)=>a[0]-b[0]).slice(0,Math.ceil(n*(.35+k*.15))).forEach(([,i])=>fl(i,.55))})});
+    if(t>=SAC.HIT)fire(SAC.HIT,()=>P.dalles.forEach((_,i)=>fl(i,.85)));
+    SAC.ECHO.forEach((b,k)=>{if(t>=b)fire(b,()=>P.dalles.forEach((_,i)=>fl(i,.3-k*.03)))});
+    let acc=0;ACC.forEach(b=>{acc=Math.max(acc,pop(t,b,7))});
+    let p=0;[SAC.HIT,...SAC.ECHO].forEach((b,k)=>{p=Math.max(p,pop(t,b,6)*(1-k*.1))});
+    SB.pen=t<SAC.HIT?.8*sur(t,14,1.2):.8-.8*sur(t,SAC.HIT,.25);SB.ecl=Math.max(p,.7*acc);SB.ond=sur(t,SAC.HIT,1);
+    // Salle dorée à partir du coup final, qui reste dorée ensuite (choix de Ced).
+    orForce=t<SAC.HIT?Math.max(orForce,.35*acc):Math.max(.6,1-.4*sur(t,SAC.HIT+1,4));
+    bloom.strength=.45+.9*pop(t,SAC.HIT,5)+.25*p;
+    // Cases (seulement une fois la dernière vague finie) : pénombre et éclairs blancs qui s'éteignent en 0,2 s environ.
+    if(!G.vague){const k=Math.exp(-dt/220),l=1-SB.pen*.55;P.dalles.forEach(d=>{const u=d.userData,f=Math.min(1,u.sf||0);
+      d.material.color.copy(u.vers).multiplyScalar(u.fond*l);d.material.emissive.copy(u.vers).multiplyScalar(l).lerp(blanc,f);d.material.emissiveIntensity=.06+f*1.2;u.sf=(u.sf||0)*k})}
+    // Grand écran : le logo remonte, le carton apparaît en fondu, plein sur le coup final, et pulse sur les échos.
+    const co=sur(t,14.5,1.4)*.85+sur(t,SAC.HIT,.1)*.15,v=eio(sur(t,14.3,1.6));
+    CART.material.opacity=co;CART.scale.setScalar(1+.02*p);LOGO.scale.setScalar(1+(.386-1)*v+.02*p);LOGO.position.y=.92*v;
+    // Caméra : un seul mouvement lent de la vue Grille jusqu'à l'écran, puis léger flottement.
+    const Q=poses(),g=Q.grille,e=Q.ecran,u=eio(sur(t,12.7,SAC.HIT-12.7)),fx=sur(t,SAC.HIT,2);SC.u=u;
+    cam.position.lerpVectors(g.p,e.p,u);cam.position.y+=Math.sin(u*Math.PI)*1.4*P.k;CIBLE.lerpVectors(g.c,e.c,u);
+    cam.position.x+=Math.sin((t-SAC.HIT)*.35)*.35*P.k*fx;cam.position.y+=Math.sin((t-SAC.HIT)*.5)*.08*P.k*fx;cam.lookAt(CIBLE);
+    return true;
+  }
   let id=0,minu=0;
   function demander(){if(!visible||id)return;clearTimeout(minu);minu=0;id=requestAnimationFrame(tic)}
   function tic(){id=0;if(!visible)return;const now=performance.now(),actif=majAnim(now);couleurs(now);comp.render();
@@ -408,16 +470,20 @@ export function monter(S3){
     const asp=innerWidth/Math.max(1,innerHeight),t=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),fovH=2*Math.atan(t*asp);
     const d=Math.max((P.W*2.05)/(2*Math.tan(fovH/2)),P.D*2.05),dh=Math.max(P.D*1.22/(2*t),P.W*1.2/(2*Math.tan(fovH/2))),a=THREE.MathUtils.degToRad(13);
     return{gradins:{p:new THREE.Vector3(0,d*.5,d*.86+P.D*.2),c:new THREE.Vector3(0,1.15*P.k,-P.D*.36)},
-      grille:{p:new THREE.Vector3(0,dh*Math.cos(a)*1.04,dh*Math.sin(a)*1.04),c:new THREE.Vector3(0,0,-P.D*.02)}};
+      grille:{p:new THREE.Vector3(0,dh*Math.cos(a)*1.04,dh*Math.sin(a)*1.04),c:new THREE.Vector3(0,0,-P.D*.02)},
+      // Sacre (story 14.5) : face au grand écran, un peu au-dessus ; l'écran occupe environ 70 % de la largeur.
+      ecran:(()=>{const ec=ecran.position,de=Math.max(ECW*P.k*1.42/(2*Math.tan(fovH/2)),ECH*P.k*1.9/(2*t)),dir=new THREE.Vector3(0,.2,1).normalize();
+        return{p:ec.clone().addScaledVector(dir,de),c:ec.clone().add(new THREE.Vector3(0,-.12*P.k,0))}})()};
   }
   function cadrer(){
     if(!P)return;cam.aspect=innerWidth/Math.max(1,innerHeight);cam.updateProjectionMatrix();
+    if(SC)return; // sacre : la caméra est placée à chaque image par sacreAnim
     if(anc){const q=poses()[P.vue];anc.p1=q.p;anc.c1=q.c;return}
     const q=poses()[P.vue];cam.position.copy(q.p);CIBLE.copy(q.c);cam.lookAt(CIBLE);
   }
   // Glissement de caméra (1,8 s) vers une vue ; renvoie le temps qu'il reste avant d'y être (0 si on y est déjà).
   function vers(v){
-    if(!P)return 0;const now=performance.now();
+    if(!P||SC)return 0;const now=performance.now();
     if(P.vue===v)return anc?Math.max(0,anc.t0+anc.d-now):0;
     P.vue=v;const q=poses()[v];
     if(!visible){anc=0;cadrer();return 0}
@@ -452,8 +518,8 @@ export function monter(S3){
   });
   document.fonts&&document.fonts.ready.then(()=>{if(P)P.sig='';plus()});
   S3.rendre=rendre;
-  S3.plateau={recopier,finVague,vers:()=>P&&visible?vers(vueVoulue()):0,
-    etat:()=>({niv,tamis,vue:P&&P.vue,glisse:!!anc,trace:P&&P.neons?Math.min(1,P.neons[0].geometry.drawRange.count/P.neons[0].geometry.index.count):0,logo:logoMat.opacity,vague:VG.uR.value,or:orForce,gain:!!(P&&P.gain),plus:!!(P&&P.plus),perdant:P&&P.vk?P.fOld:1}),focus:()=>P&&P.focusI!=null?P.pos(P.focusI):null,dalles:()=>P?P.dalles:[],etiquettes:()=>P?P.etiq:new Map(),lignes:()=>P?P.traits:[],camera:cam,visible:()=>visible};
+  S3.plateau={recopier,finVague,sacre,vers:()=>P&&visible?vers(vueVoulue()):0,
+    etat:()=>({niv,tamis,vue:P&&P.vue,glisse:!!anc,trace:P&&P.neons?Math.min(1,P.neons[0].geometry.drawRange.count/P.neons[0].geometry.index.count):0,logo:logoMat.opacity,vague:VG.uR.value,sacre:SC?{t:SC.t,carton:CART.material.opacity,pen:SB.pen,or:orForce,ecran:SC.u}:null,or:orForce,gain:!!(P&&P.gain),plus:!!(P&&P.plus),perdant:P&&P.vk?P.fOld:1}),focus:()=>P&&P.focusI!=null?P.pos(P.focusI):null,dalles:()=>P?P.dalles:[],etiquettes:()=>P?P.etiq:new Map(),lignes:()=>P?P.traits:[],camera:cam,visible:()=>visible};
   majVisible();
 }
 // Générateur pseudo-aléatoire stable (étoiles identiques d'une partie à l'autre).
