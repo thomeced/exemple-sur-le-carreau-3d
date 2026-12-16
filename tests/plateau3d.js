@@ -1,4 +1,4 @@
-/* Test du plateau en 3D (stories 14.2 et 14.3). Écran en 960×540 (le rendu 3D est logiciel dans les tests : petite fenêtre).
+/* Test du plateau en 3D (stories 14.2 à 14.4). Écran en 960×540 (le rendu 3D est logiciel dans les tests : petite fenêtre).
    Lancer depuis la racine du dépôt :   node tests/plateau3d.js
 
    Vérifie, sur une grille 4×4 lancée depuis la régie, avec la 3D active :
@@ -9,7 +9,9 @@
    - une étiquette par nom affiché dans le SVG ;
    - un clic sur le canvas, à l'endroit d'une case adversaire, la choisit (G.sel), comme un clic sur la zone SVG ;
    - le focus clavier sur une zone ciblable est montré sur sa dalle ;
-   - capture : les dalles prises passent à la couleur du gagnant ;
+   - story 14.4 : capture par une vague dessinée sur les dalles (zones SVG inchangées pendant la vague), dalles prises à la
+     couleur du gagnant, nom du perdant effacé, nom du gagnant centré sur son territoire ; gain de la case d'or (reflet
+     doré, salle dorée, territoire doré) ; mise en jeu (+5 s) ;
    - retour à l'accueil : canvas masqué ;
    - story 14.3 (horloge pas à pas) : allumage d'environ 10 s (salle éteinte, liseré tracé, rangs qui s'allument par un éclair, plateau plat, de l'avant
      vers le fond, cascade des lumières puis logo), vue des gradins ; tirage : glissement vers la vue Grille avant le
@@ -100,15 +102,47 @@ lancer('plateau3d',async env=>{
   const foc=await jeu.evaluate(()=>{const i=+document.activeElement.getAttribute('data-i'),d=SLC3D.plateau.dalles()[i],f=SLC3D.plateau.focus();return!!f&&f.x===d.position.x&&f.z===d.position.z});
   attendu(foc,'Focus clavier non montré sur la dalle');
 
-  etape('capture');
-  const avant=await jeu.evaluate(()=>{const o=G.sel;return G.cells.map((c,i)=>c.owner===o?i:-1).filter(i=>i>=0)});
-  await jeu.evaluate(()=>{S={winP:G.ch,loseP:G.sel,goldUse:[]};gridAfterDuel()});
-  // Zoom de retour (1,8 s) puis vague case par case (au plus 260 ms par case de distance + 700 ms).
-  for(let k=0;k<40;k++){await jeu.clock.runFor(250);await pause(15)}
-  await pause(400);
+  etape('capture en 3D (story 14.4) : vague sur les dalles, nom centré');
+  const capturer=async()=>{
+    const avant=await jeu.evaluate(()=>{const o=G.sel;return{cells:G.cells.map((c,i)=>c.owner===o?i:-1).filter(i=>i>=0),old:o,w:G.ch,
+      fills:[...document.querySelectorAll('#gboard path.gz')].map(z=>z.getAttribute('fill'))}});
+    await jeu.evaluate(()=>{S={winP:G.ch,loseP:G.sel,goldUse:[]};gridAfterDuel()});
+    for(let k=0;k<60&&!(await jeu.evaluate(()=>!!G.vague));k++){await jeu.clock.runFor(100);await pause(10)}
+    attendu(await jeu.evaluate(()=>!!G.vague),'La vague 3D ne démarre pas');
+    await jeu.clock.runFor(900);await pause(60);
+    const mi=await jeu.evaluate(a=>{const e=SLC3D.plateau.etat(),z=[...document.querySelectorAll('#gboard path.gz')];
+      return{r:e.vague,svg:a.cells.every(i=>z[i].getAttribute('fill')!==G.vague.col),plat:SLC3D.plateau.dalles().every(d=>d.position.y===0)}},avant);
+    attendu(mi.r>0&&mi.svg&&mi.plat,'Vague en cours sur les dalles, zones SVG encore à l’ancienne couleur, plateau plat : '+JSON.stringify(mi));
+    for(let k=0;k<40&&(await jeu.evaluate(()=>!!G.vague));k++){await jeu.clock.runFor(150);await pause(10)}
+    await jeu.clock.runFor(1000);await pause(150);
+    return avant;
+  };
+  const avant=await capturer();
   e=await ecarts(jeu);attendu(!e.length,'Après la capture, dalles différentes des zones : '+e.join(', '));
-  const prises=await jeu.evaluate(a=>a.map(i=>G.cells[i].owner),avant);
-  attendu(prises.every(o=>o===prises[0]),'Cases du perdant pas toutes reprises : '+JSON.stringify(prises));
+  const apres=await jeu.evaluate(a=>{const m=SLC3D.plateau.etiquettes(),w=m.get(a.w),o=SLC3D.plateau.dalles()[a.w].position;
+    return{prises:a.cells.every(i=>G.cells[i].owner===a.w),perdant:m.has(a.old),vague:SLC3D.plateau.etat().vague,
+      centre:!!w&&w.position.distanceTo(w.userData.cible)<1e-6&&Math.hypot(w.position.x-o.x,w.position.z-o.z)>.1,op:w&&w.material.opacity}},avant);
+  attendu(apres.prises&&!apres.perdant&&apres.vague===0&&apres.centre&&apres.op===1,'Après la vague : '+JSON.stringify(apres));
+
+  etape('case d’or : gain, reflet doré, salle dorée, puis mise en jeu (+5 s)');
+  const choisir=async()=>{const ok=await jeu.evaluate(()=>{const z=document.querySelector('#gboard path.gz.t');if(!z)return false;z.dispatchEvent(new MouseEvent('click',{bubbles:true}));return G.sel!=null});
+    attendu(ok,'Aucun adversaire à choisir');};
+  await choisir();
+  await jeu.evaluate(()=>{G.players[G.ch].streak=GOLD_STREAK-1});
+  const av2=await capturer();
+  const gain=await jeu.evaluate(()=>({...SLC3D.plateau.etat(),or3:G.players[G.ch].gold}));
+  attendu(gain.or3&&(gain.gain||gain.or>0),'Gain de la case d’or non montré en 3D : '+JSON.stringify(gain));
+  for(let k=0;k<30&&(await jeu.evaluate(()=>SLC3D.plateau.etat().gain));k++){await jeu.clock.runFor(200);await pause(10)}
+  await jeu.clock.runFor(600);await pause(100);
+  e=await ecarts(jeu);attendu(!e.length,'Après le gain, dalles différentes des zones : '+e.join(', '));
+  attendu(await jeu.evaluate(w=>G.cells.every((c,i)=>c.owner!==w||SLC3D.plateau.dalles()[i].material.userData.gold.value===1)&&SLC3D.plateau.etat().or===0,av2.w),'Territoire doré non marqué ou salle encore dorée');
+  await choisir();
+  await jeu.evaluate(()=>{G.use.add(G.ch);gridRender()});
+  await jeu.clock.runFor(400);await pause(80);
+  const plus=await jeu.evaluate(()=>SLC3D.plateau.etat());
+  attendu(plus.plus&&plus.or>0,'Mise en jeu (+5 s) non montrée : '+JSON.stringify(plus));
+  await jeu.clock.runFor(2200);await pause(80);
+  attendu(await jeu.evaluate(()=>!SLC3D.plateau.etat().plus),'« +5 s » encore affiché');
 
   etape('retour à l’accueil');
   await jeu.evaluate(()=>show('home'));await pause(150);

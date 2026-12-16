@@ -173,8 +173,9 @@ function gcapture(A){
   const sh=V0.E.find(e=>(e.a===A.from[0]&&e.b===A.from[1])||(e.a===A.from[1]&&e.b===A.from[0]));
   const ox=sh?(sh.c[0][0]+sh.c[3][0])/2:V0.cells[A.cells[0]].cx,oy=sh?(sh.c[0][1]+sh.c[3][1])/2:V0.cells[A.cells[0]].cy;
   // Mode allégé (TV) : vague case par case, sans clip-path ni flou (js/plateau-lite.js).
-  // En 3D (story 14.2), même vague case par case : js/salle3d.js recopie ses transitions sur les dalles (vraie vague 3D : story 14.4).
-  if(LITE||(window.SLC3D&&SLC3D.plateau&&SLC3D.plateau.visible()))return gcaptureLite(A,V0,ox,oy,G.players[A.to].gold?GC.gold:GC.me,fin);
+  if(LITE)return gcaptureLite(A,V0,ox,oy,G.players[A.to].gold?GC.gold:GC.me,fin);
+  // En 3D (story 14.4) : la vague est dessinée sur les dalles par js/salle3d.js, qui lit G.vague.
+  if(window.SLC3D&&SLC3D.plateau&&SLC3D.plateau.visible())return gcapture3d(A,V0,G.players[A.to].gold?GC.gold:GC.me,fin);
   // Rayon final : assez grand pour que même le creux le plus profond du front couvre toutes les cases.
   let R=0;A.cells.forEach(i=>{const c=V0.cells[i];for(const dx of[-.5,.5])for(const dy of[-.5,.5])R=Math.max(R,Math.hypot(c.cx+dx*c.w-ox,c.cy+dy*c.h-oy))});R=R/.67+4;
   const rr=grng(G.seed^(A.cells.length*7919+A.to)),ph=[0,0,0,0].map(()=>rr()*Math.PI*2);
@@ -196,6 +197,24 @@ function gcapture(A){
     glowB.setAttribute('fill-opacity',Math.round(.6*fade*100)/100);
     if(p<1){gAnimT=requestAnimationFrame(step);return}
     // Les cases prennent leur nouvelle couleur sous la vague, puis la vague disparaît.
+    V0.zones.forEach((z,i)=>{if(A.cells.includes(i)){z.style.transition='none';z.setAttribute('fill',col);z.getBoundingClientRect();z.style.transition=''}});
+    fin();
+  };
+  gAnimT=requestAnimationFrame(step);
+}
+/* Vague de capture en 3D (story 14.4, maquette validée par Ced le 16/12/2026) : même durée que la vague SVG (2 à 3 s) et
+   même front organique, dessiné au pixel sur les dalles par js/salle3d.js à partir de G.vague
+   ({cells, from, to, old, col, or, t0, dur} ; or : la case d'or vient d'être gagnée). Les zones SVG gardent l'ancienne
+   couleur jusqu'à la fin, puis la prennent d'un coup (les dalles l'ont déjà, SLC3D.plateau.finVague). */
+function gcapture3d(A,V0,col,fin){
+  V0.gt.classList.add('wait');
+  snd('capture');
+  const dur=Math.min(3000,2000+120*A.cells.length),t0=performance.now();
+  G.vague={cells:A.cells,from:A.from,to:A.to,old:A.old,col,or:!!A.or,t0,dur};
+  const step=now=>{
+    if(GV!==V0)return;
+    if(now-t0<dur){gAnimT=requestAnimationFrame(step);return}
+    SLC3D.plateau.finVague();G.vague=null;
     V0.zones.forEach((z,i)=>{if(A.cells.includes(i)){z.style.transition='none';z.setAttribute('fill',col);z.getBoundingClientRect();z.style.transition=''}});
     fin();
   };
@@ -317,7 +336,7 @@ function gridRender(){
   if(G.sel!=null&&G.sel!==G.sndSel&&!G.draw&&!G.over)snd('select');G.sndSel=G.sel;
   if(G.use.size>(G.sndUse||0))snd('bonus');G.sndUse=G.use.size;
   $('gnote').textContent=G.over?'':G.note;
-  if(gAnimT){cancelAnimationFrame(gAnimT);gAnimT=null}
+  if(gAnimT){cancelAnimationFrame(gAnimT);gAnimT=null;G.vague=null}
   // Pendant le retour au plateau (story 7.2, G.hold), la vague attend la fin du dézoom : on garde G.anim.
   const A=G.anim;if(!G.hold)G.anim=null;
   gboardBuild(tg);
@@ -384,7 +403,7 @@ function gridAfterDuel(){
   G.players[l].alive=false;G.players[l].gold=false;G.players[l].streak=0;G.ch=w;G.sel=null;G.use.clear();
   G.over=G.players.filter(p=>p.alive).length===1;
   W.streak=(W.streak||0)+1;G.note=herite?T('plateau.herite',{nom:W.name,cat:DATA[G.cells[d].cat].label}):'';
-  if(W.streak>=GOLD_STREAK){W.streak=0;if(earn){W.gold=true;G.note=(G.note?G.note+' ':'')+T('or.gagne',{nom:W.name,n:GOLD_STREAK,s:GOLD_SEC})}}
+  if(W.streak>=GOLD_STREAK){W.streak=0;if(earn){W.gold=true;G.anim.or=true;G.note=(G.note?G.note+' ':'')+T('or.gagne',{nom:W.name,n:GOLD_STREAK,s:GOLD_SEC})}}
   aideVictoire(w);
   const D=gretour(); // transition vers le plateau, puis la vague de capture
   if(earn){const g0=G;setTimeout(()=>{if(G===g0)snd('gold')},D+900)}
