@@ -291,6 +291,7 @@ const TXT={fr:{
 "or.commencent":"★ Case d’or : {noms} commencent avec +{s} s",
 "plateau.herite":"{nom} hérite de la catégorie {cat}.",
 "or.gagne":"★ {nom} gagne la case d’or : {n} victoires d’affilée, +{s} s à utiliser au début d’un prochain duel.",
+"or.plus3d":"+{s} s",
 "plateau.details.masquer":"Masquer les détails",
 "clavier.non":"Non, réessayez",
 // Régie (js/regie.js) : arbitrage, consigne à annoncer, attente, choix en grille, configuration
@@ -885,6 +886,7 @@ en:{
 "or.commencent":"★ Golden tile: {noms} start with +{s} s",
 "plateau.herite":"{nom} takes over the {cat} category.",
 "or.gagne":"★ {nom} wins the golden tile: {n} wins in a row, +{s} s to use at the start of a later duel.",
+"or.plus3d":"+{s} s",
 "plateau.details.masquer":"Hide details",
 "clavier.non":"No, try again",
 "regie.attente.duel":"Waiting for the duel…",

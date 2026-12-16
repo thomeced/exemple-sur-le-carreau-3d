@@ -120,6 +120,29 @@ export function monter(S3){
     new THREE.TextureLoader().load(img.currentSrc||img.src,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(logoMat.map)logoMat.map.dispose();logoMat.map=t;logoMat.opacity=1;logoMat.needsUpdate=true;rendre()});
   }
 
+  /* ---------- Matériau des dalles (story 14.4) ----------
+     Celui de la 14.2, plus trois effets calculés au pixel (onBeforeCompile), réglés par des valeurs partagées (VG) :
+     - la vague de capture : sous un front organique (même formule que la vague SVG de la v1, gblob) la dalle prend la
+       couleur du gagnant, avec une crête blanche lumineuse ; seules les dalles prises la reçoivent (cap) ;
+     - le reflet doré : une bande de lumière qui balaie les dalles de la case d'or (gold = 1) ;
+     - la pulsation de la mise en jeu de la case d'or (gold = 2). */
+  const VG={uO:{value:new THREE.Vector2()},uR:{value:0},uT:{value:0},uPh:{value:new THREE.Vector4()},uNew:{value:new THREE.Color()},uCr:{value:1},uS:{value:-99},uSA:{value:0},uPu:{value:0}};
+  const TETE='uniform vec2 uO;uniform float uR,uT,uCr,uS,uSA,uPu,uCap,uGold;uniform vec4 uPh;uniform vec3 uNew;varying vec3 vWp;float vIn=0.,vCrt=0.;\n';
+  function matCase(){
+    const m=new THREE.MeshStandardMaterial({color:0x0B1548,roughness:.88,metalness:0,emissive:0x0B1548,emissiveIntensity:.06,envMapIntensity:.05});
+    m.userData.cap={value:0};m.userData.gold={value:0};
+    m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,VG,{uCap:m.userData.cap,uGold:m.userData.gold});
+      sh.vertexShader='varying vec3 vWp;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.0)).xyz;');
+      sh.fragmentShader=TETE+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+        if(uCap>.5&&uR>0.){vec2 d=vWp.xz-uO;float a=atan(d.y,d.x);
+          float m=1.+.16*sin(3.*a+uPh.x+uT*2.2)+.09*sin(5.*a+uPh.y-uT*3.1)+.05*sin(9.*a+uPh.z+uT*4.7)+.03*sin(14.*a+uPh.w-uT*6.);
+          float e=uR*m-length(d);vIn=smoothstep(-.012,.012,e);vCrt=exp(-pow(e/.09,2.))*.9+smoothstep(.5,0.,e)*step(0.,e)*.18;diffuseColor.rgb=mix(diffuseColor.rgb,uNew,vIn);}`)
+        .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+        totalEmissiveRadiance=mix(totalEmissiveRadiance,uNew*.06,vIn)+vec3(.9,.94,1.)*vCrt*uCr*1.6;
+        if(uGold>.5){float b=exp(-pow((dot(vWp.xz,vec2(.8,-.6))-uS)/.42,2.));totalEmissiveRadiance+=vec3(1.,.82,.45)*b*uSA+vec3(1.,.78,.3)*uPu*step(1.5,uGold);}`)};
+    return m;
+  }
+
   /* ---------- Plateau : dalles, lignes, liseré, étiquettes posées au sol ---------- */
   let P=null; // {nx, ny, dalles[], lignes[], contours[], etiq: Map, sig}
   /* Lignes, contours et focus (retouches de la 14.3, captures de Ced) : dessinés dans une image posée sur le sol, lissée
@@ -134,7 +157,7 @@ export function monter(S3){
     const b=.14,hb=.1;
     for(const[x,z,lx,lz]of[[0,-D/2-b/2,W+2*b,b],[0,D/2+b/2,W+2*b,b],[-W/2-b/2,0,b,D],[W/2+b/2,0,b,D]]){const r=new THREE.Mesh(new THREE.BoxGeometry(lx,hb,lz),metalS);r.position.set(x,top-hb/2+.02,z);plat.add(r)}
     const geoD=new THREE.BoxGeometry(S,hT,S),dalles=[];
-    for(let i=0;i<nx*ny;i++){const m=new THREE.Mesh(geoD,new THREE.MeshStandardMaterial({color:0x0B1548,roughness:.88,metalness:0,emissive:0x0B1548,emissiveIntensity:.06,envMapIntensity:.05}));
+    for(let i=0;i<nx*ny;i++){const m=new THREE.Mesh(geoD,matCase());
       m.position.copy(pos(i));m.userData={i,de:new THREE.Color(0x0B1548),vers:new THREE.Color(0x0B1548),t0:0,d:0,fond:Math.floor(i/nx)===0?.85:1,fl:0,pk:0,py:0};plat.add(m);dalles.push(m)}
     // Calque des traits : une image de la taille du plateau (plus une marge pour le bord), redessinée seulement quand les traits changent.
     // Un trait par bord de la grille, dans l'ordre de GV.E (js/plateau.js : bords horizontaux, puis verticaux).
@@ -150,14 +173,15 @@ export function monter(S3){
     const X=W/2+o,Z=D/2+o,demi=sx=>{const c=new THREE.CurvePath(),q=[[0,Z],[sx*X,Z],[sx*X,-Z],[0,-Z]].map(([x,z])=>new THREE.Vector3(x,yN,z));
       for(let k=0;k<3;k++)c.add(new THREE.LineCurve3(q[k],q[k+1]));const m=new THREE.Mesh(new THREE.TubeGeometry(c,600,rt,8,false),neon);plat.add(m);return m};
     const neons=[demi(-1),demi(1)];
-    P={nx,ny,W,D,top,pos,dalles,traits,calque:{cv,tx,pad},focusI:null,sigT:'',neons,etiq:new Map(),sig:'',vue:'gradins'};
+    P={nx,ny,W,D,top,pos,dalles,traits,calque:{cv,tx,pad},focusI:null,sigT:'',neons,etiq:new Map(),sig:'',vue:'gradins',use:new Set(),fOld:1,gain:null,plus:null,vk:null};
   }
   // Étiquette posée à plat sur la case, comme imprimée dans le sol.
   function etiquette(nom,lignes){
     const c=document.createElement('canvas'),k=2;c.width=512*k;c.height=256*k;const x=c.getContext('2d');x.scale(k,k);x.textAlign='center';x.textBaseline='middle';
     const ecrit=(t,y,px,poids,col)=>{x.font=poids+' '+px+'px Poppins, sans-serif';let p=px;while(x.measureText(t).width>470&&p>20){p-=2;x.font=poids+' '+p+'px Poppins, sans-serif'}
       x.shadowColor='rgba(3,6,30,.85)';x.shadowBlur=16;x.shadowOffsetY=4;x.lineJoin='round';x.lineWidth=p*.14;x.strokeStyle='rgba(6,12,52,.55)';x.strokeText(t,256,y);x.shadowColor='transparent';x.fillStyle=col;x.fillText(t,256,y)};
-    const l=lignes.slice(0,2),h=96+l.length*58,y0=128-h/2;ecrit(nom,y0+46,96,700,'#FFFFFF');l.forEach((t,i)=>ecrit(t,y0+124+i*60,54,600,'#E4EBFF'));
+    // Nom un peu plus petit qu'en 14.3 (80 px au lieu de 96, demande de Ced), catégorie inchangée.
+    const l=lignes.slice(0,2),h=80+l.length*58,y0=128-h/2;ecrit(nom,y0+40,80,700,'#FFFFFF');l.forEach((t,i)=>ecrit(t,y0+108+i*60,54,600,'#E4EBFF'));
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();t.userData.jetable=true;
     const m=new THREE.Mesh(new THREE.PlaneGeometry(S*.98,S*.49),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2}));
     m.rotation.x=-Math.PI/2;m.renderOrder=3;return m;
@@ -192,9 +216,11 @@ export function monter(S3){
     const nx=G.size,ny=G.rows||G.size;
     if(!P||P.nx!==nx||P.ny!==ny)disposer(nx,ny);
     const now=performance.now();
-    const sombre=(GC.dark||'#0B1548').toLowerCase();
+    const sombre=(GC.dark||'#0B1548').toLowerCase(),V=G.vague||G.anim,retenue=gainRetenu(V);
     GV.zones.forEach((z,i)=>{const d=P.dalles[i];if(!d)return;d.userData.pk=z.classList.contains('pick')?1:0;
-      const f=z.getAttribute('fill');if(!f||f===d.userData.f)return;
+      const f=retenue&&retenue.has(i)?GC.me:z.getAttribute('fill');
+      d.material.userData.gold.value=/^#(e0ac22|f2c44e)$/i.test(f||'')?1:0;
+      if(!f||f===d.userData.f)return;
       const[dur,del]=lireTransition(z),avant=d.userData.f;d.userData.f=f;
       // Allumage : une case qui sort du noir monte avec un éclair blanc (story 14.3).
       if(G.lit===false&&avant&&avant.toLowerCase()===sombre&&f.toLowerCase()!==sombre)d.userData.fl=now;
@@ -209,14 +235,54 @@ export function monter(S3){
     // Étiquettes : une par texte de GV.gl (case d'origine de chaque joueur en lice), masquée tant que sa case est éteinte.
     const txt=[...GV.gl.querySelectorAll('text')].map(t=>({i:+t.getAttribute('data-i'),cache:t.style.opacity==='0',nom:(t.querySelector('.gn')||{}).textContent||'',lignes:[...t.querySelectorAll('.gc')].map(s=>s.textContent)}));
     const sig=txt.map(t=>t.i+'|'+t.nom+'|'+t.lignes.join('/')).join('§');
-    if(sig!==P.sig){P.sig=sig;P.etiq.forEach(m=>{m.material.map.dispose();m.geometry.dispose();plat.remove(m)});P.etiq.clear();
-      txt.forEach(t=>{const m=etiquette(t.nom,t.lignes);m.position.copy(P.pos(t.i));m.position.y=P.top+.004;m.userData={i:t.i,t:t.cache?0:now-2000};plat.add(m);P.etiq.set(t.i,m)})}
-    txt.forEach(t=>{const m=P.etiq.get(t.i);if(!m)return;if(t.cache)m.userData.t=0;else if(!m.userData.t)m.userData.t=now});
+    if(sig!==P.sig){P.sig=sig;P.etiq.forEach(jeter);P.etiq.clear();
+      txt.forEach(t=>{const m=etiquette(t.nom,t.lignes),c=centreNom(t.i);m.position.copy(c);m.userData={i:t.i,t:t.cache?0:now-2000,cible:c};plat.add(m);P.etiq.set(t.i,m)})}
+    // Nom centré sur le territoire de son joueur (story 14.4, méthode « loin des bords ») ; quand le territoire change,
+    // fondu sur place (choix de Ced) : il s'efface (0,3 s) puis réapparaît au nouvel endroit (0,4 s).
+    txt.forEach(t=>{const m=P.etiq.get(t.i);if(!m)return;if(t.cache)m.userData.t=0;else if(!m.userData.t)m.userData.t=now;
+      const c=centreNom(t.i);if(c.distanceToSquared(m.userData.cible)<1e-6)return;m.userData.cible=c;
+      if(G.lit!==true||!m.visible){m.position.copy(c);m.userData.fx=null}else m.userData.fx={t0:now,vers:c}});
+    // Mise en jeu de la case d'or (+5 s) : pulsation du territoire et « +5 s » qui monte, pour chaque joueur ajouté à G.use.
+    const use=new Set([...(G.use||[])].filter(q=>G.players[q]&&G.players[q].gold));
+    for(const q of use)if(!P.use.has(q)&&G.lit===true)P.plus={t0:now,q};P.use=use;
     const a=document.activeElement,fi=a&&a.closest&&a.closest('#gboard')&&a.getAttribute('data-i');
     // Cadre de focus seulement pour le clavier (:focus-visible), pas après un clic.
     P.focusI=fi!=null&&fi!==''&&P.dalles[+fi]&&a.matches(':focus-visible')?+fi:null;
     const sigT=P.traits.map(t=>(t.visible?1:0)+(t.contour?2:0)+(t.pale?4:0)).join('')+'|'+P.focusI;
     if(sigT!==P.sigT){P.sigT=sigT;dessinerTraits()}
+    demander();
+  }
+  function jeter(m){if(!m)return;m.material.map.dispose();m.geometry.dispose();plat.remove(m)}
+  // Territoire de chaque joueur ; pendant le retour et la vague, les cases prises comptent encore pour le perdant.
+  function proprio(i){const V=G.vague||G.anim;return V&&V.cells.includes(i)?V.old:G.cells[i].owner}
+  /* Centre du nom : point du territoire le plus éloigné de ses frontières (bord du plateau compris), penché vers le centre
+     de gravité (maquette https://claude.ai/artifact/EyEeHPrp7HdLkqZFNZTEFK, méthode C retenue par Ced). Échantillonné
+     tous les 1/8 de case ; mis en cache par forme de territoire. */
+  const CENTRES=new Map();
+  function centreNom(o){
+    const nx=P.nx,ny=P.ny,cs=[];for(let i=0;i<nx*ny;i++)if(G.cells[i]&&proprio(i)===o)cs.push(i);
+    if(!cs.length)cs.push(o);
+    const cle=nx+'x'+ny+':'+cs.join(',');let p=CENTRES.get(cle);
+    if(!p){const s=new Set(cs),dans=(x,y)=>x>=0&&y>=0&&x<nx&&y<ny&&s.has(y*nx+x);let gx=0,gy=0;cs.forEach(i=>{gx+=i%nx+.5;gy+=Math.floor(i/nx)+.5});gx/=cs.length;gy/=cs.length;
+      const hors=[];for(let y=-1;y<=ny;y++)for(let x=-1;x<=nx;x++)if(!dans(x,y))hors.push([x,y]);
+      let sc=-1e9;for(let y=0;y<=ny*8;y++)for(let x=0;x<=nx*8;x++){const px=x/8,py=y/8;if(!dans(Math.min(nx-1,Math.floor(px)),Math.min(ny-1,Math.floor(py))))continue;
+        let d=1e9;for(const[hx,hy]of hors){const dx=Math.max(hx-px,0,px-hx-1),dy=Math.max(hy-py,0,py-hy-1);d=Math.min(d,Math.hypot(dx,dy))}
+        const v=d-.25*Math.hypot(px-gx,py-gy);if(v>sc+1e-9){sc=v;p=[px,py]}}
+      CENTRES.set(cle,p)}
+    return new THREE.Vector3((p[0]-nx/2)*S,P.top+.004,(p[1]-ny/2)*S);
+  }
+  // Gain de la case d'or : les anciennes cases du gagnant restent violettes jusqu'au reflet qui les passe à l'or.
+  function gainRetenu(V){
+    if(P.gain)return P.gain.ret;
+    if(!V||!V.or)return null;const r=new Set();G.cells.forEach((c,i)=>{if(c.owner===V.to&&!V.cells.includes(i))r.add(i)});return r;
+  }
+  // Fin de la vague (appelée par gcapture3d) : les dalles prises gardent la couleur du gagnant ; gain de la case d'or.
+  function finVague(){
+    const V=G&&G.vague;if(!P||!V)return;const now=performance.now();
+    V.cells.forEach(i=>{const d=P.dalles[i];if(!d)return;d.userData.vers.set(V.col);d.userData.de.copy(d.userData.vers);d.userData.d=0;d.userData.f=V.col;appliquer(d,1)});
+    P.dalles.forEach(d=>d.material.userData.cap.value=0);VG.uR.value=0;P.vk=null;
+    if(V.or){const ret=gainRetenu(V),terr=[];G.cells.forEach((c,i)=>{if(c.owner===V.to)terr.push(i)});
+      P.gain={t0:now,ret,terr,de:[...ret].map(i=>P.dalles[i].material.emissive.clone())}}
     demander();
   }
   function appliquer(d,u){couleur.copy(d.userData.de).lerp(d.userData.vers,u);d.material.color.copy(couleur).multiplyScalar(d.userData.fond);d.material.emissive.copy(couleur)}
@@ -226,13 +292,14 @@ export function monter(S3){
      Elle tourne à chaque image tant que quelque chose bouge, puis à 15 images par seconde pour l'alternance lente des lumières. */
   const ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u),blanc=new THREE.Color(0xFFFFFF);
   const TRACE=1650,CASCADE=2500; // liseré fini juste avant le premier rang (LIT3D.trace = 1,8 s, js/plateau.js)
-  let tamis=1,niv=1,anc=0;
+  let tamis=1,niv=1,anc=0,orForce=0;
   const allume=ph=>Math.max(0,Math.min(1,(niv*(Math.PI*2+1.2)-(ph%(Math.PI*2)+Math.PI*2)%(Math.PI*2))/1.2));
   function couleurs(now){
     const w=now/1400;
-    for(const l of LUM){teinte(l.ph+w,l.c).multiplyScalar(l.f*allume(l.ph)*tamis)}
+    // orForce (story 14.4) : la salle vire à l'or au gain de la case d'or, et brièvement à sa mise en jeu.
+    for(const l of LUM){teinte(l.ph+w,l.c).lerp(OR,orForce).multiplyScalar(l.f*allume(l.ph)*tamis*(1+orForce*.35))}
     if(POINTS){const{m,cols}=POINTS,c=new THREE.Color();for(let i=0;i<m.count;i++){const x=(i%cols)/(cols-1),on=Math.max(0,Math.min(1,(niv*1.25-Math.abs(x-.5)*2)/.25));
-      teinte(x*Math.PI*2+w,c).multiplyScalar(1.25*on*(.4+.6*tamis));m.setColorAt(i,c)}m.instanceColor.needsUpdate=true}
+      teinte(x*Math.PI*2+w,c).lerp(OR,orForce).multiplyScalar(1.25*on*(.4+.6*tamis));m.setColorAt(i,c)}m.instanceColor.needsUpdate=true}
     LAMPES.forEach(([l,i])=>l.intensity=i*(.15+.85*niv));
     if(LISERE)LISERE.color.set(GC0.neon).multiplyScalar(1.15*Math.min(1,.25+niv));
   }
@@ -251,9 +318,12 @@ export function monter(S3){
       else if(u.pk){d.material.emissiveIntensity=.06+.22*(.5+.5*Math.sin(now/170));actif=true}
       else if(d.material.emissiveIntensity!==.06){d.material.emissiveIntensity=.06;if(!u.d)appliquer(d,1)}
       d.position.y=0}
-    // Noms : apparaissent en fondu (0,6 s), et suivent la hauteur de leur case.
-    P.etiq.forEach(m=>{const t=m.userData.t,o=t?ease((now-t-200)/600):0;m.visible=o>0;m.material.opacity=o;if(t&&o<1)actif=true;
-      m.position.y=P.top+.004});
+    // Noms : apparaissent en fondu (0,6 s) ; fondu sur place quand leur territoire change (story 14.4).
+    if(vagueAnim(now))actif=true;
+    P.etiq.forEach(m=>{const t=m.userData.t,fx=m.userData.fx;let o=t?ease((now-t-200)/600):0;if(P.vk&&m.userData.i===P.vk.old)o*=P.fOld;
+      if(fx){const e=now-fx.t0;if(e<300)o*=1-ease(e/300);else{m.position.copy(fx.vers);o*=ease((e-300)/400);if(e>=700)m.userData.fx=null}actif=true}
+      m.visible=o>0;m.material.opacity=o;if(t&&o<1)actif=true});
+    if(orAnim(now))actif=true;
     // Liseré : tracé en 1,8 s depuis l'avant, pendant l'allumage.
     const tr=!enAllumage?1:!P.ts?0:ease((now-P.ts)/TRACE);if(tr<1&&P.ts)actif=true;
     P.neons.forEach(m=>{const n=m.geometry.index.count;m.geometry.setDrawRange(0,tr>=1?n:Math.floor(n*tr/48)*48)});
@@ -267,6 +337,58 @@ export function monter(S3){
       cam.position.lerpVectors(anc.p0,anc.p1,e);cam.position.y+=Math.sin(e*Math.PI)*1.2*P.k;CIBLE.lerpVectors(anc.c0,anc.c1,e);cam.lookAt(CIBLE);
       if(u>=1)anc=0;else actif=true}
     return actif||enAllumage;
+  }
+  /* ---------- Capture et case d'or (story 14.4) ---------- */
+  // Vague : rayon final assez grand pour que le creux le plus profond du front couvre toutes les dalles prises (comme gcapture).
+  function vagueAnim(now){
+    const V=typeof G!=='undefined'&&G&&G.vague;
+    if(!V){if(P.vk){P.vk=null;VG.uR.value=0;P.dalles.forEach(d=>d.material.userData.cap.value=0)}return false}
+    if(P.vk!==V){P.vk=V;const a=P.pos(V.from[0]>=0?V.from[0]:V.cells[0]),b=V.from[1]>=0?P.pos(V.from[1]):a;VG.uO.value.set((a.x+b.x)/2,(a.z+b.z)/2);
+      let R=0;V.cells.forEach(i=>{const p=P.pos(i);for(const dx of[-.5,.5])for(const dz of[-.5,.5])R=Math.max(R,Math.hypot(p.x+dx*S-VG.uO.value.x,p.z+dz*S-VG.uO.value.y))});P.vR=R/.67+.05;
+      const rg=pseudo((G.seed||1)^(V.cells.length*7919+V.to+1));VG.uPh.value.set(rg()*6.28,rg()*6.28,rg()*6.28,rg()*6.28);VG.uNew.value.set(V.col);
+      P.dalles.forEach((d,i)=>d.material.userData.cap.value=V.cells.includes(i)?1:0)}
+    const u=Math.max(0,Math.min(1,(now-V.t0)/V.dur)),r=P.vR*(1-Math.cos(Math.PI*u))/2;VG.uR.value=r;VG.uT.value=(now-V.t0)/1000;VG.uCr.value=u<.8?1:(1-u)/.2;
+    // Le nom du perdant (encore affiché dans le SVG pendant la vague) s'efface au passage du front.
+    const mo=P.etiq.get(V.old);P.fOld=mo?1-ease((r-Math.hypot(mo.position.x-VG.uO.value.x,mo.position.z-VG.uO.value.y)+.2)/.5):1;
+    return true;
+  }
+  // Case d'or : gain (reflet qui passe le territoire à l'or, salle dorée 3,6 s, paillettes), reflet discret toutes les 6 s
+  // tant qu'on la détient, mise en jeu (pulsation et « +5 s »).
+  const OR3=new THREE.Color(GC.gold),K=()=>P.W/2*.8+P.D/2*.6+.6;
+  function orAnim(now){
+    let actif=false,f=0;VG.uSA.value=0;
+    const g=P.gain;
+    if(g){const e=now-g.t0,u=Math.min(1,e/1300);VG.uS.value=-K()+2*K()*ease(u);VG.uSA.value=u<1?1.4:0;
+      [...g.ret].forEach((i,k)=>{const p=P.pos(i),v=ease((VG.uS.value-(p.x*.8-p.z*.6)+.6)/1.2),c=g.de[k].clone().lerp(OR3,v),d=P.dalles[i];
+        d.material.color.copy(c).multiplyScalar(d.userData.fond);d.material.emissive.copy(c)});
+      g.terr.forEach(i=>P.dalles[i].material.userData.gold.value=1);
+      const v=e/3600;f=v<.12?ease(v/.12):v<.7?1:1-ease((v-.7)/.3);paillettes(now,g);
+      if(e>=3600){P.gain=null;g.ret.forEach(i=>{P.dalles[i].userData.f=null});P.refletT=now;recopier()}actif=true}
+    else if(P.dalles.some(d=>d.material.userData.gold.value)){if(!P.refletT||now-P.refletT>7600)P.refletT=now;const e=now-P.refletT-6000;
+      if(e>=0&&e<1600){VG.uS.value=-K()+2*K()*e/1600;VG.uSA.value=.35;actif=true}}
+    if(P.plus){const e=now-P.plus.t0,q=P.plus.q,m=P.etiq.get(q);
+      G.cells.forEach((c,i)=>{if(c.owner===q)P.dalles[i].material.userData.gold.value=e<1400?2:1});
+      VG.uPu.value=e<1400?Math.pow(Math.max(0,Math.sin(e/1400*Math.PI*2)),2)*.45:0;
+      f=Math.max(f,e<1500?Math.sin(e/1500*Math.PI)*.8:0);
+      if(!PLUS.visible)montrerPlus(m?m.position:P.pos(q));
+      const u=e/1900;PLUS.position.y=.9*P.k+ease(u)*.8*P.k;PLUS.material.opacity=u<.2?u/.2:1-ease((u-.55)/.45);
+      if(e>=1900){P.plus=null;PLUS.visible=false;VG.uPu.value=0}actif=true}
+    orForce=f;return actif;
+  }
+  const NP=120,pg=new THREE.BufferGeometry(),pp=new Float32Array(NP*3);pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+  const pmat=new THREE.PointsMaterial({map:halo,color:new THREE.Color(0xFFD27A).multiplyScalar(2),size:.16,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,opacity:0});
+  const PAIL=new THREE.Points(pg,pmat);PAIL.visible=false;PAIL.frustumCulled=false;scene.add(PAIL);
+  function paillettes(now,g){
+    if(!g.p){const rg=pseudo(11);g.p=[];for(let n=0;n<NP;n++){const p=P.pos(g.terr[Math.floor(rg()*g.terr.length)]);g.p.push([p.x+(rg()-.5)*S,P.top+rg()*.2,p.z+(rg()-.5)*S,.5+rg()*1.2,rg()*.5])}}
+    const u=(now-g.t0-1300)/2200;PAIL.visible=u>0&&u<1;if(!PAIL.visible)return;
+    g.p.forEach(([x,y,z,v,d],n)=>pp.set([x,y+Math.max(0,u-d*.4)*v*1.6,z],n*3));pg.attributes.position.needsUpdate=true;pmat.opacity=u<.15?u/.15:1-ease((u-.4)/.6);
+  }
+  const PLUS=(()=>{const c=document.createElement('canvas');c.width=512;c.height=256;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:false,toneMapped:false,opacity:0}));sp.visible=false;sp.renderOrder=5;scene.add(sp);sp.userData.c=c;return sp})();
+  function montrerPlus(p){
+    const c=PLUS.userData.c,x=c.getContext('2d');x.clearRect(0,0,512,256);x.font='800 150px Poppins, sans-serif';x.textAlign='center';x.textBaseline='middle';
+    x.shadowColor='rgba(255,190,60,.9)';x.shadowBlur=30;x.fillStyle='#FFE08A';x.fillText(T('or.plus3d',{s:GOLD_SEC}),256,132);PLUS.material.map.needsUpdate=true;
+    PLUS.scale.set(3*P.k,1.5*P.k,1);PLUS.position.set(p.x,.9*P.k,p.z);PLUS.visible=true;
   }
   let id=0,minu=0;
   function demander(){if(!visible||id)return;clearTimeout(minu);minu=0;id=requestAnimationFrame(tic)}
@@ -330,8 +452,8 @@ export function monter(S3){
   });
   document.fonts&&document.fonts.ready.then(()=>{if(P)P.sig='';plus()});
   S3.rendre=rendre;
-  S3.plateau={recopier,vers:()=>P&&visible?vers(vueVoulue()):0,
-    etat:()=>({niv,tamis,vue:P&&P.vue,glisse:!!anc,trace:P&&P.neons?Math.min(1,P.neons[0].geometry.drawRange.count/P.neons[0].geometry.index.count):0,logo:logoMat.opacity}),focus:()=>P&&P.focusI!=null?P.pos(P.focusI):null,dalles:()=>P?P.dalles:[],etiquettes:()=>P?P.etiq:new Map(),lignes:()=>P?P.traits:[],camera:cam,visible:()=>visible};
+  S3.plateau={recopier,finVague,vers:()=>P&&visible?vers(vueVoulue()):0,
+    etat:()=>({niv,tamis,vue:P&&P.vue,glisse:!!anc,trace:P&&P.neons?Math.min(1,P.neons[0].geometry.drawRange.count/P.neons[0].geometry.index.count):0,logo:logoMat.opacity,vague:VG.uR.value,or:orForce,gain:!!(P&&P.gain),plus:!!(P&&P.plus),perdant:P&&P.vk?P.fOld:1}),focus:()=>P&&P.focusI!=null?P.pos(P.focusI):null,dalles:()=>P?P.dalles:[],etiquettes:()=>P?P.etiq:new Map(),lignes:()=>P?P.traits:[],camera:cam,visible:()=>visible};
   majVisible();
 }
 // Générateur pseudo-aléatoire stable (étoiles identiques d'une partie à l'autre).
