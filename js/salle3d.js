@@ -118,8 +118,9 @@ export function monter(S3){
   /* ---------- Plateau : dalles, lignes, liseré, étiquettes posées au sol ---------- */
   let P=null; // {nx, ny, dalles[], lignes[], contours[], etiq: Map, sig}
   const matLigne=new THREE.MeshBasicMaterial({color:new THREE.Color(0xE9EDF8).multiplyScalar(.9),toneMapped:false});
-  const matContour=new THREE.MeshBasicMaterial({color:new THREE.Color(0xFFFFFF).multiplyScalar(1.3),toneMapped:false});
-  const matFocus=new THREE.MeshBasicMaterial({color:new THREE.Color(0xFFFFFF).multiplyScalar(1.5),toneMapped:false,transparent:true,opacity:.9});
+  // Contour du joueur en cours et focus : juste sous le seuil de la lueur (1), pour un trait net presque sans halo (retour de Ced, 16/12).
+  const matContour=new THREE.MeshBasicMaterial({color:new THREE.Color(0xF4F7FF).multiplyScalar(.97),toneMapped:false});
+  const matFocus=new THREE.MeshBasicMaterial({color:new THREE.Color(0xF4F7FF).multiplyScalar(.97),toneMapped:false,transparent:true,opacity:.9});
   function construirePlateau(nx,ny){
     vider(plat);
     const W=nx*S,D=ny*S,hT=.12,top=hT/2,pos=i=>new THREE.Vector3((i%nx-(nx-1)/2)*S,0,(Math.floor(i/nx)-(ny-1)/2)*S);
@@ -133,7 +134,7 @@ export function monter(S3){
     // Une barre par bord de la grille, dans l'ordre de GV.E (js/plateau.js : bords horizontaux, puis verticaux).
     const L=.032,lignes=[],contours=[];
     const barre=(x,z,lx,lz)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(lx,.004,lz),matLigne);m.position.set(x,top+.002,z);m.visible=false;plat.add(m);lignes.push(m);
-      const c=new THREE.Mesh(new THREE.BoxGeometry(lx+(lx>lz?.03:0),.006,lz+(lz>lx?.03:0)).scale(lx>lz?1:2.2,1,lx>lz?2.2:1),matContour);c.position.set(x,top+.004,z);c.visible=false;plat.add(c);contours.push(c)};
+      const c=new THREE.Mesh(new THREE.BoxGeometry(lx+(lx>lz?.03:0),.006,lz+(lz>lx?.03:0)).scale(lx>lz?1:1.5,1,lx>lz?1.5:1),matContour);c.position.set(x,top+.004,z);c.visible=false;plat.add(c);contours.push(c)};
     for(let y=0;y<=ny;y++)for(let x=0;x<nx;x++)barre((x-(nx-1)/2)*S,(y-ny/2)*S,S+L,L);
     for(let y=0;y<ny;y++)for(let x=0;x<=nx;x++)barre((x-nx/2)*S,(y-(ny-1)/2)*S,L,S+L);
     // Liseré violet : fin tube néon sur le rebord.
@@ -141,7 +142,7 @@ export function monter(S3){
     for(const[x,z,len,rot]of[[0,-D/2-o,W+2*o,0],[0,D/2+o,W+2*o,0],[-W/2-o,0,D+2*o,1],[W/2+o,0,D+2*o,1]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(rt,rt,len,12),neon);t.rotation.z=Math.PI/2;if(rot)t.rotation.y=Math.PI/2;t.position.set(x,yN,z);plat.add(t)}
     for(const sx of[-1,1])for(const sz of[-1,1]){const s=new THREE.Mesh(new THREE.SphereGeometry(rt,12,8),neon);s.position.set(sx*(W/2+o),yN,sz*(D/2+o));plat.add(s)}
     // Contour de la case qui a le focus clavier.
-    const fg=new THREE.Group();for(const[x,z,lx,lz]of[[0,-S/2,S,.05],[0,S/2,S,.05],[-S/2,0,.05,S],[S/2,0,.05,S]]){const m=new THREE.Mesh(new THREE.BoxGeometry(lx,.008,lz),matFocus);m.position.set(x,top+.006,z);fg.add(m)}
+    const fg=new THREE.Group();for(const[x,z,lx,lz]of[[0,-S/2,S,.05],[0,S/2,S,.05],[-S/2,0,.05,S],[S/2,0,.05,S]]){const m=new THREE.Mesh(new THREE.BoxGeometry(lx*.7+(lx>lz?lx*.3:0),.008,lz*.7+(lz>lx?lz*.3:0)),matFocus);m.position.set(x,top+.006,z);fg.add(m)}
     fg.visible=false;plat.add(fg);
     P={nx,ny,W,D,top,pos,dalles,lignes,contours,focus:fg,etiq:new Map(),sig:''};
   }
