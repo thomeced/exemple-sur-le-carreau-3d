@@ -11,9 +11,9 @@
    - le focus clavier sur une zone ciblable est montré sur sa dalle ;
    - capture : les dalles prises passent à la couleur du gagnant ;
    - retour à l'accueil : canvas masqué ;
-   - story 14.3 (horloge pas à pas) : allumage d'environ 10 s (salle éteinte, liseré tracé, rangs qui montent de l'avant
+   - story 14.3 (horloge pas à pas) : allumage d'environ 10 s (salle éteinte, liseré tracé, rangs qui s'allument par un éclair, plateau plat, de l'avant
      vers le fond, cascade des lumières puis logo), vue des gradins ; tirage : glissement vers la vue Grille avant le
-     clignotement, salle baissée, cases du joueur tiré qui montent, vue Grille gardée ensuite.
+     clignotement, salle baissée, cases du joueur tiré qui pulsent, vue Grille gardée ensuite.
    Le test échoue à la moindre erreur JavaScript ou console.error. */
 const {lancer,ouvrirEcranEtRegie,pause,etape}=require('./serveur.js');
 const attendu=(ok,msg)=>{if(!ok)throw new Error(msg)};
@@ -44,8 +44,9 @@ lancer('plateau3d',async env=>{
   e3=await suivre(e=>e.rangs>=1&&e.rangs<4);
   attendu(e3.trace===1&&e3.niv===0,'Rangs qui s’allument, salle encore éteinte : '+JSON.stringify(e3));
   await jeu.clock.runFor(120);await pause(30);
-  const montee=await jeu.evaluate(()=>SLC3D.plateau.dalles().slice(12).some(d=>d.position.y>-.05+1e-4)&&SLC3D.plateau.dalles().slice(0,4).every(d=>d.position.y<=-.049));
-  attendu(montee,'Premier rang allumé (cases qui montent), fond encore éteint et bas');
+  const montee=await jeu.evaluate(()=>{const d=SLC3D.plateau.dalles(),n=x=>(x.userData.f||'').toLowerCase()===GC.dark.toLowerCase();
+    return d.slice(12).every(x=>!n(x))&&d.slice(0,4).every(n)&&d.slice(12).some(x=>x.material.emissiveIntensity>.1)&&d.every(x=>x.position.y===0)&&SLC3D.plateau.lignes().some(t=>t.pale)});
+  attendu(montee,'Premier rang allumé (éclair, plateau plat), fond encore éteint aux bords pâles');
   e3=await suivre(e=>e.rangs>=4&&e.niv>0&&e.niv<1);
   attendu(e3.lit===false,'Cascade des lumières pendant l’allumage : '+JSON.stringify(e3));
   e3=await suivre(e=>e.lit==='attente');
@@ -65,8 +66,8 @@ lancer('plateau3d',async env=>{
   e3=await suivre(e=>false,200,1);
   for(let k=0;k<80&&!(await jeu.evaluate(()=>!!document.querySelector('#gboard path.gz.pick')));k++){await jeu.clock.runFor(150);await pause(10)}
   await jeu.clock.runFor(500);await pause(50);
-  const tiree=await jeu.evaluate(()=>{const z=[...document.querySelectorAll('#gboard path.gz.pick')].map(z=>+z.getAttribute('data-i')),d=SLC3D.plateau.dalles();return{n:z.length,hautes:z.every(i=>d[i].position.y>.02),autres:d.filter((x,i)=>!z.includes(i)).every(x=>Math.abs(x.position.y)<.005)}});
-  attendu(tiree.n>0&&tiree.hautes&&tiree.autres,'Cases du joueur tiré qui montent : '+JSON.stringify(tiree));
+  let tiree={n:0,pulse:false};for(let k=0;k<6&&!tiree.pulse;k++){tiree=await jeu.evaluate(()=>{const z=[...document.querySelectorAll('#gboard path.gz.pick')].map(z=>+z.getAttribute('data-i')),d=SLC3D.plateau.dalles();return{n:z.length,pulse:z.some(i=>d[i].material.emissiveIntensity>.07),plat:d.every(x=>x.position.y===0)}});if(!tiree.pulse){await jeu.clock.runFor(60);await pause(20)}}
+  attendu(tiree.n>0&&tiree.pulse&&tiree.plat,'Cases du joueur tiré qui pulsent, plateau plat : '+JSON.stringify(tiree));
   // Fin du tirage : horloge avancée.
   for(let k=0;k<120&&!(await jeu.evaluate(()=>!G.draw&&G.ch!=null&&G.lit===true));k++){await jeu.clock.runFor(200);await pause(15)}
   e3=await etat3d();attendu(e3.vue==='grille','On reste en vue Grille après le tirage : '+JSON.stringify(e3));
@@ -95,7 +96,7 @@ lancer('plateau3d',async env=>{
   attendu(await jeu.evaluate(o=>G.sel===o,cible.o),'Mauvais adversaire choisi');
 
   etape('focus clavier');
-  await jeu.evaluate(()=>document.querySelector('#gboard path.gz.t').focus());await pause(150);
+  await jeu.keyboard.press('Shift');await jeu.evaluate(()=>document.querySelector('#gboard path.gz.t').focus());await pause(150);
   const foc=await jeu.evaluate(()=>{const i=+document.activeElement.getAttribute('data-i'),d=SLC3D.plateau.dalles()[i],f=SLC3D.plateau.focus();return!!f&&f.x===d.position.x&&f.z===d.position.z});
   attendu(foc,'Focus clavier non montré sur la dalle');
 
