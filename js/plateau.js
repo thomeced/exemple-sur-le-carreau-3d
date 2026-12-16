@@ -209,7 +209,9 @@ function gcapture(A){
 function gcapture3d(A,V0,col,fin){
   V0.gt.classList.add('wait');
   snd('capture');
-  const dur=Math.min(3000,2000+120*A.cells.length),t0=performance.now();
+  let dur=Math.min(3000,2000+120*A.cells.length);const t0=performance.now();
+  // Dernière vague (story 14.5) : plus longue, et le sacre (musique dès 9 s du générique) part avec elle.
+  if(G.over&&!G.sacreFait){dur=SAC3.VAGUE;G.sacreFait=true;gsacre(G.ch,true)}
   G.vague={cells:A.cells,from:A.from,to:A.to,old:A.old,col,or:!!A.or,t0,dur};
   const step=now=>{
     if(GV!==V0)return;

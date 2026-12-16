@@ -9,12 +9,20 @@
    fondu, sans pulsations. */
 const SAC={T0:12.8,HIT:16.06,BEATS:[13.06,13.31,13.56,13.8],ECHO:[16.56,17.06,17.55,18.05,18.55,19.05,19.55],FIN:21,
   ATTENTE:600,WIN_AVANT:1.6}; // WIN_AVANT : l'accord final du son « win » arrive 1,6 s après son début
+/* Sacre en 3D (story 14.5, maquette validée par Ced le 16/12/2026, variante A : https://claude.ai/artifact/AFTXEH6Msv5e1RbHddZubP) :
+   la musique part plus tôt, sur le temps fort de 9 s, en même temps que la dernière vague, allongée à 3,7 s (gcapture3d),
+   pour ne plus couper le générique au milieu d'une phrase ; mêmes repères ensuite. L'image du sacre est dessinée par
+   js/salle3d.js (SLC3D.plateau.sacre) : accents des projecteurs, scintillement, pénombre, caméra qui va jusqu'au grand
+   écran, carton sur l'écran, salle dorée. Ici, seulement l'horloge, la musique et l'éclair blanc. */
+const SAC3={T0:9.0,VAGUE:3700};
 let SACRE=null;
 const sacreMusique=()=>(window.SLC_INTRO_ASSETS&&window.SLC_INTRO_ASSETS['generique.mp3'])||'assets/intro/generique.mp3';
-function gsacre(w){
+function gsacre(w,en3d){
   gsacreStop();
   const g0=G,box=$('gsacre'),card=$('gsacrec'),voile=$('gsvoile'),eclair=$('gseclair');
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,T0=en3d?SAC3.T0:SAC.T0,nom=G.players[w].name;
+  // En 3D, le carton est sur le grand écran : celui-ci reste transparent (lu seulement par les lecteurs d'écran).
+  card.classList.toggle('en3d',!!en3d);
   $('gsacren').textContent=G.players[w].name;
   box.hidden=false;card.style.opacity='0';card.style.transform='scale(.9)';voile.style.opacity='0';eclair.style.opacity='0';
   const S0=SACRE={g:G,raf:0,audio:null,t0:null,fired:new Set(),attT:0,musique:false};
@@ -25,17 +33,19 @@ function gsacre(w){
     snd('win');return;
   }
   // Éclairs des cases (pas en mode allégé) : un calque blanc par case, au-dessus du plateau.
-  const V0=GV,fl=!LITE&&V0?V0.cells.map(c=>sv('path',{d:c.d,class:'gsfl'},V0.svg)):[];
+  const V0=GV,fl=!LITE&&V0&&!en3d?V0.cells.map(c=>sv('path',{d:c.d,class:'gsfl'},V0.svg)):[];
   const flash=(i,a,ms)=>{const f=fl[i];if(!f)return;f.style.setProperty('--a',a);f.style.animationDuration=ms+'ms';f.classList.remove('on');f.getBoundingClientRect();f.classList.add('on')};
-  const neon=V0&&V0.svg.querySelector('.gneon');
+  const neon=!en3d&&V0&&V0.svg.querySelector('.gneon');
   // Musique : mode funky avec les sons actifs.
   const avecMusique=window.SLC_SND&&SLC_SND.enabled()&&!(document.documentElement.classList.contains('slc-serieux'));
   const depart=()=>{if(S0.t0==null)S0.t0=performance.now()};
   if(avecMusique){
     try{
       const a=S0.audio=new Audio(sacreMusique());a.preload='auto';
-      a.addEventListener('playing',()=>{if(!ok())return;S0.musique=true;S0.t0=performance.now()-(a.currentTime-SAC.T0)*1000});
-      try{a.currentTime=SAC.T0}catch(e){}
+      a.addEventListener('playing',()=>{if(!ok())return;S0.musique=true;S0.t0=performance.now()-(a.currentTime-T0)*1000});
+      try{a.currentTime=T0}catch(e){}
+      // En 3D, la musique monte en 0,15 s (pas de claquement au départ).
+      if(en3d){a.volume=0;const v0=performance.now(),f=()=>{if(SACRE!==S0)return;const q=Math.min(1,(performance.now()-v0)/150);a.volume=q;if(q<1)requestAnimationFrame(f)};a.addEventListener('playing',f,{once:true})}
       const p=a.play();if(p&&p.catch)p.catch(()=>{S0.audio=null;depart()});
     }catch(e){S0.audio=null}
     S0.attT=setTimeout(depart,SAC.ATTENTE); // l'image n'attend pas la musique plus de 0,6 s
@@ -45,11 +55,11 @@ function gsacre(w){
   const loop=()=>{
     if(!ok())return;
     const a=S0.audio,now=performance.now();
-    let t=SAC.T0;
+    let t=T0;
     if(S0.t0!=null){
-      t=SAC.T0+(now-S0.t0)/1000;
+      t=T0+(now-S0.t0)/1000;
       // La musique joue : l'image la suit.
-      if(S0.musique&&a&&!a.paused&&!a.seeking&&a.currentTime>SAC.T0-.05)t=a.currentTime;
+      if(S0.musique&&a&&!a.paused&&!a.seeking&&a.currentTime>T0-.05)t=a.currentTime;
     }
     S0.t=t;
     const sansMusique=!S0.musique;
@@ -59,13 +69,14 @@ function gsacre(w){
     if(t>=SAC.HIT)fire(SAC.HIT,()=>fl.forEach((_,i)=>flash(i,1,900)));
     SAC.ECHO.forEach(b=>{if(t>=b)fire(b,()=>fl.forEach((_,i)=>flash(i,.35,450)))});
     let p=0;[SAC.HIT,...SAC.ECHO].forEach((b,n)=>{p=Math.max(p,pop(t,b,6)*(1-n*.1))});
-    voile.style.opacity=(t<SAC.HIT?.6*on(t,14,1.2):.35).toFixed(3);
-    card.style.opacity=(on(t,14.5,1.4)*.85+on(t,SAC.HIT,.1)*.15).toFixed(3);
-    card.style.transform='scale('+(.9+.1*on(t,14.5,1.56)+.035*p).toFixed(4)+')';
+    if(en3d&&window.SLC3D&&SLC3D.plateau)SLC3D.plateau.sacre({t,nom});
+    if(!en3d)voile.style.opacity=(t<SAC.HIT?.6*on(t,14,1.2):.35).toFixed(3);
+    card.style.opacity=en3d?'0':(on(t,14.5,1.4)*.85+on(t,SAC.HIT,.1)*.15).toFixed(3);
+    if(!en3d)card.style.transform='scale('+(.9+.1*on(t,14.5,1.56)+.035*p).toFixed(4)+')';
     eclair.style.opacity=LITE?'0':(.55*pop(t,SAC.HIT,8)).toFixed(3);
     if(neon)neon.style.opacity=(.5+.5*p).toFixed(3);
     if(t<SAC.FIN)S0.raf=requestAnimationFrame(loop);
-    else{card.style.opacity='1';card.style.transform='none';eclair.style.opacity='0';if(neon)neon.style.opacity=''}
+    else{if(!en3d){card.style.opacity='1';card.style.transform='none'}eclair.style.opacity='0';if(neon)neon.style.opacity=''}
   };
   S0.raf=requestAnimationFrame(loop);
 }
@@ -75,7 +86,8 @@ function gsacreStop(fondu){
   if(S0){cancelAnimationFrame(S0.raf);clearTimeout(S0.attT);
     const a=S0.audio;if(a){if(fondu&&!a.paused){const v0=a.volume,s=performance.now();const f=()=>{const k=Math.min(1,(performance.now()-s)/fondu);a.volume=v0*(1-k);if(k<1)requestAnimationFrame(f);else a.pause()};f()}else a.pause()}}
   if(fondu)return; // le carton reste visible pendant le fondu au noir
-  const box=$('gsacre');box.hidden=true;$('gsacrec').classList.remove('fondu');
+  const box=$('gsacre');box.hidden=true;$('gsacrec').classList.remove('fondu','en3d');
+  if(window.SLC3D&&SLC3D.plateau&&SLC3D.plateau.sacre)SLC3D.plateau.sacre(null);
   document.querySelectorAll('#gboard .gsfl').forEach(e=>e.remove());
   const n=document.querySelector('#gboard .gneon');if(n)n.style.opacity='';
 }

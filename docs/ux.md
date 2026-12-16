@@ -172,3 +172,4 @@ Maquette animée : https://claude.ai/artifact/2hsVVEMvgpyXCU3qswtq89. Règle com
 - Carton dans un cadre « grand écran » : logo, coupe, NOM en grand (or), « a conquis tout le sol ! ». Il **reste affiché** jusqu'à « Nouvelle partie » sur la régie (ou sur l'écran).
 - Nouvelle partie : fondu au noir (0,8 s), logo seul au centre (2 s), puis « Partie en préparation sur le téléphone… ».
 - Mode sérieux (sons coupés) : pas de musique, même déroulé sur l'horloge du navigateur.
+- **En 3D (story 14.5, validée par Ced le 16/12/2026, https://claude.ai/artifact/AFTXEH6Msv5e1RbHddZubP)** : la dernière vague dure 3,7 s et la musique part avec elle, à 9 s du générique (projecteurs sur les accents 10,05, 10,81, 11,81 s) ; mêmes repères ensuite ; la caméra va de la vue Grille jusqu'au grand écran (arrivée sur le coup final), où le logo remonte et le carton apparaît ; la salle reste dorée jusqu'à « Nouvelle partie ».

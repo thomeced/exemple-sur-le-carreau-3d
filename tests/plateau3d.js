@@ -12,6 +12,8 @@
    - story 14.4 : capture par une vague dessinée sur les dalles (zones SVG inchangées pendant la vague), dalles prises à la
      couleur du gagnant, nom du perdant effacé, nom du gagnant centré sur son territoire ; gain de la case d'or (reflet
      doré, salle dorée, territoire doré) ; mise en jeu (+5 s) ;
+   - story 14.5 : sacre en 3D (dernière vague de 3,7 s avec la musique dès 9 s du générique, pénombre, caméra jusqu'au
+     grand écran, carton sur l'écran, salle qui reste dorée), arrêté par « Nouvelle partie » ;
    - retour à l'accueil : canvas masqué ;
    - story 14.3 (horloge pas à pas) : allumage d'environ 10 s (salle éteinte, liseré tracé, rangs qui s'allument par un éclair, plateau plat, de l'avant
      vers le fond, cascade des lumières puis logo), vue des gradins ; tirage : glissement vers la vue Grille avant le
@@ -143,6 +145,32 @@ lancer('plateau3d',async env=>{
   attendu(plus.plus&&plus.or>0,'Mise en jeu (+5 s) non montrée : '+JSON.stringify(plus));
   await jeu.clock.runFor(2200);await pause(80);
   attendu(await jeu.evaluate(()=>!SLC3D.plateau.etat().plus),'« +5 s » encore affiché');
+
+  etape('sacre en 3D (story 14.5) : musique avec la dernière vague, caméra jusqu’au grand écran, carton sur l’écran');
+  // Musique refusée : l'image suit alors l'horloge arrêtée du test, et non la lecture réelle du générique.
+  await jeu.evaluate(()=>{HTMLMediaElement.prototype.play=function(){return Promise.reject(new Error('test'))}});
+  await jeu.evaluate(()=>{
+    G.sel=null;const a=G.ch,x=gfoes()[0];
+    G.players.forEach((p,i)=>{if(i!==a&&i!==x){p.alive=false;p.gold=false}});
+    G.cells.forEach(c=>{if(c.owner!==x)c.owner=a});G.sel=x;gridRender();
+    S={winP:a,loseP:x,goldUse:[]};gridAfterDuel();
+  });
+  for(let k=0;k<80&&!(await jeu.evaluate(()=>!!G.vague));k++){await jeu.clock.runFor(100);await pause(10)}
+  let sc=await jeu.evaluate(()=>({vague:!!G.vague,dur:G.vague&&G.vague.dur,sacre:!!SACRE,fait:G.sacreFait}));
+  attendu(sc.vague&&sc.dur===3700&&sc.sacre&&sc.fait,'Le sacre ne part pas avec la dernière vague : '+JSON.stringify(sc));
+  const t3=()=>jeu.evaluate(()=>({t:SACRE&&SACRE.t,...(SLC3D.plateau.etat().sacre||{}),vague:!!G.vague,carton2d:+getComputedStyle(document.getElementById('gsacrec')).opacity}));
+  // Relevés tous les 100 ms d'horloge jusqu'à 17 s du générique, puis vérification de chaque phase.
+  const rel=[];for(let k=0;k<400;k++){const r=await t3();rel.push(r);if(r.t>=17)break;await jeu.clock.runFor(100);await pause(6)}
+  const vu=(nom,f)=>attendu(rel.some(f),nom+' : '+JSON.stringify(rel.map(r=>[+(r.t||0).toFixed(2),+(r.carton||0).toFixed(2),+(r.pen||0).toFixed(2),+(r.ecran||0).toFixed(2)])));
+  vu('Début du sacre pendant la vague',r=>r.t<11&&r.vague&&r.carton===0&&r.ecran===0);
+  vu('Pénombre et caméra en route',r=>!r.vague&&r.t>14&&r.t<16&&r.pen>.05&&r.ecran>0&&r.ecran<1);
+  vu('Carton en fondu sur le grand écran (carton HTML transparent)',r=>r.carton>.2&&r.carton<.9&&r.carton2d===0);
+  vu('Coup final : carton plein, caméra face à l’écran, salle dorée',r=>r.t>16.5&&r.carton===1&&r.ecran===1&&r.or>=.6&&r.pen<.05);
+  await jeu.clock.runFor(6000);await pause(100);sc=await t3();
+  attendu(sc.carton===1&&sc.or>=.6,'Après le sacre, carton et salle dorée gardés : '+JSON.stringify(sc));
+  await jeu.evaluate(()=>gnouvelle());await jeu.clock.runFor(1200);await pause(80);
+  attendu(await jeu.evaluate(()=>!SLC3D.plateau.etat().sacre),'Sacre 3D pas arrêté par « Nouvelle partie »');
+  await jeu.clock.runFor(2500);await pause(150);
 
   etape('retour à l’accueil');
   await jeu.evaluate(()=>show('home'));await pause(150);
