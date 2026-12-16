@@ -165,17 +165,19 @@ Idée de Ced du 9 décembre 2026, cadrée le 14/12 (plan `plans/epic-13-edition-
 | 13.10 | Test réel avec la famille anglaise (Ced) | 13.5, 13.6 | Abandonnée (Ced, 14/12 : on avance sans) |
 
 ## E14 v2 en 3D (Three.js)
-Choix de Ced du 16 décembre 2026 (plan `plans/epic-14-v2-3d.md` du projet claude.ai). La v1 est gelée au tag `V1.0` de `thomeced/sur-le-carreau` ; la v2 vit dans `thomeced/exemple-sur-le-carreau-3d`. En 3D : l'intro, le plateau (allumage, tirage, vague de capture, « Retourner sur le sol ») et la transition plateau → duel. Le duel reste en 2D (on pourra y revenir plus tard). Règle commune : sans WebGL, en mode allégé (`LITE`) ou avec `prefers-reduced-motion`, le rendu de la v1 reste en place, à l'identique. Ordre : 14.1 → 14.2 → 14.3 → 14.4 → 14.5 → 14.6, puis 14.7 (test réel). Chaque story visuelle commence par une maquette animée validée par Ced.
+Choix de Ced du 16 décembre 2026 (plan `plans/epic-14-v2-3d.md` du projet claude.ai). La v1 est gelée au tag `V1.0` de `thomeced/sur-le-carreau` ; la v2 vit dans `thomeced/exemple-sur-le-carreau-3d`. En 3D : la salle, le plateau (allumage, tirage, capture, case d'or, sacre), trois vues (Gradins, Grille, Duel) avec transitions, et l'intro. Le duel lui-même reste en 2D, sous un nouveau bandeau (« Fusion 1 »). Règle commune : sans WebGL, en mode allégé (`LITE`) ou avec `prefers-reduced-motion`, le rendu de la v1 reste en place, à l'identique. Maquette validée le 16/12 : https://claude.ai/artifact/CYZZQJEVYb7fodq2aHgCLp. Chaque story animée commence par une maquette animée validée par Ced, faite à partir du vrai plateau 3D. Découpage revu le 16/12 (sacre ajouté, vues et bandeau séparés).
 
 | Story | Titre | Dépend de | Statut |
 |---|---|---|---|
-| [14.1](14.1-socle-3d.md) | Socle 3D : Three.js dans le dépôt, module de scène, repli automatique sur le rendu v1 | — | En revue |
-| 14.2 | Plateau en 3D, statique (sol, lignes, liseré néon, projecteurs, étiquettes, couleurs `GC`) | 14.1 | Brouillon |
-| 14.3 | Allumage du plateau et tirage au sort en 3D (`gallumage`, `gtirage`, `gretour`) | 14.2 | Brouillon |
-| 14.4 | Vague de capture en 3D (`gcapture`) | 14.2 | Brouillon |
-| 14.5 | Transition plateau → duel (caméra qui plonge vers le grand écran) et retour au plateau | 14.2 | Brouillon |
-| 14.6 | Intro « Allumage » en 3D : même mise en scène « Traversée », calée sur `generique.mp3` | 14.1 | Brouillon |
-| 14.7 | Test réel : ordinateur en HDMI sur la TV, et TV Samsung (repli v1) (Ced) | 14.5, 14.6 | Brouillon |
+| [14.1](14.1-socle-3d.md) | Socle 3D : Three.js dans le dépôt, module de scène, repli automatique sur le rendu v1 | — | Faite (PR #3) |
+| [14.2](14.2-plateau-3d.md) | Salle et plateau en 3D, sans animation propre (vue des gradins) ; le plateau SVG reste la référence, recopiée en 3D | 14.1 | En revue |
+| 14.3 | Allumage du plateau et tirage au sort en 3D (`gallumage`, `gtirage`, `gretour`), lumières qui alternent | 14.2 | Brouillon |
+| 14.4 | Capture et case d'or en 3D (`gcapture`) | 14.2 | Brouillon |
+| 14.5 | Sacre et fin de partie en 3D (`gsacre`, `gnouvelle`) | 14.4 | Brouillon |
+| 14.6 | Trois vues (Gradins, Grille, Duel) et transitions ; estrade et grand écran pendant le duel (élément affiché, animateur qui sort à droite) | 14.2 | Brouillon |
+| 14.7 | Bandeau du duel « Fusion 1 » (aussi sans 3D) | — | Brouillon |
+| 14.8 | Intro « Allumage » en 3D : même mise en scène « Traversée », calée sur `generique.mp3` | 14.1 | Brouillon |
+| 14.9 | Test réel : ordinateur en HDMI sur la TV, et TV Samsung (repli v1) (Ced) | 14.6, 14.8 | Brouillon |
 
 ## Ordre de passage
 0.1 → 0.2 → 0.3 → 1.1 → 1.2 → 1.3 → 1.4 → E2 → E3 (3.1 seule) → E4.

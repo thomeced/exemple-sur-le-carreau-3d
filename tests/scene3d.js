@@ -3,7 +3,7 @@
 
    Vérifie :
    - fichiers : vendor/three.module.min.js (avec sa ligne de licence MIT), vendor/LICENSE-three.txt, Three.js cité dans credits.html ;
-   - navigateur avec WebGL 2, hors mode allégé : canvas #scene3d plein écran, transparent, sans clic ; SLC3D.pret vrai ;
+   - navigateur avec WebGL 2, hors mode allégé : canvas #scene3d fixe, sans clic, masqué hors du plateau ; SLC3D.pret vrai ;
      Three.js chargé avec la version du jeu (?v=) ; l'accueil reste cliquable ;
    - 3D coupée, sans canvas et sans téléchargement de Three.js : ?lite=1, prefers-reduced-motion, ?3d=0 (mémorisé,
      puis effacé par ?3d=1), sans WebGL 2 (simulé), sur la régie ;
@@ -34,12 +34,10 @@ lancer('scene3d',async env=>{
   await tranche(p1);
   let e=await etat(p1);
   attendu(e.pret&&e.canvas,'WebGL 2 hors mode allégé : 3D attendue ('+JSON.stringify(e)+')');
-  attendu(e.pos==='fixed'&&e.clic==='none'&&e.larg===1440,'Canvas #scene3d : '+JSON.stringify(e));
+  attendu(e.pos==='fixed'&&e.clic==='none','Canvas #scene3d : '+JSON.stringify(e));
+  attendu(await p1.evaluate(()=>getComputedStyle(document.getElementById('scene3d')).display==='none'),'Canvas affiché hors du plateau (story 14.2 : seulement sur le plateau)');
   const version=await p1.getAttribute('meta[name="slc-version"]','content');
   attendu(env.requetes.includes('vendor/three.module.min.js?v='+version),'Three.js pas chargé avec ?v='+version+' : '+env.requetes.filter(r=>r.includes('three')).join(', '));
-  const transparent=await p1.evaluate(()=>{SLC3D.rendre();const g=SLC3D.renderer.getContext(),px=new Uint8Array(4);
-    g.readPixels(10,10,1,1,g.RGBA,g.UNSIGNED_BYTE,px);return px[3]===0});
-  attendu(transparent,'Scène vide : le canvas devrait être transparent');
   const dessus=await p1.evaluate(()=>{const b=document.querySelector('#home button:not([hidden])');if(!b)return'aucun bouton';
     const r=b.getBoundingClientRect(),el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return el&&el.id==='scene3d'?'canvas':'ok'});
   attendu(dessus==='ok','Le canvas cache un bouton de l’accueil ('+dessus+')');
@@ -88,4 +86,4 @@ lancer('scene3d',async env=>{
     if(debug)attendu(e.debug&&e.debug.includes('3D : non (erreur au chargement)'),'Cadre ?debug=1 sans l’état de la 3D : « '+e.debug+' »');
     await p.close();
   }
-});
+},{avec3d:true});
