@@ -1,4 +1,4 @@
-/* Test du plateau en 3D (story 14.2). Écran en 1440×900.
+/* Test du plateau en 3D (stories 14.2 et 14.3). Écran en 960×540 (le rendu 3D est logiciel dans les tests : petite fenêtre).
    Lancer depuis la racine du dépôt :   node tests/plateau3d.js
 
    Vérifie, sur une grille 4×4 lancée depuis la régie, avec la 3D active :
@@ -10,9 +10,12 @@
    - un clic sur le canvas, à l'endroit d'une case adversaire, la choisit (G.sel), comme un clic sur la zone SVG ;
    - le focus clavier sur une zone ciblable est montré sur sa dalle ;
    - capture : les dalles prises passent à la couleur du gagnant ;
-   - retour à l'accueil : canvas masqué.
+   - retour à l'accueil : canvas masqué ;
+   - story 14.3 (horloge pas à pas) : allumage d'environ 10 s (salle éteinte, liseré tracé, rangs qui montent de l'avant
+     vers le fond, cascade des lumières puis logo), vue des gradins ; tirage : glissement vers la vue Grille avant le
+     clignotement, salle baissée, cases du joueur tiré qui montent, vue Grille gardée ensuite.
    Le test échoue à la moindre erreur JavaScript ou console.error. */
-const {lancer,ouvrirEcranEtRegie,pause,etape,allumerEtTirer}=require('./serveur.js');
+const {lancer,ouvrirEcranEtRegie,pause,etape}=require('./serveur.js');
 const attendu=(ok,msg)=>{if(!ok)throw new Error(msg)};
 
 // Compare chaque dalle à sa zone SVG (couleur de la dalle divisée par l'assombrissement du rang du fond).
@@ -29,10 +32,45 @@ lancer('plateau3d',async env=>{
   etape('lancement d’une grille 4×4');
   await regie.waitForSelector('#arb #setup:not([hidden])');
   await regie.selectOption('#gmode','grid');await regie.selectOption('#gsize','4');
+  await jeu.clock.pauseAt(await jeu.evaluate(()=>Date.now()+500));
   await regie.click('#pdraw');await regie.click('#gosubmit');
-  await allumerEtTirer(jeu,regie);
-  // Fin du tirage (6 s de clignotement puis 2 s) : horloge avancée.
+  await jeu.clock.runFor(600);
+
+  etape('allumage en 3D (story 14.3) : environ 10 s');
+  const etat3d=()=>jeu.evaluate(()=>({...SLC3D.plateau.etat(),lit:G.lit,trace0:G.litTrace,rangs:G.litRows||0}));
+  const suivre=async(fin,ms=150,max=200)=>{for(let k=0;k<max;k++){const e=await etat3d();if(fin(e))return e;await jeu.clock.runFor(ms);await pause(10)}return etat3d()};
+  let e3=await suivre(e=>e.trace0&&e.trace>0&&e.trace<1);
+  attendu(e3.lit===false&&e3.niv===0&&e3.vue==='gradins','Liseré en cours de tracé, salle éteinte, vue des gradins : '+JSON.stringify(e3));
+  e3=await suivre(e=>e.rangs>=1&&e.rangs<4);
+  attendu(e3.trace===1&&e3.niv===0,'Rangs qui s’allument, salle encore éteinte : '+JSON.stringify(e3));
+  await jeu.clock.runFor(120);await pause(30);
+  const montee=await jeu.evaluate(()=>SLC3D.plateau.dalles().slice(12).some(d=>d.position.y>-.05+1e-4)&&SLC3D.plateau.dalles().slice(0,4).every(d=>d.position.y<=-.049));
+  attendu(montee,'Premier rang allumé (cases qui montent), fond encore éteint et bas');
+  e3=await suivre(e=>e.rangs>=4&&e.niv>0&&e.niv<1);
+  attendu(e3.lit===false,'Cascade des lumières pendant l’allumage : '+JSON.stringify(e3));
+  e3=await suivre(e=>e.lit==='attente');
+  await jeu.clock.runFor(1500);await pause(50);e3=await etat3d();
+  attendu(e3.niv===1&&e3.logo===1&&e3.vue==='gradins','Plateau allumé, salle et logo allumés : '+JSON.stringify(e3));
+
+  etape('tirage en vue Grille');
+  await regie.waitForSelector('#rtirage:not([disabled])');await regie.click('#rtirage');
+  await jeu.waitForFunction(()=>G.draw&&G.drawOpen);
+  await jeu.clock.runFor(300);await pause(50);
+  e3=await etat3d();attendu(e3.vue==='grille'&&e3.glisse,'La caméra ne part pas vers la vue Grille : '+JSON.stringify(e3));
+  const fixes=await jeu.evaluate(()=>[...document.querySelectorAll('#gboard path.gz')].map(z=>z.getAttribute('fill')).join());
+  await jeu.clock.runFor(900);await pause(50);
+  attendu(await jeu.evaluate(f=>[...document.querySelectorAll('#gboard path.gz')].map(z=>z.getAttribute('fill')).join()===f,fixes),'Le clignotement commence avant la fin du glissement de caméra');
+  await jeu.clock.runFor(1200);await pause(50);
+  e3=await etat3d();attendu(!e3.glisse&&e3.tamis<1,'Vue Grille atteinte, salle baissée pendant le tirage : '+JSON.stringify(e3));
+  e3=await suivre(e=>false,200,1);
+  for(let k=0;k<80&&!(await jeu.evaluate(()=>!!document.querySelector('#gboard path.gz.pick')));k++){await jeu.clock.runFor(150);await pause(10)}
+  await jeu.clock.runFor(500);await pause(50);
+  const tiree=await jeu.evaluate(()=>{const z=[...document.querySelectorAll('#gboard path.gz.pick')].map(z=>+z.getAttribute('data-i')),d=SLC3D.plateau.dalles();return{n:z.length,hautes:z.every(i=>d[i].position.y>.02),autres:d.filter((x,i)=>!z.includes(i)).every(x=>Math.abs(x.position.y)<.005)}});
+  attendu(tiree.n>0&&tiree.hautes&&tiree.autres,'Cases du joueur tiré qui montent : '+JSON.stringify(tiree));
+  // Fin du tirage : horloge avancée.
   for(let k=0;k<120&&!(await jeu.evaluate(()=>!G.draw&&G.ch!=null&&G.lit===true));k++){await jeu.clock.runFor(200);await pause(15)}
+  e3=await etat3d();attendu(e3.vue==='grille','On reste en vue Grille après le tirage : '+JSON.stringify(e3));
+  await jeu.clock.resume();
   attendu(await jeu.evaluate(()=>!G.draw),'Le tirage ne se termine pas');
   await jeu.clock.runFor(1000);await pause(200);
 
@@ -74,4 +112,4 @@ lancer('plateau3d',async env=>{
   etape('retour à l’accueil');
   await jeu.evaluate(()=>show('home'));await pause(150);
   attendu(await jeu.evaluate(()=>getComputedStyle(document.getElementById('scene3d')).display==='none'),'Canvas encore affiché hors du plateau');
-},{avec3d:true,largeur:1440,hauteur:900});
+},{avec3d:true,largeur:960,hauteur:540,delai:480000});

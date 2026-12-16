@@ -170,11 +170,11 @@ Choix de Ced du 16 décembre 2026 (plan `plans/epic-14-v2-3d.md` du projet claud
 | Story | Titre | Dépend de | Statut |
 |---|---|---|---|
 | [14.1](14.1-socle-3d.md) | Socle 3D : Three.js dans le dépôt, module de scène, repli automatique sur le rendu v1 | — | Faite (PR #3) |
-| [14.2](14.2-plateau-3d.md) | Salle et plateau en 3D, sans animation propre (vue des gradins) ; le plateau SVG reste la référence, recopiée en 3D | 14.1 | En revue |
-| 14.3 | Allumage du plateau et tirage au sort en 3D (`gallumage`, `gtirage`, `gretour`), lumières qui alternent | 14.2 | Brouillon |
+| [14.2](14.2-plateau-3d.md) | Salle et plateau en 3D, sans animation propre (vue des gradins) ; le plateau SVG reste la référence, recopiée en 3D | 14.1 | Faite (PR #4, #5) |
+| [14.3](14.3-allumage-tirage.md) | Allumage (10 s) et tirage au sort en 3D, lumières qui alternent, vue Grille et glissement de caméra (tirage en vue Grille, gardée jusqu'au duel) | 14.2 | En revue |
 | 14.4 | Capture et case d'or en 3D (`gcapture`) | 14.2 | Brouillon |
 | 14.5 | Sacre et fin de partie en 3D (`gsacre`, `gnouvelle`) | 14.4 | Brouillon |
-| 14.6 | Trois vues (Gradins, Grille, Duel) et transitions ; estrade et grand écran pendant le duel (élément affiché, animateur qui sort à droite) | 14.2 | Brouillon |
+| 14.6 | Vue Duel et transitions plateau ↔ duel ; estrade et grand écran pendant le duel (élément affiché, animateur qui sort à droite) (vue Grille : faite en 14.3) | 14.3 | Brouillon |
 | 14.7 | Bandeau du duel « Fusion 1 » (aussi sans 3D) | — | Brouillon |
 | 14.8 | Intro « Allumage » en 3D : même mise en scène « Traversée », calée sur `generique.mp3` | 14.1 | Brouillon |
 | 14.9 | Test réel : ordinateur en HDMI sur la TV, et TV Samsung (repli v1) (Ced) | 14.6, 14.8 | Brouillon |

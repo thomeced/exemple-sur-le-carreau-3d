@@ -28,11 +28,16 @@ export function monter(S3){
   scene.add(new THREE.HemisphereLight(0x8FA8FF,0x0A0F30,.5));
   {const k=new THREE.DirectionalLight(0xFFFFFF,1.0);k.position.set(0,12,8);scene.add(k)}
 
-  // Couleur figée d'une lumière d'après sa phase : mélange bleu et or (ambiance « Alterné » de la maquette, à t = 0).
-  const teinte=ph=>{const v=.5+.5*Math.sin(ph),e=v*v*(3-2*v);return BLEU.clone().lerp(OR,e)};
-  const luminaire=(force,ph,o={})=>new THREE.MeshBasicMaterial({color:teinte(ph).multiplyScalar(force),toneMapped:false,...o});
+  /* Lumières de la salle (story 14.3) : chaque lumière a une phase ; sa couleur passe lentement du bleu à l'or (ambiance
+     « Alterné » de la maquette) et elle s'allume en cascade, dans l'ordre des phases, à la fin de l'allumage du plateau.
+     LUM : {c (couleur à mettre à jour), ph, f (force)} ; recalculées à chaque image par couleurs(). */
+  const teinte=(ph,c=new THREE.Color())=>{const v=.5+.5*Math.sin(ph),e=v*v*(3-2*v);return c.copy(BLEU).lerp(OR,e)};
+  let LUM=[];
+  const lumiere=(c,ph,f)=>{LUM.push({c,ph,f});return c};
+  const luminaire=(force,ph,o={})=>{const m=new THREE.MeshBasicMaterial({color:teinte(ph).multiplyScalar(force),toneMapped:false,...o});lumiere(m.color,ph,force);return m};
   const halo=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
     g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+  let POINTS=null,LAMPES=[],LISERE=null;
   const salle=new THREE.Group(),duel=new THREE.Group(),plat=new THREE.Group(),ecran=new THREE.Group();scene.add(salle,duel,plat,ecran);
   const vider=g=>{g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.map&&o.material.map!==halo&&o.material.map.userData.jetable)o.material.map.dispose()});g.clear()};
   const S=1.5;
@@ -48,19 +53,19 @@ export function monter(S3){
     const mg=new THREE.Mesh(new THREE.CylinderGeometry(Rm,Rm,haut,64,1,true,Math.PI-arc,arc*2),new THREE.MeshStandardMaterial({color:0x050820,roughness:.95,side:THREE.BackSide}));mg.position.set(0,haut/2,zMur+Rm);salle.add(mg);
     const cols=70,rangs=11,pts=new THREE.InstancedMesh(new THREE.SphereGeometry(.045*k,8,6),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}),cols*rangs),mt=new THREE.Matrix4();let n=0;
     for(let r=0;r<rangs;r++)for(let c=0;c<cols;c++){const a=Math.PI-arc+.04+(c+(r%2)*.5)/cols*(arc*2-.08);mt.makeTranslation(Math.sin(a)*(Rm-.15),1.4*k+r*.55*k,zMur+Rm+Math.cos(a)*(Rm-.15));pts.setMatrixAt(n,mt);pts.setColorAt(n,teinte(c/cols*Math.PI*2).multiplyScalar(1.25));n++}
-    salle.add(pts);
+    salle.add(pts);POINTS={m:pts,cols};
     const bg=new THREE.BoxGeometry(.12*k,3.2*k,.12*k);
     for(const s of[-1,1])for(let g=0;g<3;g++)for(let b=0;b<3;b++){const m=new THREE.Mesh(bg,luminaire(2.2,g*1.3+(s>0?Math.PI:0)));m.position.set(s*(W/2+3.2+g*2.6*k)+s*b*.32*k,2.6*k,zS+1.5*k-g*2.4*k+b*.18*k);m.rotation.y=s*-.5;salle.add(m)}
     for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(26,haut),mur);m.position.set(s*(W/2+9*k),haut/2,zS);m.rotation.y=-s*Math.PI/2.6;salle.add(m)}
     // Faisceaux volumétriques : estompés vers les bords (face au regard) et en s'éloignant du projecteur, grain contre l'effet d'escalier.
-    const faisceau=(ph,f)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{teinte:{value:teinte(ph).multiplyScalar(f)}},
+    const faisceau=(ph,f)=>{const u={teinte:{value:teinte(ph).multiplyScalar(f)}};lumiere(u.teinte.value,ph,f);return new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:u,
       vertexShader:'varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
-      fragmentShader:'uniform vec3 teinte;varying vec2 vUv;varying vec3 vN;varying vec3 vV;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){float bord=pow(abs(dot(normalize(vN),normalize(vV))),2.2);float lon=pow(vUv.y,1.6)*.85+.15*smoothstep(0.,.25,vUv.y);vec3 c=teinte*bord*lon+(h(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(max(c,0.),1.);}'});
+      fragmentShader:'uniform vec3 teinte;varying vec2 vUv;varying vec3 vN;varying vec3 vV;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){float bord=pow(abs(dot(normalize(vN),normalize(vV))),2.2);float lon=pow(vUv.y,1.6)*.85+.15*smoothstep(0.,.25,vUv.y);vec3 c=teinte*bord*lon+(h(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(max(c,0.),1.);}'})};
     const cone=(x,z,tx,tz,ph,l)=>{const ht=new THREE.Vector3(x,9.5*k,z),bs=new THREE.Vector3(tx,0,tz),d=bs.clone().sub(ht),h=d.length();d.normalize();
       const m=new THREE.Mesh(new THREE.ConeGeometry(l,h,64,24,true),faisceau(ph,.34));m.position.copy(ht).addScaledVector(d,h/2);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),d);salle.add(m);
       const t=new THREE.Mesh(new THREE.CylinderGeometry(.22*k,.3*k,.4*k,24),new THREE.MeshStandardMaterial({color:0x10142E,roughness:.4,metalness:.6}));t.position.copy(ht);t.quaternion.copy(m.quaternion);salle.add(t);
-      const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:halo,color:teinte(ph).multiplyScalar(1.6),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));sp.scale.setScalar(1.1*k);sp.position.copy(ht).addScaledVector(d,.25*k);salle.add(sp);
-      const ta=new THREE.Mesh(new THREE.CircleGeometry(l*1.15,48),new THREE.MeshBasicMaterial({map:halo,color:teinte(ph).multiplyScalar(.22),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));ta.rotation.x=-Math.PI/2;ta.position.set(tx,.012,tz);salle.add(ta)};
+      const sm=new THREE.SpriteMaterial({map:halo,color:teinte(ph).multiplyScalar(1.6),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});lumiere(sm.color,ph,1.6);const sp=new THREE.Sprite(sm);sp.scale.setScalar(1.1*k);sp.position.copy(ht).addScaledVector(d,.25*k);salle.add(sp);
+      const tm=new THREE.MeshBasicMaterial({map:halo,color:teinte(ph).multiplyScalar(.22),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});lumiere(tm.color,ph,.22);const ta=new THREE.Mesh(new THREE.CircleGeometry(l*1.15,48),tm);ta.rotation.x=-Math.PI/2;ta.position.set(tx,.012,tz);salle.add(ta)};
     for(const s of[-1,1]){cone(s*7.5*k,zS+1.5*k,-s*1.6*k,zS+.5*k,0,.75*k);cone(s*9*k,zS+2.5*k,-s*2.5*k,zS+3*k,Math.PI,.9*k);cone(s*(W/2+5),-D*.9,s*(W/2+1.2),-D*.55,Math.PI/2,.85*k)}
   }
 
@@ -89,8 +94,8 @@ export function monter(S3){
       const b=new THREE.Mesh(new THREE.CapsuleGeometry(.22*k,h*.55*k,6,12),corps);b.position.y=h*.5*k;p.add(b);
       const t=new THREE.Mesh(new THREE.SphereGeometry(.15*k,16,12),corps);t.position.y=h*.98*k;p.add(t);duel.add(p)};
     pers(0,-1.2*k,0,1.85);pers(-2.68*k,.4*k,.5,1.8);pers(2.68*k,.4*k,-.5,1.74);
-    const face=new THREE.SpotLight(0xFFF1DC,26*k*k,9*k,.5,.8,1.6);face.position.set(0,3.2*k,6*k);face.target.position.set(0,.6*k,-.4*k);duel.add(face,face.target);
-    const contre=new THREE.PointLight(0x5A8CFF,18*k*k,8*k,1.6);contre.position.set(0,3*k,-3*k);duel.add(contre);
+    const face=new THREE.SpotLight(0xFFF1DC,26*k*k,9*k,.5,.8,1.6);LAMPES=[[face,26*k*k]];face.position.set(0,3.2*k,6*k);face.target.position.set(0,.6*k,-.4*k);duel.add(face,face.target);
+    const contre=new THREE.PointLight(0x5A8CFF,18*k*k,8*k,1.6);LAMPES.push([contre,18*k*k]);contre.position.set(0,3*k,-3*k);duel.add(contre);
   }
 
   /* ---------- Grand écran : cadre fin violet, logo ---------- */
@@ -107,7 +112,7 @@ export function monter(S3){
    logoMat=new THREE.MeshBasicMaterial({transparent:true,toneMapped:false,opacity:0});
    const logo=new THREE.Mesh(new THREE.PlaneGeometry(h*1.5,h*.75),logoMat);logo.position.z=.08;
    const li=new THREE.Shape(rr(w+.3,h+.3,.16).getPoints(48));li.holes.push(new THREE.Path(rr(w+.24,h+.24,.14).getPoints(48)));
-   const lis=new THREE.Mesh(new THREE.ShapeGeometry(li,16),new THREE.MeshBasicMaterial({color:new THREE.Color(GC0.neon).multiplyScalar(1.15),toneMapped:false}));lis.position.z=-.03;
+   const lis=new THREE.Mesh(new THREE.ShapeGeometry(li,16),new THREE.MeshBasicMaterial({color:new THREE.Color(GC0.neon).multiplyScalar(1.15),toneMapped:false}));lis.position.z=-.03;LISERE=lis.material;
    ecran.add(dos,ca,fond,logo,lis);}
   // Logo de la langue de l'écran (même fichier que l'accueil : <img data-logo>, js/accueil.js).
   function chargerLogo(){
@@ -130,7 +135,7 @@ export function monter(S3){
     for(const[x,z,lx,lz]of[[0,-D/2-b/2,W+2*b,b],[0,D/2+b/2,W+2*b,b],[-W/2-b/2,0,b,D],[W/2+b/2,0,b,D]]){const r=new THREE.Mesh(new THREE.BoxGeometry(lx,hb,lz),metalS);r.position.set(x,top-hb/2+.02,z);plat.add(r)}
     const geoD=new THREE.BoxGeometry(S,hT,S),dalles=[];
     for(let i=0;i<nx*ny;i++){const m=new THREE.Mesh(geoD,new THREE.MeshStandardMaterial({color:0x0B1548,roughness:.88,metalness:0,emissive:0x0B1548,emissiveIntensity:.06,envMapIntensity:.05}));
-      m.position.copy(pos(i));m.userData={i,de:new THREE.Color(0x0B1548),vers:new THREE.Color(0x0B1548),t0:0,d:0,fond:Math.floor(i/nx)===0?.85:1};plat.add(m);dalles.push(m)}
+      m.position.copy(pos(i));m.userData={i,de:new THREE.Color(0x0B1548),vers:new THREE.Color(0x0B1548),t0:0,d:0,fond:Math.floor(i/nx)===0?.85:1,fl:0,pk:0,py:0};plat.add(m);dalles.push(m)}
     // Une barre par bord de la grille, dans l'ordre de GV.E (js/plateau.js : bords horizontaux, puis verticaux).
     const L=.032,lignes=[],contours=[];
     const barre=(x,z,lx,lz)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(lx,.004,lz),matLigne);m.position.set(x,top+.002,z);m.visible=false;plat.add(m);lignes.push(m);
@@ -139,12 +144,14 @@ export function monter(S3){
     for(let y=0;y<ny;y++)for(let x=0;x<=nx;x++)barre((x-nx/2)*S,(y-(ny-1)/2)*S,L,S+L);
     // Liseré violet : fin tube néon sur le rebord.
     const neon=new THREE.MeshBasicMaterial({color:new THREE.Color(0xA77BE0).multiplyScalar(.95),toneMapped:false}),rt=.016,yN=top+.02+rt*.6,o=b/2;
-    for(const[x,z,len,rot]of[[0,-D/2-o,W+2*o,0],[0,D/2+o,W+2*o,0],[-W/2-o,0,D+2*o,1],[W/2+o,0,D+2*o,1]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(rt,rt,len,12),neon);t.rotation.z=Math.PI/2;if(rot)t.rotation.y=Math.PI/2;t.position.set(x,yN,z);plat.add(t)}
-    for(const sx of[-1,1])for(const sz of[-1,1]){const s=new THREE.Mesh(new THREE.SphereGeometry(rt,12,8),neon);s.position.set(sx*(W/2+o),yN,sz*(D/2+o));plat.add(s)}
+    // Deux demi-tubes partant de l'avant au centre et se rejoignant au fond : l'allumage révèle leur longueur (story 14.3).
+    const X=W/2+o,Z=D/2+o,demi=sx=>{const c=new THREE.CurvePath(),q=[[0,Z],[sx*X,Z],[sx*X,-Z],[0,-Z]].map(([x,z])=>new THREE.Vector3(x,yN,z));
+      for(let k=0;k<3;k++)c.add(new THREE.LineCurve3(q[k],q[k+1]));const m=new THREE.Mesh(new THREE.TubeGeometry(c,600,rt,8,false),neon);plat.add(m);return m};
+    const neons=[demi(-1),demi(1)];
     // Contour de la case qui a le focus clavier.
     const fg=new THREE.Group();for(const[x,z,lx,lz]of[[0,-S/2,S,.05],[0,S/2,S,.05],[-S/2,0,.05,S],[S/2,0,.05,S]]){const m=new THREE.Mesh(new THREE.BoxGeometry(lx*.7+(lx>lz?lx*.3:0),.008,lz*.7+(lz>lx?lz*.3:0)),matFocus);m.position.set(x,top+.006,z);fg.add(m)}
     fg.visible=false;plat.add(fg);
-    P={nx,ny,W,D,top,pos,dalles,lignes,contours,focus:fg,etiq:new Map(),sig:''};
+    P={nx,ny,W,D,top,pos,dalles,lignes,contours,focus:fg,neons,etiq:new Map(),sig:'',vue:'gradins'};
   }
   // Étiquette posée à plat sur la case, comme imprimée dans le sol.
   function etiquette(nom,lignes){
@@ -169,44 +176,113 @@ export function monter(S3){
     const nx=G.size,ny=G.rows||G.size;
     if(!P||P.nx!==nx||P.ny!==ny)disposer(nx,ny);
     const now=performance.now();
-    GV.zones.forEach((z,i)=>{const d=P.dalles[i];if(!d)return;const f=z.getAttribute('fill');if(!f||f===d.userData.f)return;
-      const[dur,del]=lireTransition(z);d.userData.f=f;
+    const sombre=(GC.dark||'#0B1548').toLowerCase();
+    GV.zones.forEach((z,i)=>{const d=P.dalles[i];if(!d)return;d.userData.pk=z.classList.contains('pick')?1:0;
+      const f=z.getAttribute('fill');if(!f||f===d.userData.f)return;
+      const[dur,del]=lireTransition(z),avant=d.userData.f;d.userData.f=f;
+      // Allumage : une case qui sort du noir monte avec un éclair blanc (story 14.3).
+      if(G.lit===false&&avant&&avant.toLowerCase()===sombre&&f.toLowerCase()!==sombre)d.userData.fl=now;
       d.userData.de.copy(d.material.color).multiplyScalar(1/d.userData.fond);d.userData.vers.set(f);d.userData.t0=now+del;d.userData.d=dur;
-      if(!dur){appliquer(d,1)}else anime()});
+      if(!dur)appliquer(d,1)});
+    // Étapes de l'allumage lues dans G (js/plateau.js) : liseré tracé, puis cascade des lumières une fois tous les rangs allumés.
+    if(G.lit===false&&!G.litTrace){P.ts=0;P.cs=0}
+    if(G.lit===false&&G.litTrace&&!P.ts)P.ts=now;
+    if(G.lit===false&&(G.litRows||0)>=ny&&!P.cs)P.cs=now;
     GV.E.forEach((e,k)=>{const cl=e.el.getAttribute('class')||'';if(P.lignes[k])P.lignes[k].visible=/\b(fr|bd)\b/.test(cl);if(P.contours[k])P.contours[k].visible=e.ol.classList.contains('on')});
     // Étiquettes : une par texte de GV.gl (case d'origine de chaque joueur en lice), masquée tant que sa case est éteinte.
     const txt=[...GV.gl.querySelectorAll('text')].map(t=>({i:+t.getAttribute('data-i'),cache:t.style.opacity==='0',nom:(t.querySelector('.gn')||{}).textContent||'',lignes:[...t.querySelectorAll('.gc')].map(s=>s.textContent)}));
     const sig=txt.map(t=>t.i+'|'+t.nom+'|'+t.lignes.join('/')).join('§');
     if(sig!==P.sig){P.sig=sig;P.etiq.forEach(m=>{m.material.map.dispose();m.geometry.dispose();plat.remove(m)});P.etiq.clear();
-      txt.forEach(t=>{const m=etiquette(t.nom,t.lignes);m.position.copy(P.pos(t.i));m.position.y=P.top+.004;plat.add(m);P.etiq.set(t.i,m)})}
-    txt.forEach(t=>{const m=P.etiq.get(t.i);if(m)m.visible=!t.cache});
+      txt.forEach(t=>{const m=etiquette(t.nom,t.lignes);m.position.copy(P.pos(t.i));m.position.y=P.top+.004;m.userData={i:t.i,t:t.cache?0:now-2000};plat.add(m);P.etiq.set(t.i,m)})}
+    txt.forEach(t=>{const m=P.etiq.get(t.i);if(!m)return;if(t.cache)m.userData.t=0;else if(!m.userData.t)m.userData.t=now});
     const a=document.activeElement,fi=a&&a.closest&&a.closest('#gboard')&&a.getAttribute('data-i');
     if(fi!=null&&fi!==''&&P.dalles[+fi]){P.focus.visible=true;P.focus.position.copy(P.pos(+fi))}else P.focus.visible=false;
-    rendre();
+    demander();
   }
   function appliquer(d,u){couleur.copy(d.userData.de).lerp(d.userData.vers,u);d.material.color.copy(couleur).multiplyScalar(d.userData.fond);d.material.emissive.copy(couleur)}
-  let boucle=0;
-  function anime(){if(boucle)return;boucle=requestAnimationFrame(pas)}
-  function pas(now){boucle=0;let encore=false;
-    for(const d of P.dalles){const u=d.userData;if(u.d===null)continue;if(!u.d){continue}
-      const p=Math.min(1,Math.max(0,(now-u.t0)/u.d));appliquer(d,p*p*(3-2*p));if(p<1)encore=true;else u.d=0}
-    rendre();if(encore)anime()}
+  /* ---------- Animations (story 14.3) ----------
+     Une seule boucle : couleurs des cases, éclairs et montée de l'allumage, noms qui apparaissent, liseré tracé, cascade
+     et alternance des lumières, salle baissée pendant le tirage, case tirée qui monte, glissement de caméra entre les vues.
+     Elle tourne à chaque image tant que quelque chose bouge, puis à 15 images par seconde pour l'alternance lente des lumières. */
+  const ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u),blanc=new THREE.Color(0xFFFFFF);
+  const TRACE=1650,CASCADE=2500; // liseré fini juste avant le premier rang (LIT3D.trace = 1,8 s, js/plateau.js)
+  let tamis=1,niv=1,anc=0;
+  const allume=ph=>Math.max(0,Math.min(1,(niv*(Math.PI*2+1.2)-(ph%(Math.PI*2)+Math.PI*2)%(Math.PI*2))/1.2));
+  function couleurs(now){
+    const w=now/1400;
+    for(const l of LUM){teinte(l.ph+w,l.c).multiplyScalar(l.f*allume(l.ph)*tamis)}
+    if(POINTS){const{m,cols}=POINTS,c=new THREE.Color();for(let i=0;i<m.count;i++){const x=(i%cols)/(cols-1),on=Math.max(0,Math.min(1,(niv*1.25-Math.abs(x-.5)*2)/.25));
+      teinte(x*Math.PI*2+w,c).multiplyScalar(1.25*on*(.4+.6*tamis));m.setColorAt(i,c)}m.instanceColor.needsUpdate=true}
+    LAMPES.forEach(([l,i])=>l.intensity=i*(.15+.85*niv));
+    if(LISERE)LISERE.color.set(GC0.neon).multiplyScalar(1.15*Math.min(1,.25+niv));
+  }
+  function majAnim(now){
+    if(!P)return false;let actif=false;
+    const enAllumage=typeof G!=='undefined'&&G&&G.lit===false;
+    // Cases : couleur (transition recopiée), éclair et montée de l'allumage, montée de la case tirée.
+    for(const d of P.dalles){const u=d.userData;
+      if(u.d){const p=Math.min(1,Math.max(0,(now-u.t0)/u.d));appliquer(d,ease(p));if(p<1)actif=true;else u.d=0}
+      let y=0;const fl=u.fl?(now-u.fl)/700:9;
+      if(enAllumage&&u.f&&u.f.toLowerCase()===(GC.dark||'#0B1548').toLowerCase())y=-.05;
+      else if(fl<1.4){const f=Math.max(0,1-fl*1.6);if(!u.d){couleur.copy(u.vers);d.material.color.copy(couleur).lerp(blanc,f*.85).multiplyScalar(u.fond);d.material.emissive.copy(couleur).lerp(blanc,f)}
+        d.material.emissiveIntensity=.06+f*.9;y=-.05+.05*ease(fl)+Math.sin(Math.min(1,fl)*Math.PI)*.03;actif=true}
+      else if(d.material.emissiveIntensity!==.06){d.material.emissiveIntensity=.06;appliquer(d,1)}
+      u.py+=((u.pk?.035:0)-u.py)*.18;if(Math.abs((u.pk?.035:0)-u.py)>.0005)actif=true;
+      d.position.y=y+u.py}
+    // Noms : apparaissent en fondu (0,6 s), et suivent la hauteur de leur case.
+    P.etiq.forEach(m=>{const t=m.userData.t,o=t?ease((now-t-200)/600):0;m.visible=o>0;m.material.opacity=o;if(t&&o<1)actif=true;
+      const d=P.dalles[m.userData.i];m.position.y=P.top+.004+Math.max(0,d?d.position.y:0)});
+    // Liseré : tracé en 1,8 s depuis l'avant, pendant l'allumage.
+    const tr=!enAllumage?1:!P.ts?0:ease((now-P.ts)/TRACE);if(tr<1&&P.ts)actif=true;
+    P.neons.forEach(m=>{const n=m.geometry.index.count;m.geometry.setDrawRange(0,tr>=1?n:Math.floor(n*tr/48)*48)});
+    // Salle : éteinte pendant l'allumage, puis cascade de 2,5 s ; logo à la fin. Baissée pendant le tirage.
+    niv=P.cs?ease((now-P.cs)/CASCADE):enAllumage?0:1;if(P.cs&&now-P.cs<CASCADE+1400)actif=true;
+    logoMat.opacity=logoMat.map?(P.cs?ease((now-P.cs-1200)/1200):enAllumage?0:1):0;
+    const tg=typeof G!=='undefined'&&G&&G.draw?.65:1;tamis+=(tg-tamis)*.08;if(Math.abs(tg-tamis)>.003)actif=true;else tamis=tg;
+    // Caméra : vue des gradins pendant l'allumage, vue Grille dès que le tirage commence et jusqu'au duel.
+    if(vueVoulue()!==P.vue)vers(vueVoulue());
+    if(anc){const u=Math.min(1,(now-anc.t0)/anc.d),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+      cam.position.lerpVectors(anc.p0,anc.p1,e);cam.position.y+=Math.sin(e*Math.PI)*1.2*P.k;CIBLE.lerpVectors(anc.c0,anc.c1,e);cam.lookAt(CIBLE);
+      if(u>=1)anc=0;else actif=true}
+    return actif||enAllumage;
+  }
+  let id=0,minu=0;
+  function demander(){if(!visible||id)return;clearTimeout(minu);minu=0;id=requestAnimationFrame(tic)}
+  function tic(){id=0;if(!visible)return;const now=performance.now(),actif=majAnim(now);couleurs(now);comp.render();
+    if(actif)demander();else if(!minu)minu=setTimeout(()=>{minu=0;demander()},66)}
   function disposer(nx,ny){
     const k=Math.max(nx,ny)/4,W=nx*S,D=ny*S,zS=-D/2-4.2*k;
-    construirePlateau(nx,ny);construireDuel(k);construireSalle(W,D,zS,k);
+    LUM=[];construirePlateau(nx,ny);construireDuel(k);construireSalle(W,D,zS,k);
     duel.position.z=zS;ecran.scale.setScalar(k);ecran.position.set(0,2.75*k,zS-3.3*k);
-    P.k=k;P.zS=zS;cadrer();
+    P.k=k;P.zS=zS;P.vue=vueVoulue();anc=0;cadrer();
   }
-  // Vue des gradins : le plateau occupe environ la moitié basse de l'écran, l'estrade et le grand écran derrière.
+  /* Vues (story 14.3 ; vue Duel : 14.6). Gradins : le plateau dans la moitié basse, l'estrade et l'écran derrière.
+     Grille : vue presque de dessus, inclinée de 13°, pour lire les catégories. */
+  const CIBLE=new THREE.Vector3();
+  const vueVoulue=()=>typeof G!=='undefined'&&G&&G.lit===true?'grille':'gradins';
+  function poses(){
+    const asp=innerWidth/Math.max(1,innerHeight),t=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),fovH=2*Math.atan(t*asp);
+    const d=Math.max((P.W*2.05)/(2*Math.tan(fovH/2)),P.D*2.05),dh=Math.max(P.D*1.22/(2*t),P.W*1.2/(2*Math.tan(fovH/2))),a=THREE.MathUtils.degToRad(13);
+    return{gradins:{p:new THREE.Vector3(0,d*.5,d*.86+P.D*.2),c:new THREE.Vector3(0,1.15*P.k,-P.D*.36)},
+      grille:{p:new THREE.Vector3(0,dh*Math.cos(a)*1.04,dh*Math.sin(a)*1.04),c:new THREE.Vector3(0,0,-P.D*.02)}};
+  }
   function cadrer(){
-    if(!P)return;const asp=innerWidth/Math.max(1,innerHeight),fovH=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*asp);
-    const d=Math.max((P.W*2.05)/(2*Math.tan(fovH/2)),P.D*2.05);
-    cam.aspect=asp;cam.updateProjectionMatrix();cam.position.set(0,d*.5,d*.86+P.D*.2);cam.lookAt(0,1.15*P.k,-P.D*.36);
+    if(!P)return;cam.aspect=innerWidth/Math.max(1,innerHeight);cam.updateProjectionMatrix();
+    if(anc){const q=poses()[P.vue];anc.p1=q.p;anc.c1=q.c;return}
+    const q=poses()[P.vue];cam.position.copy(q.p);CIBLE.copy(q.c);cam.lookAt(CIBLE);
+  }
+  // Glissement de caméra (1,8 s) vers une vue ; renvoie le temps qu'il reste avant d'y être (0 si on y est déjà).
+  function vers(v){
+    if(!P)return 0;const now=performance.now();
+    if(P.vue===v)return anc?Math.max(0,anc.t0+anc.d-now):0;
+    P.vue=v;const q=poses()[v];
+    if(!visible){anc=0;cadrer();return 0}
+    anc={t0:now,d:1800,p0:cam.position.clone(),c0:CIBLE.clone(),p1:q.p,c1:q.c};demander();return 1800;
   }
 
   /* ---------- Rendu, affichage et clics ---------- */
-  let attente=false,visible=false;
-  function rendre(){if(!visible||attente)return;attente=true;requestAnimationFrame(()=>{attente=false;if(visible)comp.render()})}
+  let visible=false;
+  const rendre=()=>demander();
   function taille(){const w=innerWidth,h=innerHeight;comp.setSize(w,h);bloom.setSize(w,h);cadrer();rendre()}
   addEventListener('resize',taille);
   const grid=document.getElementById('grid'),root=document.documentElement;
@@ -232,7 +308,8 @@ export function monter(S3){
   });
   document.fonts&&document.fonts.ready.then(()=>{if(P)P.sig='';plus()});
   S3.rendre=rendre;
-  S3.plateau={recopier,focus:()=>P&&P.focus.visible?P.focus.position.clone():null,dalles:()=>P?P.dalles:[],etiquettes:()=>P?P.etiq:new Map(),lignes:()=>P?P.lignes:[],camera:cam,visible:()=>visible};
+  S3.plateau={recopier,vers:()=>P&&visible?vers(vueVoulue()):0,
+    etat:()=>({niv,tamis,vue:P&&P.vue,glisse:!!anc,trace:P&&P.neons?Math.min(1,P.neons[0].geometry.drawRange.count/P.neons[0].geometry.index.count):0,logo:logoMat.opacity}),focus:()=>P&&P.focus.visible?P.focus.position.clone():null,dalles:()=>P?P.dalles:[],etiquettes:()=>P?P.etiq:new Map(),lignes:()=>P?P.lignes:[],camera:cam,visible:()=>visible};
   majVisible();
 }
 // Générateur pseudo-aléatoire stable (étoiles identiques d'une partie à l'autre).
