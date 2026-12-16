@@ -35,7 +35,10 @@ node tests/raccourcis.js
 node tests/textes.js
 node tests/langue.js
 node tests/scene3d.js
+node tests/plateau3d.js
 ```
+
+Depuis la v2, les tests tournent sans 3D (`?3d=0` mémorisé par `tests/serveur.js`) pour viser le plateau SVG ; `scene3d` et `plateau3d` passent `avec3d: true`. Le rendu 3D se fait en logiciel ici : `plateau3d` prend environ 2 minutes.
 
 Chaque test sert lui-même le dépôt (`python3 -m http.server` sur un port libre), affiche `OK …` ou `ÉCHEC …` avec la raison, et rend un code de sortie 0 ou 1. `VERBEUX=1 node tests/regie.js` affiche les étapes, pour voir où un test bloque.
 
