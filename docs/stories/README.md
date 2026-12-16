@@ -164,6 +164,19 @@ Idée de Ced du 9 décembre 2026, cadrée le 14/12 (plan `plans/epic-13-edition-
 | [13.9](13.9-logo-anglais.md) | Nom et logo de l'édition anglaise : « On the Tiles » (logo fourni par Ced) | — | Faite (PR #96) |
 | 13.10 | Test réel avec la famille anglaise (Ced) | 13.5, 13.6 | Abandonnée (Ced, 14/12 : on avance sans) |
 
+## E14 v2 en 3D (Three.js)
+Choix de Ced du 16 décembre 2026 (plan `plans/epic-14-v2-3d.md` du projet claude.ai). La v1 est gelée au tag `V1.0` de `thomeced/sur-le-carreau` ; la v2 vit dans `thomeced/exemple-sur-le-carreau-3d`. En 3D : l'intro, le plateau (allumage, tirage, vague de capture, « Retourner sur le sol ») et la transition plateau → duel. Le duel reste en 2D (on pourra y revenir plus tard). Règle commune : sans WebGL, en mode allégé (`LITE`) ou avec `prefers-reduced-motion`, le rendu de la v1 reste en place, à l'identique. Ordre : 14.1 → 14.2 → 14.3 → 14.4 → 14.5 → 14.6, puis 14.7 (test réel). Chaque story visuelle commence par une maquette animée validée par Ced.
+
+| Story | Titre | Dépend de | Statut |
+|---|---|---|---|
+| [14.1](14.1-socle-3d.md) | Socle 3D : Three.js dans le dépôt, module de scène, repli automatique sur le rendu v1 | — | Prête |
+| 14.2 | Plateau en 3D, statique (sol, lignes, liseré néon, projecteurs, étiquettes, couleurs `GC`) | 14.1 | Brouillon |
+| 14.3 | Allumage du plateau et tirage au sort en 3D (`gallumage`, `gtirage`, `gretour`) | 14.2 | Brouillon |
+| 14.4 | Vague de capture en 3D (`gcapture`) | 14.2 | Brouillon |
+| 14.5 | Transition plateau → duel (caméra qui plonge vers le grand écran) et retour au plateau | 14.2 | Brouillon |
+| 14.6 | Intro « Allumage » en 3D : même mise en scène « Traversée », calée sur `generique.mp3` | 14.1 | Brouillon |
+| 14.7 | Test réel : ordinateur en HDMI sur la TV, et TV Samsung (repli v1) (Ced) | 14.5, 14.6 | Brouillon |
+
 ## Ordre de passage
 0.1 → 0.2 → 0.3 → 1.1 → 1.2 → 1.3 → 1.4 → E2 → E3 (3.1 seule) → E4.
 Les stories 1.4 et 0.3 sont indépendantes et peuvent être glissées plus tôt.
