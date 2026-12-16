@@ -122,10 +122,10 @@ export function monter(S3){
 
   /* ---------- Plateau : dalles, lignes, liseré, étiquettes posées au sol ---------- */
   let P=null; // {nx, ny, dalles[], lignes[], contours[], etiq: Map, sig}
-  const matLigne=new THREE.MeshBasicMaterial({color:new THREE.Color(0xE9EDF8).multiplyScalar(.9),toneMapped:false});
-  // Contour du joueur en cours et focus : juste sous le seuil de la lueur (1), pour un trait net presque sans halo (retour de Ced, 16/12).
-  const matContour=new THREE.MeshBasicMaterial({color:new THREE.Color(0xF4F7FF).multiplyScalar(.97),toneMapped:false});
-  const matFocus=new THREE.MeshBasicMaterial({color:new THREE.Color(0xF4F7FF).multiplyScalar(.97),toneMapped:false,transparent:true,opacity:.9});
+  /* Lignes, contours et focus (retouches de la 14.3, captures de Ced) : dessinés dans une image posée sur le sol, lissée
+     comme une texture (mipmaps, filtrage anisotrope), au lieu de fines barres 3D qui crénelaient vues de loin. Traits de
+     même épaisseur partout ; le contour du joueur en cours est à peine plus épais, avec une lueur douce. Le plateau reste plat. */
+  const PXC=320; // pixels par case
   function construirePlateau(nx,ny){
     vider(plat);
     const W=nx*S,D=ny*S,hT=.12,top=hT/2,pos=i=>new THREE.Vector3((i%nx-(nx-1)/2)*S,0,(Math.floor(i/nx)-(ny-1)/2)*S);
@@ -136,22 +136,21 @@ export function monter(S3){
     const geoD=new THREE.BoxGeometry(S,hT,S),dalles=[];
     for(let i=0;i<nx*ny;i++){const m=new THREE.Mesh(geoD,new THREE.MeshStandardMaterial({color:0x0B1548,roughness:.88,metalness:0,emissive:0x0B1548,emissiveIntensity:.06,envMapIntensity:.05}));
       m.position.copy(pos(i));m.userData={i,de:new THREE.Color(0x0B1548),vers:new THREE.Color(0x0B1548),t0:0,d:0,fond:Math.floor(i/nx)===0?.85:1,fl:0,pk:0,py:0};plat.add(m);dalles.push(m)}
-    // Une barre par bord de la grille, dans l'ordre de GV.E (js/plateau.js : bords horizontaux, puis verticaux).
-    const L=.032,lignes=[],contours=[];
-    const barre=(x,z,lx,lz)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(lx,.004,lz),matLigne);m.position.set(x,top+.002,z);m.visible=false;plat.add(m);lignes.push(m);
-      const c=new THREE.Mesh(new THREE.BoxGeometry(lx+(lx>lz?.03:0),.006,lz+(lz>lx?.03:0)).scale(lx>lz?1:1.5,1,lx>lz?1.5:1),matContour);c.position.set(x,top+.004,z);c.visible=false;plat.add(c);contours.push(c)};
-    for(let y=0;y<=ny;y++)for(let x=0;x<nx;x++)barre((x-(nx-1)/2)*S,(y-ny/2)*S,S+L,L);
-    for(let y=0;y<ny;y++)for(let x=0;x<=nx;x++)barre((x-nx/2)*S,(y-(ny-1)/2)*S,L,S+L);
+    // Calque des traits : une image de la taille du plateau (plus une marge pour le bord), redessinée seulement quand les traits changent.
+    // Un trait par bord de la grille, dans l'ordre de GV.E (js/plateau.js : bords horizontaux, puis verticaux).
+    const pad=.08,cv=document.createElement('canvas');cv.width=Math.round((W+2*pad)/S*PXC);cv.height=Math.round((D+2*pad)/S*PXC);
+    const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=R.capabilities.getMaxAnisotropy();tx.generateMipmaps=true;tx.minFilter=THREE.LinearMipmapLinearFilter;
+    const calque=new THREE.Mesh(new THREE.PlaneGeometry(W+2*pad,D+2*pad),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1}));
+    calque.rotation.x=-Math.PI/2;calque.position.y=top+.002;calque.renderOrder=2;plat.add(calque);
+    const traits=[];for(let y=0;y<=ny;y++)for(let x=0;x<nx;x++)traits.push({h:1,x,y,visible:false,contour:false,pale:false});
+    for(let y=0;y<ny;y++)for(let x=0;x<=nx;x++)traits.push({h:0,x,y,visible:false,contour:false,pale:false});
     // Liseré violet : fin tube néon sur le rebord.
     const neon=new THREE.MeshBasicMaterial({color:new THREE.Color(0xA77BE0).multiplyScalar(.95),toneMapped:false}),rt=.016,yN=top+.02+rt*.6,o=b/2;
     // Deux demi-tubes partant de l'avant au centre et se rejoignant au fond : l'allumage révèle leur longueur (story 14.3).
     const X=W/2+o,Z=D/2+o,demi=sx=>{const c=new THREE.CurvePath(),q=[[0,Z],[sx*X,Z],[sx*X,-Z],[0,-Z]].map(([x,z])=>new THREE.Vector3(x,yN,z));
       for(let k=0;k<3;k++)c.add(new THREE.LineCurve3(q[k],q[k+1]));const m=new THREE.Mesh(new THREE.TubeGeometry(c,600,rt,8,false),neon);plat.add(m);return m};
     const neons=[demi(-1),demi(1)];
-    // Contour de la case qui a le focus clavier.
-    const fg=new THREE.Group();for(const[x,z,lx,lz]of[[0,-S/2,S,.05],[0,S/2,S,.05],[-S/2,0,.05,S],[S/2,0,.05,S]]){const m=new THREE.Mesh(new THREE.BoxGeometry(lx*.7+(lx>lz?lx*.3:0),.008,lz*.7+(lz>lx?lz*.3:0)),matFocus);m.position.set(x,top+.006,z);fg.add(m)}
-    fg.visible=false;plat.add(fg);
-    P={nx,ny,W,D,top,pos,dalles,lignes,contours,focus:fg,neons,etiq:new Map(),sig:'',vue:'gradins'};
+    P={nx,ny,W,D,top,pos,dalles,traits,calque:{cv,tx,pad},focusI:null,sigT:'',neons,etiq:new Map(),sig:'',vue:'gradins'};
   }
   // Étiquette posée à plat sur la case, comme imprimée dans le sol.
   function etiquette(nom,lignes){
@@ -162,6 +161,23 @@ export function monter(S3){
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();t.userData.jetable=true;
     const m=new THREE.Mesh(new THREE.PlaneGeometry(S*.98,S*.49),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2}));
     m.rotation.x=-Math.PI/2;m.renderOrder=3;return m;
+  }
+
+  function dessinerTraits(){
+    const{cv,tx,pad}=P.calque,x=cv.getContext('2d'),k=PXC/S,o=pad*k,L=.03*k;
+    x.clearRect(0,0,cv.width,cv.height);x.lineCap='round';
+    const seg=(t,w,a)=>{x.globalAlpha=a;x.lineWidth=w;x.beginPath();if(t.h){x.moveTo(o+t.x*PXC,o+t.y*PXC);x.lineTo(o+(t.x+1)*PXC,o+t.y*PXC)}else{x.moveTo(o+t.x*PXC,o+t.y*PXC);x.lineTo(o+t.x*PXC,o+(t.y+1)*PXC)}x.stroke()};
+    x.strokeStyle='#E9EDF8';
+    // Cases encore éteintes (allumage) : leurs bords restent dessinés, pâles, pour garder la forme du plateau.
+    for(const t of P.traits)if(t.pale&&!t.visible)seg(t,L*.8,.22);
+    for(const t of P.traits)if(t.visible&&!t.contour)seg(t,L,.95);
+    // Contour du joueur en cours : à peine plus épais, avec une lueur douce.
+    x.save();x.shadowColor='rgba(255,255,255,.7)';x.shadowBlur=L*1.6;x.strokeStyle='#FFFFFF';
+    for(const t of P.traits)if(t.contour)seg(t,L*1.3,1);x.restore();
+    // Focus clavier : cadre arrondi à l'intérieur de la case.
+    if(P.focusI!=null){const i=P.focusI,cx=o+(i%P.nx)*PXC,cy=o+Math.floor(i/P.nx)*PXC,m=L*1.6;x.globalAlpha=1;x.strokeStyle='#FFFFFF';x.lineWidth=L*.9;
+      x.beginPath();x.roundRect(cx+m,cy+m,PXC-2*m,PXC-2*m,L*1.5);x.stroke()}
+    x.globalAlpha=1;tx.needsUpdate=true;
   }
 
   /* ---------- Recopie du plateau SVG ---------- */
@@ -188,7 +204,8 @@ export function monter(S3){
     if(G.lit===false&&!G.litTrace){P.ts=0;P.cs=0}
     if(G.lit===false&&G.litTrace&&!P.ts)P.ts=now;
     if(G.lit===false&&(G.litRows||0)>=ny&&!P.cs)P.cs=now;
-    GV.E.forEach((e,k)=>{const cl=e.el.getAttribute('class')||'';if(P.lignes[k])P.lignes[k].visible=/\b(fr|bd)\b/.test(cl);if(P.contours[k])P.contours[k].visible=e.ol.classList.contains('on')});
+    const noire=i=>i>=0&&P.dalles[i]&&(P.dalles[i].userData.f||'').toLowerCase()===sombre;
+    GV.E.forEach((e,k)=>{const t=P.traits[k];if(!t)return;const cl=e.el.getAttribute('class')||'';t.visible=/\b(fr|bd)\b/.test(cl);t.contour=e.ol.classList.contains('on');t.pale=G.lit===false&&(noire(e.a)||noire(e.b))});
     // Étiquettes : une par texte de GV.gl (case d'origine de chaque joueur en lice), masquée tant que sa case est éteinte.
     const txt=[...GV.gl.querySelectorAll('text')].map(t=>({i:+t.getAttribute('data-i'),cache:t.style.opacity==='0',nom:(t.querySelector('.gn')||{}).textContent||'',lignes:[...t.querySelectorAll('.gc')].map(s=>s.textContent)}));
     const sig=txt.map(t=>t.i+'|'+t.nom+'|'+t.lignes.join('/')).join('§');
@@ -196,7 +213,10 @@ export function monter(S3){
       txt.forEach(t=>{const m=etiquette(t.nom,t.lignes);m.position.copy(P.pos(t.i));m.position.y=P.top+.004;m.userData={i:t.i,t:t.cache?0:now-2000};plat.add(m);P.etiq.set(t.i,m)})}
     txt.forEach(t=>{const m=P.etiq.get(t.i);if(!m)return;if(t.cache)m.userData.t=0;else if(!m.userData.t)m.userData.t=now});
     const a=document.activeElement,fi=a&&a.closest&&a.closest('#gboard')&&a.getAttribute('data-i');
-    if(fi!=null&&fi!==''&&P.dalles[+fi]){P.focus.visible=true;P.focus.position.copy(P.pos(+fi))}else P.focus.visible=false;
+    // Cadre de focus seulement pour le clavier (:focus-visible), pas après un clic.
+    P.focusI=fi!=null&&fi!==''&&P.dalles[+fi]&&a.matches(':focus-visible')?+fi:null;
+    const sigT=P.traits.map(t=>(t.visible?1:0)+(t.contour?2:0)+(t.pale?4:0)).join('')+'|'+P.focusI;
+    if(sigT!==P.sigT){P.sigT=sigT;dessinerTraits()}
     demander();
   }
   function appliquer(d,u){couleur.copy(d.userData.de).lerp(d.userData.vers,u);d.material.color.copy(couleur).multiplyScalar(d.userData.fond);d.material.emissive.copy(couleur)}
@@ -222,16 +242,18 @@ export function monter(S3){
     // Cases : couleur (transition recopiée), éclair et montée de l'allumage, montée de la case tirée.
     for(const d of P.dalles){const u=d.userData;
       if(u.d){const p=Math.min(1,Math.max(0,(now-u.t0)/u.d));appliquer(d,ease(p));if(p<1)actif=true;else u.d=0}
-      let y=0;const fl=u.fl?(now-u.fl)/700:9;
-      if(enAllumage&&u.f&&u.f.toLowerCase()===(GC.dark||'#0B1548').toLowerCase())y=-.05;
-      else if(fl<1.4){const f=Math.max(0,1-fl*1.6);if(!u.d){couleur.copy(u.vers);d.material.color.copy(couleur).lerp(blanc,f*.85).multiplyScalar(u.fond);d.material.emissive.copy(couleur).lerp(blanc,f)}
-        d.material.emissiveIntensity=.06+f*.9;y=-.05+.05*ease(fl)+Math.sin(Math.min(1,fl)*Math.PI)*.03;actif=true}
-      else if(d.material.emissiveIntensity!==.06){d.material.emissiveIntensity=.06;appliquer(d,1)}
-      u.py+=((u.pk?.035:0)-u.py)*.18;if(Math.abs((u.pk?.035:0)-u.py)>.0005)actif=true;
-      d.position.y=y+u.py}
+      // Plateau toujours plat. Allumage : la case sort du noir par un éclair blanc qui s'éteint en 0,9 s, avec un léger
+      // décalage du centre vers les bords du rang. Case tirée : lumière qui pulse doucement.
+      const dec=Math.abs((u.i%P.nx)-(P.nx-1)/2)*70,fl=u.fl?(now-u.fl-dec)/900:9;
+      if(fl<0){couleur.set(GC.dark||'#0B1548');d.material.color.copy(couleur).multiplyScalar(u.fond);d.material.emissive.copy(couleur);d.material.emissiveIntensity=.06;actif=true}
+      else if(fl<1){const f=Math.pow(1-fl,1.8);if(!u.d){couleur.copy(u.vers);d.material.color.copy(couleur).lerp(blanc,f*.7).multiplyScalar(u.fond);d.material.emissive.copy(couleur).lerp(blanc,f)}
+        d.material.emissiveIntensity=.06+f*.8;actif=true}
+      else if(u.pk){d.material.emissiveIntensity=.06+.22*(.5+.5*Math.sin(now/170));actif=true}
+      else if(d.material.emissiveIntensity!==.06){d.material.emissiveIntensity=.06;if(!u.d)appliquer(d,1)}
+      d.position.y=0}
     // Noms : apparaissent en fondu (0,6 s), et suivent la hauteur de leur case.
     P.etiq.forEach(m=>{const t=m.userData.t,o=t?ease((now-t-200)/600):0;m.visible=o>0;m.material.opacity=o;if(t&&o<1)actif=true;
-      const d=P.dalles[m.userData.i];m.position.y=P.top+.004+Math.max(0,d?d.position.y:0)});
+      m.position.y=P.top+.004});
     // Liseré : tracé en 1,8 s depuis l'avant, pendant l'allumage.
     const tr=!enAllumage?1:!P.ts?0:ease((now-P.ts)/TRACE);if(tr<1&&P.ts)actif=true;
     P.neons.forEach(m=>{const n=m.geometry.index.count;m.geometry.setDrawRange(0,tr>=1?n:Math.floor(n*tr/48)*48)});
@@ -309,7 +331,7 @@ export function monter(S3){
   document.fonts&&document.fonts.ready.then(()=>{if(P)P.sig='';plus()});
   S3.rendre=rendre;
   S3.plateau={recopier,vers:()=>P&&visible?vers(vueVoulue()):0,
-    etat:()=>({niv,tamis,vue:P&&P.vue,glisse:!!anc,trace:P&&P.neons?Math.min(1,P.neons[0].geometry.drawRange.count/P.neons[0].geometry.index.count):0,logo:logoMat.opacity}),focus:()=>P&&P.focus.visible?P.focus.position.clone():null,dalles:()=>P?P.dalles:[],etiquettes:()=>P?P.etiq:new Map(),lignes:()=>P?P.lignes:[],camera:cam,visible:()=>visible};
+    etat:()=>({niv,tamis,vue:P&&P.vue,glisse:!!anc,trace:P&&P.neons?Math.min(1,P.neons[0].geometry.drawRange.count/P.neons[0].geometry.index.count):0,logo:logoMat.opacity}),focus:()=>P&&P.focusI!=null?P.pos(P.focusI):null,dalles:()=>P?P.dalles:[],etiquettes:()=>P?P.etiq:new Map(),lignes:()=>P?P.traits:[],camera:cam,visible:()=>visible};
   majVisible();
 }
 // Générateur pseudo-aléatoire stable (étoiles identiques d'une partie à l'autre).
