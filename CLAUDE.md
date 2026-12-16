@@ -47,7 +47,7 @@ Jeu web de salon inspiré de The Floor : duels de catégories sur une grille de 
 - TV Samsung : mode allégé automatique (`LITE` ; `?lite=1` en secours, mémorisé).
 
 ## Points ouverts
-- **v2 Three.js** : pas encore d'epic ni de story. À trancher : écrans passés en 3D, chargement de Three.js sans étape de build (site statique), tenue sur la TV Samsung et en mode allégé, coût en usage Claude.
+- **Epic E14, v2 en 3D** (`plans/epic-14-v2-3d.md`, `docs/stories/README.md`) : en 3D l'intro, le plateau (allumage, tirage, capture, retour sur le sol) et la transition plateau → duel ; le duel reste en 2D pour l'instant. Sans WebGL, en mode allégé ou avec `prefers-reduced-motion` : rendu v1 à l'identique. Prochaine story : 14.1 (socle).
 - **À tester en vrai** (`docs/test-reel.md`) : liaison sur le même wifi après la story 2.11 (A4.5) ; sur la TV : intro, son bloqué et bruitages, transitions, nouveaux types (A1.x, A3.x) ; en soirée : aide à l'animation, spécialistes en 4×4, ton des répliques Pro, des textes et des répliques anglais, niveaux anglais.
 - **Epic E13** (`plans/epic-13-edition-anglaise.md`) : 13.8 (animateur en anglais, répliques adaptées, dans la langue de l'écran même sur une régie en français) et 13.9 (nom anglais « On the Tiles » : logo `assets/intro/logo-en.webp`, titre de la page, répliques) faites : **epic terminé**. Test avec la famille anglaise abandonné.
 - **Epic E11** : 11.1 (test du wifi du bureau, Ced) pas faite.
