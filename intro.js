@@ -43,7 +43,8 @@
   if(location.hash.startsWith('#arbitre')){window.SLC_INTRO_DONE=true;return}
   const root=document.documentElement,me=document.currentScript;
   const base=(me&&me.src?me.src.replace(/[^/]*$/,''):'');
-  const src=n=>(window.SLC_INTRO_ASSETS&&window.SLC_INTRO_ASSETS[n])||base+'assets/intro/'+n;
+  const VQ=((me&&me.src&&me.src.match(/\?v=[^#]*/))||[''])[0]; // version d'intro.js, reprise par intro.css et les calques (cache de la TV)
+  const src=n=>(window.SLC_INTRO_ASSETS&&window.SLC_INTRO_ASSETS[n])||base+'assets/intro/'+n+VQ;
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   const DUR=reduce?3000:20000;
 
@@ -52,7 +53,7 @@
   hide.textContent='html.slci-on body>main{visibility:hidden}.slci:not(.slci-ready)>*{visibility:hidden}.slci{position:fixed;inset:0;z-index:1000;background:#03040E}';
   let cssReady=Promise.resolve();
   if(!window.SLC_INTRO_CSS_INLINE){
-    const l=document.createElement('link');l.rel='stylesheet';l.href=base+'intro.css'+((me&&me.src.match(/\?v=[^#]*/))||[''])[0]; // même version qu'intro.js (cache de la TV)
+    const l=document.createElement('link');l.rel='stylesheet';l.href=base+'intro.css'+VQ; // même version qu'intro.js (cache de la TV)
     cssReady=new Promise((ok,ko)=>{l.onload=ok;l.onerror=ko});
     document.head.appendChild(l);
   }

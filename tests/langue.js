@@ -32,9 +32,9 @@ lancer('langue',async env=>{
   // Logo et titre (story 13.9) : selon la langue du contenu, sur l'écran et sur la régie ; image bien chargée.
   const logos=p=>p.evaluate(async()=>{const im=[...document.querySelectorAll('img[data-logo]')];
     const h=document.querySelector('#home .hlogo img,#arbitre .rlogo');if(h&&h.offsetParent&&!h.complete)await new Promise(r=>h.addEventListener('load',r,{once:true}));
-    return{src:[...new Set(im.map(i=>i.getAttribute('src')))].join(),n:im.length,titre:document.title,ok:!h||!h.offsetParent||h.naturalWidth===1000}});
+    return{v:document.querySelector('meta[name="slc-version"]').content,src:[...new Set(im.map(i=>i.getAttribute('src')))].join(),n:im.length,titre:document.title,ok:!h||!h.offsetParent||h.naturalWidth===1000}});
   const logoAttendu=async(p,l,quoi)=>{const g=await logos(p),f=l==='en'?'logo-en.webp':'logo.webp',t=l==='en'?'On the Tiles':'Sur le carreau';
-    attendu(g.n===5&&g.src==='assets/intro/'+f&&g.titre===t&&g.ok,quoi+' : logo ou titre '+JSON.stringify(g))};
+    attendu(g.n===5&&g.src==='assets/intro/'+f+'?v='+g.v&&g.titre===t&&g.ok,quoi+' : logo ou titre '+JSON.stringify(g))};
 
   etape('français par défaut');
   await logoAttendu(jeu,'fr','écran en français');await logoAttendu(regie,'fr','régie en français');
@@ -55,7 +55,7 @@ lancer('langue',async env=>{
   const pi=await env.page('intro');await pi.goto(env.url+'index.html?mode=funky&lang=en');
   const li=await pi.evaluate(async()=>{SLC_INTRO.start();await new Promise(r=>setTimeout(r,300));const l=document.querySelector('.slci-logo');const s=l&&l.getAttribute('src');SLC_INTRO.stop();SLC_INTRO.setMode('serieux');return s});
   await pi.close();
-  attendu(/logo-en\.webp/.test(li||''),'Logo de l’intro en anglais : '+li);
+  attendu(/logo-en\.webp\?v=\d/.test(li||''),'Logo de l’intro en anglais, avec sa version : '+li);
   attendu(await jeu.evaluate(()=>localStorage.getItem('slc-langue'))==='en','slc-langue non retenu');
   attendu(await jeu.evaluate(()=>document.querySelector('#home [data-pk="pro"]').disabled&&!document.querySelector('#home [data-pkmsg]').hidden&&/Pro/.test(document.querySelector('#home [data-pkmsg]').textContent)),'Pro pas grisé en anglais');
   attendu(await jeu.evaluate(()=>!packChoisir('pro')&&PACK==='famille'),'Pro accepté en anglais');

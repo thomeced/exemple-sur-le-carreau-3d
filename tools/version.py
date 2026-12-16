@@ -3,9 +3,11 @@
 
 La version est définie une seule fois : la balise <meta name="slc-version"> d'index.html.
 Ce script la recopie partout où elle sert, pour que la TV recharge les fichiers après une mise à jour :
-  - « ?v=<version> » sur chaque fichier CSS et JS local d'index.html, editeur.html et credits.html ;
+  - « ?v=<version> » sur chaque fichier CSS, JS et image WebP locale d'index.html, editeur.html et credits.html
+    (les logos : un logo remplacé sous le même nom doit être rechargé) ;
   - le texte « Version … » en pied de l'accueil (#hver).
-(intro.css, chargé par intro.js, reprend tout seul la version d'intro.js.)
+(intro.css et les calques de l'intro, chargés par intro.js, reprennent tout seuls la version d'intro.js ; le logo
+changé selon la langue par js/accueil.js reprend celle de la balise <meta>.)
 
 Usage, depuis la racine du dépôt :
   python3 tools/version.py             nouvelle version : date du jour + lettre (2026-11-27a, puis 2026-11-27b…)
@@ -18,8 +20,8 @@ import datetime, os, re, sys
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = ['index.html', 'editeur.html', 'credits.html']
 META = re.compile(r'<meta name="slc-version" content="([^"]*)">')
-# Fichiers locaux .js ou .css (pas les adresses http…), avec ou sans ?v= déjà présent.
-FICHIER = re.compile(r'((?:src|href)=")(?![a-z]+:)([^"?#]+\.(?:js|css))(?:\?v=[^"]*)?(")')
+# Fichiers locaux .js, .css ou .webp (pas les adresses http…), avec ou sans ?v= déjà présent.
+FICHIER = re.compile(r'((?:src|href)=")(?![a-z]+:)([^"?#]+\.(?:js|css|webp))(?:\?v=[^"]*)?(")')
 PIED = re.compile(r'(<p id="hver"[^>]*>Version )([^<]*)(</p>)')
 
 
