@@ -449,45 +449,55 @@ html.lite .dcdn.pop{animation:none}
 #win .wl{display:block}
 /* Fin du duel épurée (Ced, 28/11) : le bilan (#res) reste pour les lecteurs d'écran ; « Retour à la grille » / « Nouvelle partie » est sur le téléphone. */
 #game #again{display:none}
-/* Bandeau : chronos (nom et « trouvés » en haut, chrono en dessous), onglet de la catégorie, zone de réponse. */
-.dband{width:100%;max-width:1700px;display:flex;align-items:flex-end;gap:clamp(8px,.73vw,14px);flex:0 0 auto}
-#game .side{flex:0 0 clamp(150px,20.8vw,400px);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n n" "t t";padding:0;border:0;background:none;box-shadow:none;border-radius:0;text-align:center;align-self:auto}
-#game .nm,#game .sc{display:flex;align-items:center;height:clamp(36px,3.23vw,62px);background:#26326E;color:#B9C4F2;font:800 clamp(1rem,1.875vw,2.25rem)/1 var(--disp);white-space:nowrap}
-#game .nm{grid-area:n;justify-content:center;max-width:none;overflow:hidden;text-overflow:ellipsis;letter-spacing:.06em;text-transform:uppercase;padding:0 .4em;border-radius:12px 12px 0 0}
+/* Bandeau « Fusion 1 » (story 14.7, maquette choisie par Ced le 16/12) : six blocs de verre séparés aux coins arrondis,
+   sur deux étages. En haut : nom, catégorie (filet doré), nom ; en bas : chrono, réponse, chrono. Le joueur qui a la main
+   est en violet (nom et chrono). Pas de cadre ni de lueur de couleur autour de la zone de réponse. Même bandeau avec ou
+   sans 3D ; en mode allégé, verre sans flou (fond plein). Tailles en vw calées sur une maquette de 1600 px. */
+.dband{--bv:linear-gradient(rgba(20,30,88,.8),rgba(6,10,40,.9));--bm:linear-gradient(rgba(122,63,216,.9),rgba(62,24,140,.94));--bo:0 .9vw 2.2vw rgba(0,0,0,.45);--bh:inset 0 1px 0 rgba(255,255,255,.14);
+  --bnx:10.2vw;width:min(100%,92vw);display:grid;grid-template-columns:clamp(110px,16.25vw,330px) var(--bnx) minmax(0,1fr) var(--bnx) clamp(110px,16.25vw,330px);grid-template-rows:clamp(36px,3.25vw,66px) clamp(70px,7vw,140px);gap:clamp(6px,.625vw,12px);flex:0 0 auto;margin-bottom:clamp(8px,1.6vw,40px)}
+#game .side,.dmid{display:contents}
+/* Noms plus larges que les chronos (Ced, 17/12 : prénoms composés) : chaque nom prend la colonne du chrono plus une colonne
+   de --bnx (2/3 de plus) ; la zone de réponse s'étend sous les noms jusqu'aux chronos. */
+#s0 .nm{grid-area:1/1/2/3}#s0 .tm{grid-area:2/1}#s1 .nm{grid-area:1/4/2/6}#s1 .tm{grid-area:2/5}
+.dtab{grid-area:1/3}.dans{grid-area:2/2/3/5}
+#game .nm,#game .tm,.dtab,.dans{position:relative;margin:0;min-width:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:0;background:var(--bv);box-shadow:var(--bo),var(--bh);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#B9C6F5;text-align:center}
+#game .nm,.dtab{border-radius:clamp(8px,.875vw,16px);padding:0 .8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+#game .nm{display:block;line-height:clamp(36px,3.25vw,66px);max-width:none;font:700 clamp(1rem,1.5vw,2.2rem)/clamp(36px,3.25vw,66px) var(--disp);letter-spacing:.18em}
+.dtab{display:block;font:700 clamp(1rem,1.6vw,2.4rem)/clamp(36px,3.25vw,66px) var(--disp);letter-spacing:.12em;color:#F2C44E}
+.dtab::before{content:"";position:absolute;left:8%;right:8%;top:0;height:2px;background:linear-gradient(90deg,rgba(242,196,78,0),#F2C44E 25%,#F2C44E 75%,rgba(242,196,78,0))}
+.dtab:empty{visibility:hidden}
 /* « N trouvés » retiré de l'écran (Ced, 28/11) : #sc0 et #sc1 restent dans le code (scores envoyés à la régie). */
 #game .sc{display:none}
-#game .tm{grid-area:t;margin:0;height:clamp(80px,7.8vw,150px);display:flex;align-items:center;justify-content:center;box-sizing:border-box;background:#050A2C;border:4px solid #26326E;border-top:0;border-radius:0 0 12px 12px;font:800 clamp(3rem,6.67vw,8rem)/1 var(--disp);color:rgba(244,246,255,.45);opacity:1}
-#game .side.on .nm,#game .side.on .sc{background:var(--c);color:#101B4D}
-#game .side.on .tm{border-color:var(--c);color:var(--c);background:#071340;box-shadow:0 0 2.6vw var(--c55)}
+#game .tm{border-radius:clamp(10px,1vw,18px);font:800 clamp(2.6rem,4.625vw,6.6rem)/1 var(--disp);color:#DCE4FF;font-variant-numeric:tabular-nums;opacity:1}
+/* Le joueur qui a la main : nom et chrono en violet. */
+#game .side.on .nm,#game .side.on .tm{background:var(--bm);color:#fff;box-shadow:0 0 1.75vw rgba(167,123,255,.45),var(--bo),inset 0 1px 0 rgba(255,255,255,.22)}
 #game .side.low .tm{color:var(--ko)}
-#game.ph-wait .side.on .nm,#game.ph-wait .side.on .sc{background:#26326E;color:#B9C4F2}
-#game.ph-wait .side.on .tm{border-color:#26326E;color:rgba(244,246,255,.45);background:#050A2C;box-shadow:none}
-/* Fin du duel : le chrono du vainqueur reste allumé, celui du perdant (qui avait la main à 0 s) s'estompe. */
-#game.ph-end .side.on{opacity:.5}
-#game.ph-end .side.on .nm,#game.ph-end .side.on .sc{background:#26326E;color:#B9C4F2}
-#game.ph-end .side.on .tm{border-color:#26326E;background:#050A2C;box-shadow:none}
-#game.ph-end .side:not(.on) .nm,#game.ph-end .side:not(.on) .sc{background:var(--c);color:#101B4D}
-#game.ph-end .side:not(.on) .tm{border-color:var(--c);color:var(--c);background:#071340}
-html.lite #game .side.on .tm{box-shadow:none}
-.dmid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;gap:clamp(12px,1.1vw,22px)}
-.dtab{margin:0;min-width:min(100%,29vw);max-width:100%;box-sizing:border-box;padding:0 1.2em;height:clamp(36px,3.23vw,62px);display:flex;align-items:center;justify-content:center;background:#7A3FD8;border-radius:12px;font:700 clamp(1rem,1.875vw,2.25rem)/1 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dans{position:relative;align-self:stretch;height:clamp(70px,7.4vw,142px);display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 1em;border-radius:12px;background:#0B1550;border:3px solid #3A2A8A;transition:background-color .2s}
+#game .side.on.low .tm{color:#FFB3AA}
+#game.ph-wait .side.on .nm,#game.ph-wait .side.on .tm{background:var(--bv);color:#B9C6F5;box-shadow:var(--bo),var(--bh)}
+#game.ph-wait .side.on .tm{color:#DCE4FF}
+/* Fin du duel : le vainqueur passe en violet, le perdant (qui avait la main à 0 s) s'estompe. */
+#game.ph-end .side.on .nm,#game.ph-end .side.on .tm{background:var(--bv);color:#B9C6F5;box-shadow:var(--bo),var(--bh);opacity:.5}
+#game.ph-end .side:not(.on) .nm,#game.ph-end .side:not(.on) .tm{background:var(--bm);color:#fff;box-shadow:0 0 1.75vw rgba(167,123,255,.45),var(--bo),inset 0 1px 0 rgba(255,255,255,.22)}
+/* Zone de réponse : discrète pendant le jeu ; verte (bonne réponse), rouge (« Passé ») ou violette (fin), sans lueur. */
+.dans{border-radius:clamp(10px,1vw,18px);padding:0 1em;transition:background .2s}
 /* overflow:hidden coupe au bord de la marge intérieure : avec Poppins, le bas des g, p, y dépasse d'une ligne de 1,05 ;
    la marge de .15em en haut et en bas leur laisse la place (sans changer le nombre de lignes affichées). */
-.dtxt{font:700 clamp(1.1rem,2.1vw,2.6rem)/1.05 var(--disp);color:#B9C4F2;text-align:center;overflow:hidden;max-height:2.1em;padding:.15em 0}
+.dtxt{font:700 clamp(1.1rem,2.1vw,2.6rem)/1.05 var(--disp);color:#B9C6F5;text-align:center;overflow:hidden;max-height:2.1em;padding:.15em 0}
 .dans.run .dtxt{font-size:clamp(1rem,1.67vw,2rem);font-weight:600;color:#8E9BD6}
-.dans.good,.dans.pass,.dans.end{border-color:transparent}
-.dans.good .dtxt,.dans.pass .dtxt,.dans.end .dtxt{font-size:clamp(1.4rem,3.75vw,4.5rem);font-weight:800;color:#fff}
-.dans.good{background:linear-gradient(#22C17A,#14965C);box-shadow:0 0 2.6vw rgba(61,220,151,.55)}
-.dans.pass{background:linear-gradient(#FF7A6B,#D9483B);box-shadow:0 0 2.6vw rgba(255,107,107,.5)}
-.dans.end{background:linear-gradient(#9B5CFF,#6A2FD0);box-shadow:0 0 2.6vw rgba(162,77,255,.55)}
-html.lite .dans{box-shadow:none}
+.dans.good .dtxt,.dans.pass .dtxt,.dans.end .dtxt{font-size:clamp(1.4rem,3.375vw,4.4rem);font-weight:700;color:#fff}
+.dans.good{background:linear-gradient(rgba(34,193,122,.9),rgba(16,128,78,.94))}
+.dans.pass{background:linear-gradient(rgba(240,104,90,.9),rgba(176,52,42,.94))}
+.dans.end{background:var(--bm)}
+html.lite .dband{--bv:linear-gradient(#141E58,#060A28);--bm:linear-gradient(#7A3FD8,#3E188C);--bo:0 0 0 transparent}
+html.lite #game .nm,html.lite #game .tm,html.lite .dtab,html.lite .dans{-webkit-backdrop-filter:none;backdrop-filter:none}
+html.lite #game .side.on .nm,html.lite #game .side.on .tm,html.lite #game.ph-end .side:not(.on) .nm,html.lite #game.ph-end .side:not(.on) .tm{box-shadow:var(--bh)}
+html.lite .dans.good{background:#16A066}html.lite .dans.pass{background:#D9483B}
 @media(prefers-reduced-motion:reduce){.dans{transition:none}}
 #game .answer,#game #pass{width:min(100%,600px)}
 @media(max-width:700px){
-  .dband{flex-wrap:wrap;justify-content:center}
-  .dmid{order:-1;flex-basis:100%}
-  #game .side{flex:1 1 40%}
+  .dband{width:100%;--bnx:0px;grid-template-columns:minmax(0,1fr) 0 minmax(0,1.4fr) 0 minmax(0,1fr);column-gap:0}
+  #s0 .nm,#s0 .tm{margin-right:6px}#s1 .nm,#s1 .tm{margin-left:6px}
+  #game .nm,.dtab{letter-spacing:.06em;padding:0 .4em}
 }
 
 /* ---------- Plateau en perspective (story 5.3, docs/ux.md §5.4) ----------
