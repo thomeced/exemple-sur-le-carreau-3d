@@ -162,6 +162,7 @@ lancer('pack',async env=>{
   await regie.waitForFunction(()=>packLibre()&&[...document.querySelectorAll('#setup [data-pk]')].every(b=>!b.disabled));
   await jeu.waitForSelector('#home:not([hidden])');
   attendu(await jeu.evaluate(()=>packLibre()&&!document.querySelector('#home [data-pk]').disabled),'Bascule de l’écran toujours grisée après la partie');
+  await jeu.click('#hmore'); // écran noir (story 15.1) : la bascule est dans « Autres options »
   await jeu.click('#home [data-pk="famille"]');
   await regie.waitForFunction(()=>PACK==='famille'&&PICK.every(k=>!k.startsWith('pro_')));
   attendu(await jeu.evaluate(()=>localStorage.getItem('slc-pack'))==='famille'&&await regie.isHidden('.rpk'),'Retour en Famille');

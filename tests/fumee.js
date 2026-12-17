@@ -4,7 +4,7 @@
 
    Déroulé : écran du jeu sur index.html?mode=serieux (1440×900), régie dans un 2e onglet (#arbitre=CODE, liaison
    BroadcastChannel). La régie est nécessaire : sans elle, « Démarrer le duel » reste bloqué sur l'écran du jeu.
-   Sur l'écran : « Configurer sur cet écran », grille 2×2, nouveau tirage de 4 catégories, « Commencer la partie ».
+   Sur l'écran : « Autres options », « Configurer sur cet écran », grille 2×2, nouveau tirage de 4 catégories, « Commencer la partie ».
    Chaque duel : un adversaire, « Lancer le duel », « Démarrer le duel », une « Bonne réponse » et un « Passé »
    envoyés par la régie, puis on avance l'horloge simulée (commune aux deux onglets) jusqu'à ce qu'un chrono tombe à 0.
    Le test échoue à la moindre erreur JavaScript ou console.error, dans l'un ou l'autre onglet. */
@@ -24,6 +24,7 @@ lancer('fumee',async env=>{
   const {jeu,regie}=await ouvrirEcranEtRegie(env);
 
   // Configuration sur l'écran du jeu.
+  await jeu.click('#hmore'); // écran noir (story 15.1) : « Configurer sur cet écran » est dans « Autres options »
   await jeu.click('#hlocal');
   await jeu.waitForSelector('#setup:not([hidden])');
   await jeu.selectOption('#gmode','grid');

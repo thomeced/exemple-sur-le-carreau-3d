@@ -3,7 +3,6 @@ let LINKP=null,LINK=null,LCODE='',lastHi=0,LSTAT=null;
 const onmsg=(topic,d)=>{
   if(topic==='hi'){
     const was=arbOn();lastHi=Date.now();if(S)S.imgK=null;
-    aideModeRegie(d.mode);
     homeArb();pairTick();
     if(!was)gsSend(true);
     push();
@@ -66,9 +65,9 @@ function qrInto(box,u){
 const HOWTXT=u=>u?T('pair.comment.qr')
   :T('pair.comment');
 function pairRender(){
-  $('pcode').textContent=LCODE||'…';$('hcode').textContent=LCODE||'…';
+  $('pcode').textContent=LCODE||'…';$('hcode').textContent=$('hncode').textContent=LCODE||'…';
   const u=LCODE&&window.SLC_QR&&pairURL();
-  qrInto($('pqr'),u);qrInto($('hqr'),u);
+  qrInto($('pqr'),u);qrInto($('hqr'),u);qrInto($('hnqr'),u);
   $('phow').textContent=$('hhow').textContent=HOWTXT(u);
   pairTick();
 }
@@ -125,7 +124,7 @@ function avecIntro(go){
   const I=window.SLC_INTRO;
   if(!I||I.started||window.SLC_INTRO_DONE)return go();
   const me=LANCE={go};
-  aideCartesStop();
+  repliquesStop();
   if(HOMEST==='prep')HOMEST='launch';
   homeRender();
   document.addEventListener('slc:intro-end',()=>{
@@ -139,8 +138,20 @@ function lanceStop(){LANCE=null;if(HOMEST==='launch')HOMEST='prep';if(window.SLC
 // Le téléphone vient de se connecter : attente de la configuration (l'intro attend le lancement de la partie).
 function homeArb(){
   if(isArb||HOMEST!=='home'||$('home').hidden)return;
+  if(HOPTS)homeOptions(false,true);
   HOMEST='prep';homeRender();
 }
+/* Écrans noirs (story 15.1) : QR code seul, puis préparation avec les répliques (js/aide.js). « Autres options »
+   (sur les deux écrans noirs, pas pendant l'intro) ouvre l'ancien accueil (HOPTS, classe opts) ; « ← Retour » le
+   referme ; la connexion du téléphone et le retour après une partie le referment aussi. Le focus passe au bouton qui
+   fait le chemin inverse (télécommande). */
+let HOPTS=false;
+function homeOptions(on,sansFocus){
+  HOPTS=!!on&&HOMEST!=='launch';homeRender();
+  if(!sansFocus)$(HOPTS?'hretour':'hmore').focus();
+}
+$('hmore').onclick=()=>homeOptions(true);
+$('hretour').onclick=()=>homeOptions(false);
 function homeRender(){
   if(isArb)return;
   const on=arbOn(),prep=HOMEST!=='home';
@@ -154,8 +165,13 @@ function homeRender(){
   $('hph2').textContent=HOMEST==='launch'?T('accueil.lancement'):T('accueil.prep');
   setSteps($('hsteps'),prep&&on?1:0);
   packRender();
-  // Cartes « Comment jouer » (js/aide.js) : seulement pendant la préparation sur le téléphone, régie connectée.
-  if(!$('home').hidden&&HOMEST==='prep'&&on)aideCartes(AIDE_MODE);else if(AIDE.mode)aideCartesStop();
+  // Écrans noirs (story 15.1) : QR code tant que le téléphone n'est pas là (ou s'il s'est déconnecté), sinon préparation.
+  if(HOPTS&&HOMEST==='launch')HOPTS=false;
+  $('home').classList.toggle('opts',HOPTS);
+  const qr=!prep||!on;$('hnqrv').hidden=!qr;$('hnprep').hidden=qr;$('hmore').hidden=HOMEST==='launch';
+  $('hnpt').textContent=HOMEST==='launch'?T('accueil.lancement'):T('attente.prep');
+  // Répliques (js/aide.js) : seulement pendant la préparation sur le téléphone, régie connectée.
+  if(!$('home').hidden&&!HOPTS&&HOMEST==='prep'&&on)repliques();else if(REPL.on)repliquesStop();
 }
 // Étape de l'écran du jeu, envoyée à la régie : home, launch, prep, local (configuration sur l'écran), play, over.
 function gphase(){
@@ -241,7 +257,7 @@ function toPrep(){
   if(G){clearTimeout(G.drawT);G.draw=false}
   gallumageStop();
   if(gAnimT){cancelAnimationFrame(gAnimT);gAnimT=null}
-  S=null;G=null;ORIGIN='phone';HOMEST='prep';
+  S=null;G=null;ORIGIN='phone';HOMEST='prep';HOPTS=false;
   try{sessionStorage.removeItem('slc-vue')}catch(e){}
   if(!$('pair').hidden)$('pair').hidden=true;
   show('home');pairTick();gsSend(true);
@@ -267,7 +283,7 @@ function attach(me){
 }
 function startDuel(o){
   if(S){clearInterval(S.h);clearInterval(S.cd)}
-  aideCartesStop();
+  repliquesStop();
   const bo=o.bonus||[0,0];
   S={names:o.names,t:[o.T+bo[0],o.T+bo[1]],goldUse:o.goldUse||[],gold:o.gold||'',turn:Math.random()<.5?0:1,sc:[0,0],src:o.src,cat:o.cat,type:TYPES[o.type]?o.type:'emoji',consigne:o.consigne||'',affichage:o.affichage||'',disp:'',imgK:null,imgN:0,pid:o.pid||null,pool:null,lvl:1,last:performance.now(),lock:false,over:false,started:false,counting:false,count:0,oral:o.oral,n:0,joues:0};
   fill();card();render();show('game');$('msg').textContent='';$('dcat').textContent=o.cat;bandFit(); // la catégorie seule, sans son type (Ced, 28/11)
@@ -391,7 +407,7 @@ function langueUI(){
   document.documentElement.lang=LANG;
   textesAppliquer();logosMaj();
   if(!isArb){
-    pairRender();if(typeof aideCartesStop==='function'&&AIDE.mode)aideCartesStop();homeRender();
+    pairRender();if(typeof repliquesStop==='function'&&REPL.on)repliquesStop();homeRender();
     if(typeof gmodeRender==='function')gmodeRender();
   }else if(typeof arbLangueUI==='function')arbLangueUI();
   packRender();modeRender();

@@ -18,7 +18,7 @@
    Le test échoue à la moindre erreur JavaScript ou console.error. */
 const {lancer,pause,etape}=require('./serveur.js');
 const attendu=(ok,msg)=>{if(!ok)throw new Error(msg)};
-const code=p=>p.waitForSelector('#hcode:text-matches("^[A-Z0-9]{4}$")').then(()=>p.textContent('#hcode'));
+const code=p=>p.waitForSelector('#hncode:text-matches("^[A-Z0-9]{4}$")').then(()=>p.textContent('#hcode'));
 
 const imiter=()=>{
   let a=false;

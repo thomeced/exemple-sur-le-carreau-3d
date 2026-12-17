@@ -166,9 +166,6 @@ html.lite .gsn{text-shadow:none}
 .gsfl{fill:#fff;opacity:0;pointer-events:none}
 .gsfl.on{animation:gsfl 500ms ease-out}
 @keyframes gsfl{from{opacity:var(--a,.8)}to{opacity:0}}
-.gmid{position:fixed;left:50%;top:50%;width:min(34.4vw,656px);height:auto;translate:-50% -50%;z-index:61;opacity:0;transform:scale(.85);transition:opacity 1s,transform 1.2s cubic-bezier(.2,.7,.2,1);pointer-events:none}
-.gmid.on{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.gmid{transform:none;transition:opacity .3s}}
 /* Retour au plateau (story 7.2, docs/ux.md §6.2) : barre dorée de 4 s sous « NOM remporte le duel ! », puis le duel,
    figé en position fixe (dsort), plonge vers le plateau. */
 .dprog{position:absolute;left:0;right:0;bottom:0;height:10px;background:#F2C44E;transform-origin:0 50%;transform:scaleX(1);pointer-events:none}
@@ -271,17 +268,9 @@ html.slc-debug #hlnk{display:block}
 .hphead{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px clamp(14px,1.46vw,28px)}
 .hphead h2{margin:0;font:700 clamp(1.2rem,2.1vw,2.6rem)/1.2 var(--disp)}
 .hphead .hpill{align-self:center}
-.hcards{width:min(100%,66.7vw,1280px);box-sizing:border-box;padding:clamp(16px,2.3vw,44px) clamp(16px,4.2vw,80px) clamp(14px,1.9vw,36px);text-align:center}
-.hcsur{margin:0 0 4px;font:700 clamp(.8rem,1.46vw,1.75rem)/1 var(--disp);letter-spacing:.12em;text-transform:uppercase;color:#B9C8FF}
-.hcard{transition:opacity .45s ease}
-.hcard.out{opacity:0}
-.hcpic svg{display:block;width:auto;height:clamp(64px,12vh,150px);margin:2px auto 6px;max-width:100%}
-.hct{font:700 clamp(1.6rem,3.95vw,4.8rem)/1.05 var(--disp);margin:0 0 10px;color:var(--p1)}
-.hcp{font:600 clamp(1.15rem,2.5vw,3rem)/1.25 var(--disp);margin:0 auto;max-width:24em;min-height:2.5em}
 .hcdots{display:flex;justify-content:center;gap:clamp(8px,.83vw,16px);list-style:none;margin:clamp(10px,1.15vw,22px) 0 0;padding:0}
 .hcdots li{width:clamp(14px,1.15vw,22px);height:clamp(6px,.52vw,10px);border-radius:5px;background:rgba(255,255,255,.35)}
 .hcdots li.on{width:clamp(28px,2.5vw,48px);background:var(--p1)}
-@media(prefers-reduced-motion:reduce){.hcard{transition:none}}
 .hwait{animation:hwait 1.6s ease-in-out infinite alternate}
 @keyframes hwait{to{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.hwait{animation:none}}
@@ -297,6 +286,29 @@ html.slc-debug #hlnk{display:block}
 .hlinks a:hover,.hlinks button.lnk:hover{border-color:rgba(255,255,255,.7)}
 /* Focus très visible (télécommande) sur tout ce qui se clique dans l'accueil. */
 #home a:focus-visible,#home button:focus-visible{outline:clamp(3px,.31vw,6px) solid var(--p1);outline-offset:clamp(3px,.31vw,6px)}
+/* ---------- Écrans d'attente sur fond noir (story 15.1, maquette du 17/12/2026) ----------
+   Par-dessus le ciel et le sol (et la scène 3D) ; l'ancien accueil reste dessous, affiché seulement avec #home.opts
+   (« Autres options »). Tailles en vw, calées sur une TV 1920 px. */
+.hnoir{position:fixed;inset:0;z-index:40;background:#000;color:#f2f2f2;font-family:var(--disp)}
+#home.opts .hnoir,#home:not(.opts)>:not(.hnoir){display:none}
+.hnqrv[hidden],.hnprep[hidden],.hmore[hidden]{display:none}
+.hnqrv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(2.4vw,4.4vh);padding-bottom:8vh;box-sizing:border-box}
+.hnqr{width:clamp(150px,23vw,44vh);aspect-ratio:1;box-sizing:border-box;background:#fff;padding:min(1.4vw,2.7vh);border-radius:min(.6vw,1.1vh)}
+.hnqr svg{display:block;width:100%;height:100%}
+.hnqr:empty{display:none}
+.hncode{margin:0;color:#6b6b6b;font:600 clamp(14px,1.5vw,30px)/1 var(--disp);letter-spacing:.5em;padding-left:.5em}
+.hmore{position:absolute;right:2.4vw;bottom:2.2vw;margin:0;padding:.4em .7em;border:0;border-radius:.3em;background:none;box-shadow:none;color:#4a4a4a;font:400 clamp(14px,1.5vw,30px)/1.2 var(--disp)}
+.hmore:hover{color:#999}
+#home{position:relative}
+.hback{position:absolute;left:0;top:clamp(80px,7.3vw,140px)}
+#home .hmore:focus-visible{color:#ddd}
+.hnpt{position:absolute;left:0;right:0;bottom:9%;margin:0;text-align:center;color:#cfcfcf;font:600 clamp(16px,1.7vw,34px)/1.2 var(--disp);animation:hnpulse 2.6s ease-in-out infinite}
+@keyframes hnpulse{0%,100%{opacity:.25}50%{opacity:1}}
+.hnq{position:absolute;left:12%;right:12%;top:50%;transform:translateY(-55%);text-align:center;transition:opacity 1.2s ease}
+.hnq.out{opacity:0}
+.hnqt{margin:0;color:#fff;font:800 clamp(28px,3.6vw,72px)/1.15 var(--disp)}
+.hnqw{margin:min(1.6vw,3vh) 0 0;color:#F2C44E;font:600 clamp(14px,1.5vw,30px)/1.2 var(--disp)}
+@media(prefers-reduced-motion:reduce){.hnpt{animation:none}.hnq{transition:none}}
 /* Bascule à deux choix (lancement Funky ou Sérieux) : accueil, formulaire de départ et régie. */
 .seg{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:rgba(3,4,14,.75);border:2px solid rgba(255,255,255,.3)}
 .seg button{border:0;border-radius:999px;background:transparent;color:var(--ink);box-shadow:none;padding:.55em 1.1em;font:700 1rem/1.1 var(--disp);min-height:44px}

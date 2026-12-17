@@ -179,6 +179,13 @@ Choix de Ced du 16 décembre 2026 (plan `plans/epic-14-v2-3d.md` du projet claud
 | [14.8](14.8-intro-3d.md) | Intro « Allumage » en 3D : même mise en scène « Traversée », calée sur `generique.mp3` ; 20 candidats en photo sur un sol de 4 × 5, famille en caméo | 14.1 | Faite, en revue |
 | 14.9 | Test réel : ordinateur en HDMI sur la TV, et TV Samsung (repli v1) (Ced) | 14.6, 14.8 | Brouillon |
 
+## E15 Écrans d'attente sobres
+Test en famille de Ced (17 décembre 2026) : avant la partie, l'écran du jeu ne montre que le nécessaire, sur fond noir, comme l'écran de chargement d'un jeu vidéo. Plan `plans/epic-15-ecrans-attente.md` du projet claude.ai ; maquette validée le 17/12 : https://claude.ai/artifact/AaKgJSZ5xjsTuB2oEyFcq2. Chantier annexe, en parallèle de l'epic E14.
+
+| Story | Titre | Dépend de | Statut |
+|---|---|---|---|
+| [15.1](15.1-ecrans-noirs.md) | Accueil noir (QR code seul, « Autres options » vers l'ancien accueil) et préparation noire avec des répliques d'animateurs à la place des cartes « Comment jouer » ; plus de logo seul après « Nouvelle partie » | — | Faite, en revue |
+
 ## Ordre de passage
 0.1 → 0.2 → 0.3 → 1.1 → 1.2 → 1.3 → 1.4 → E2 → E3 (3.1 seule) → E4.
 Les stories 1.4 et 0.3 sont indépendantes et peuvent être glissées plus tôt.

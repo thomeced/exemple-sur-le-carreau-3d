@@ -218,7 +218,7 @@ function langueMet(l){
 // o = {size, names, keys} (size : valeur de #gsize, '2', '3', '4x3' ou '4', voir GTAILLES) : depuis l'écran de départ (gridFromForm) ou depuis la régie (cfg).
 function startGrid(o){
   if(S){clearInterval(S.h);clearInterval(S.cd)}
-  aideCartesStop();
+  repliquesStop();
   const d=gdim(o.size)||[2,2],size=d[0],rows=d[1],n=size*rows,names=o.names;
   // Spécialistes (story 9.1) : chacun reçoit sa catégorie sur sa case ; les autres catégories sont mélangées sur les autres.
   const spec=Array.isArray(o.spec)?o.spec:[],keys=shuffle(o.keys.filter(k=>!spec.includes(k)));

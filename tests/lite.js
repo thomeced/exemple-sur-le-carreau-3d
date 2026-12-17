@@ -106,7 +106,7 @@ lancer('lite',async env=>{
 
   etape('vague case par case (?lite=1)');
   const {jeu,regie}=await ouvrirEcranEtRegie(env,{params:'&lite=1'});
-  await jeu.click('#hlocal');
+  await jeu.click('#hmore');await jeu.click('#hlocal'); // « Autres options » (story 15.1)
   await jeu.selectOption('#gmode','grid');await jeu.selectOption('#gsize','2');await jeu.click('#pdraw');
   await jeu.click('#gosubmit');
   await jeu.waitForSelector('#grid:not([hidden])');

@@ -1,87 +1,86 @@
-/* Test de l'aide à la prise en main, sur un écran 1920×1080 : cartes « Comment jouer » (story 1.1)
-   et bandeau d'aide du plateau (story 1.2).
+/* Test de l'aide à la prise en main, sur un écran 1920×1080 : répliques d'attente de la préparation (story 15.1,
+   à la place des cartes « Comment jouer » de la story 1.1) et bandeau d'aide du plateau (story 1.2).
    Lancer depuis la racine du dépôt :   node tests/aide.js
    (Playwright vient de l'environnement ; rien à installer dans le dépôt. Voir tests/README.md.)
 
-   Vérifie : apparition des cartes pendant la préparation (5 en grille), tailles lisibles à 3 m (titre ≥ 56 px,
-   phrase ≥ 40 px), passage à la 2e carte après 6 s, 3 cartes quand la régie choisit le duel simple, disparition
-   au lancement de la partie sans minuterie restante, redémarrage propre après « Arrêter la partie » (une seule
-   minuterie), et en mouvement réduit : 9 s par carte, sans fondu.
+   Vérifie : une réplique dès l'ouverture de la préparation (guillemets français, nom de l'animateur), une nouvelle
+   après 7 s (fondu sortant à partir de 5,8 s), les 8 répliques passées avant qu'une ne revienne, et pas deux fois de
+   suite d'un tour à l'autre ; arrêt au lancement de la partie sans minuterie restante ; redémarrage propre après
+   « Arrêter la partie » (une seule minuterie) ; en mouvement réduit : ni fondu ni pulsation, changement à 7 s.
    Bandeau (grille 2×2 lancée par la régie) : un seul nœud aria-live, texte ≥ 32 px, phrases « choisit qui attaquer »,
    case d'or (état forcé : impossible à obtenir en 2×2), « gagne le duel », tirage au sort, « a conquis tout le sol ». */
 const {lancer,ouvrirEcranEtRegie,pause,etape,ouvrirDetails}=require('./serveur.js');
 
-// État visible des cartes sur l'écran du jeu.
-const cartes=page=>page.evaluate(()=>{
-  const c=document.getElementById('hcards'),dots=[...document.querySelectorAll('#hcdots li')];
-  return{visible:!c.hidden&&!document.getElementById('home').hidden,titre:document.getElementById('hct').textContent,
-    n:dots.length,active:dots.findIndex(d=>d.className==='on')};
-});
+// Réplique affichée sur l'écran noir de la préparation.
+const replique=page=>page.evaluate(()=>({visible:!document.getElementById('hnprep').hidden&&!document.getElementById('home').hidden,
+  txt:document.getElementById('hnqt').textContent,qui:document.getElementById('hnqw').textContent,out:document.getElementById('hnq').classList.contains('out')}));
 const attendu=(ok,msg)=>{if(!ok)throw new Error(msg)};
 /* Avance l'horloge simulée par pas de 0,5 s en laissant passer les messages entre onglets : d'un seul bond, l'écran
-   croirait la régie partie (plus de « hi » depuis 7 s) et arrêterait les cartes. */
+   croirait la régie partie (plus de « hi » depuis 7 s) et arrêterait les répliques. */
 async function avance(page,ms){for(let t=0;t<ms;t+=500){await page.clock.runFor(Math.min(500,ms-t));await pause(15)}}
 
 lancer('aide',async env=>{
   const {jeu,regie}=await ouvrirEcranEtRegie(env);
   regie.on('dialog',d=>d.accept()); // « Arrêter la partie en cours ? »
 
-  etape('apparition pendant la préparation');
-  await jeu.waitForFunction(()=>!document.getElementById('hcards').hidden);
-  let c=await cartes(jeu);
-  attendu(c.titre==='Le duel'&&c.n===5&&c.active===0,'Première carte inattendue : '+JSON.stringify(c));
+  etape('réplique dès l’ouverture de la préparation');
+  await jeu.waitForFunction(()=>!document.getElementById('hnprep').hidden&&!!document.getElementById('hnqt').textContent);
+  let r=await replique(jeu);
+  const L=await jeu.evaluate(()=>TB('attente.repliques'));
+  attendu(L.length===8&&r.visible&&!r.out&&L.some(q=>r.txt==='« '+q[0]+' »'&&r.qui===q[1]),'Première réplique inattendue : '+JSON.stringify(r));
 
-  etape('tailles lisibles à 3 m');
-  const px=await jeu.evaluate(()=>[parseFloat(getComputedStyle(document.getElementById('hct')).fontSize),parseFloat(getComputedStyle(document.getElementById('hcp')).fontSize)]);
-  attendu(px[0]>=56&&px[1]>=40,'Textes trop petits en 1920×1080 : titre '+px[0]+' px, phrase '+px[1]+' px');
-  // Cadre « grand écran » des cartes (story 5.1, docs/ux.md §5.3) : 1280 px de large en 1920×1080.
-  const larg=await jeu.evaluate(()=>document.getElementById('hcards').getBoundingClientRect().width);
-  attendu(Math.abs(larg-1280)<30,'Largeur du cadre des cartes : '+Math.round(larg)+' px au lieu de 1280 px');
-
-  etape('2e carte après 6 s');
+  etape('nouvelle réplique toutes les 7 s, sans répétition avant la fin du tour');
   await avance(jeu,5500);
-  attendu((await cartes(jeu)).active===0,'La carte a changé avant 6 s');
+  attendu((await replique(jeu)).txt===r.txt&&!(await replique(jeu)).out,'La réplique a changé ou s’efface avant 5,8 s');
   await avance(jeu,1000);
-  c=await cartes(jeu);
-  attendu(c.titre==='Les chronos'&&c.active===1,'Après 6,5 s : '+JSON.stringify(c));
+  attendu((await replique(jeu)).out,'Pas de fondu sortant avant le changement de 7 s');
+  await avance(jeu,1000);
+  let r2=await replique(jeu);
+  attendu(r2.txt!==r.txt&&!r2.out,'Après 7,5 s : '+JSON.stringify(r2));
+  const vus=[r.txt,r2.txt];
+  for(let k=0;k<6;k++){await avance(jeu,7000);vus.push((await replique(jeu)).txt)}
+  attendu(new Set(vus).size===8,'Une réplique est revenue avant que toutes soient passées : '+vus.join(' | '));
+  await avance(jeu,7000);
+  const r9=(await replique(jeu)).txt;
+  attendu(r9!==vus[7],'Même réplique deux fois de suite d’un tour à l’autre : '+r9);
 
-  etape('duel simple sur la régie : 3 cartes');
+  etape('lancement : les répliques s’arrêtent, sans minuterie');
   await regie.waitForSelector('#arb #setup:not([hidden])');
   await regie.selectOption('#gmode','duel');
-  await jeu.waitForFunction(()=>document.querySelectorAll('#hcdots li').length===3);
-  c=await cartes(jeu);
-  attendu(c.titre==='Le duel'&&c.active===0,'Après le passage en duel simple : '+JSON.stringify(c));
-  await avance(jeu,6500*3);
-  attendu((await cartes(jeu)).titre==='Le duel','En duel simple, la boucle doit revenir à la 1re carte après 3 cartes');
-
-  etape('lancement : les cartes disparaissent, sans minuterie');
   await regie.fill('#n0','Léa');await regie.fill('#n1','Tom');
   await regie.click('#gosubmit');
   await jeu.waitForSelector('#game:not([hidden])');
-  const st=await jeu.evaluate(()=>({mode:AIDE.mode,t:AIDE.t,f:AIDE.f,cache:document.getElementById('hcards').hidden}));
-  attendu(st.mode===null&&!st.t&&!st.f&&st.cache,'Carrousel pas arrêté au lancement : '+JSON.stringify(st));
+  const st=await jeu.evaluate(()=>({on:REPL.on,t:REPL.t,f:REPL.f,home:document.getElementById('home').hidden}));
+  attendu(!st.on&&!st.t&&!st.f&&st.home,'Répliques pas arrêtées au lancement : '+JSON.stringify(st));
 
   etape('arrêt de la partie : redémarrage avec une seule minuterie');
   await regie.waitForSelector('#rquit:not([hidden])',{state:'attached'});
   await regie.click('#rmenu'); // « Arrêter la partie » est dans le menu « ⋯ » (story 5.4)
   await regie.click('#rquit');
-  await jeu.waitForFunction(()=>!document.getElementById('hcards').hidden);
+  await jeu.waitForFunction(()=>!document.getElementById('hnprep').hidden&&REPL.on);
+  r=await replique(jeu);
   await avance(jeu,6500);
-  c=await cartes(jeu);
-  attendu(c.active===1,'Après 6,5 s, une seule carte doit avoir passé : '+JSON.stringify(c));
+  attendu((await replique(jeu)).txt===r.txt,'Après l’arrêt, la réplique a changé avant 7 s');
+  await avance(jeu,1000);
+  r2=await replique(jeu);
+  await avance(jeu,6000);
+  attendu(r2.txt!==r.txt&&(await replique(jeu)).txt===r2.txt,'Après l’arrêt, une seule réplique doit passer toutes les 7 s');
 
-  etape('mouvement réduit : 9 s par carte, sans fondu');
+  etape('mouvement réduit : ni fondu ni pulsation, changement à 7 s');
   await jeu.emulateMedia({reducedMotion:'reduce'});
   await regie.waitForSelector('#arb #setup:not([hidden])');
-  await regie.selectOption('#gmode','grid'); // changement de mode : le carrousel repart de la 1re carte
-  await jeu.waitForFunction(()=>document.querySelectorAll('#hcdots li').length===5);
-  const tr=await jeu.evaluate(()=>getComputedStyle(document.getElementById('hcard')).transitionDuration);
-  attendu(tr==='0s','Fondu encore présent en mouvement réduit : '+tr);
-  await avance(jeu,8500);
-  attendu((await cartes(jeu)).active===0,'En mouvement réduit, la carte a changé avant 9 s');
+  await regie.selectOption('#gmode','grid');
+  await regie.evaluate(()=>cmd('quit')); // repart de zéro dans le nouveau réglage
+  await jeu.waitForFunction(()=>REPL.on);
+  await jeu.evaluate(()=>{repliquesStop();repliques()});
+  const css=await jeu.evaluate(()=>[getComputedStyle(document.getElementById('hnq')).transitionDuration,getComputedStyle(document.getElementById('hnpt')).animationName]);
+  attendu(css[0]==='0s'&&css[1]==='none','Fondu ou pulsation encore présents en mouvement réduit : '+css);
+  r=await replique(jeu);
+  await avance(jeu,6500);
+  r2=await replique(jeu);
+  attendu(r2.txt===r.txt&&!r2.out,'En mouvement réduit, la réplique a changé ou s’efface avant 7 s');
   await avance(jeu,1000);
-  c=await cartes(jeu);
-  attendu(c.active===1&&c.titre==='Les chronos','En mouvement réduit, après 9,5 s : '+JSON.stringify(c));
+  attendu((await replique(jeu)).txt!==r.txt,'En mouvement réduit, pas de nouvelle réplique après 7,5 s');
 
   etape('bandeau : grille 2×2 lancée par la régie');
   await regie.selectOption('#gsize','2');

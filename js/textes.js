@@ -7,7 +7,7 @@
    - T('clé', {params}) : le texte de la clé dans la langue en cours ; « {nom} » est remplacé par params.nom.
      Une clé absente de la langue en cours donne le texte français (avec un console.warn) ; absente aussi en français :
      la clé elle-même, avec un console.error (c'est une erreur du code : tous les tests échouent sur un console.error).
-   - TB('clé') : un bloc de textes (liste ou objet : répliques, script de l'animateur, cartes d'aide, consignes des types),
+   - TB('clé') : un bloc de textes (liste ou objet : répliques, script de l'animateur, guide de l'arbitre, consignes des types),
      dans la langue en cours, sinon en français.
    - Balisage d'index.html : data-t="clé" (texte de l'élément ; s'il contient d'autres éléments, seulement son premier
      texte), data-ta="attribut:clé;attribut:clé" (aria-label, placeholder, alt, title). Le HTML garde le texte français,
@@ -58,8 +58,22 @@ const TXT={fr:{
 "accueil.code.aria":"Code de l’écran",
 "accueil.wifi":"📶 Téléphone et écran sur le même wifi",
 "accueil.prep":"Partie en préparation sur le téléphone…",
-"aide.carrousel":"carrousel",
-"aide.cartes.titre":"Comment jouer",
+// Écrans d'attente sur fond noir (story 15.1) : lien vers l'ancien accueil, préparation et répliques d'animateurs
+// (hommage, décision de Ced du 17/12/2026 : noms d'animateurs admis ici, en texte seulement).
+"accueil.options":"Autres options",
+"accueil.retour":"← Retour",
+"attente.prep":"Partie en préparation…",
+"attente.guillemets":"« {t} »",
+"attente.repliques":[
+  ['Tension absolue !','Julien Lepers'],
+  ['C’est votre dernier mot ?','Jean-Pierre Foucault'],
+  ['On bloque les paroles ?','Nagui'],
+  ['Le compte est bon !','Patrice Laffont'],
+  ['Kamoulox !','Kad et Olivier'],
+  ['Ah !','Denis Brogniart'],
+  ['Vous êtes le maillon faible. Au revoir !','Laurence Boccolini'],
+  ['La tribu a parlé, et la sentence est irrévocable.','Denis Brogniart']
+],
 "etapes":"Étapes",
 "accueil.etape1":"1. Connexion",
 "accueil.etape2":"2. Configuration",
@@ -337,17 +351,9 @@ const TXT={fr:{
 "regie.fermer.liste":"Fermer la liste",
 "regie.joueurs.masquer":"Masquer les joueurs",
 "regie.joueurs":"Joueurs et spécialités",
-// Aide à la prise en main (js/aide.js, AIDE_TXT) : cartes « Comment jouer », guide de l’arbitre, bandeau du plateau.
+// Aide à la prise en main (js/aide.js, AIDE_TXT) : guide de l’arbitre, bandeau du plateau (cartes « Comment jouer » retirées, story 15.1).
 // {duelsec}, {serie}, {orsec} : constantes du jeu ; {n}, {d}, {c} : noms et catégorie, remplis par le bandeau.
 "aide":{
-  // Cartes « Comment jouer » (spec UX §3.1). grille : seulement en mode grille de territoires.
-  cartes:[
-    {pic:'duel',titre:'Le duel',texte:'Deux joueurs, une catégorie. On répond à voix haute.'},
-    {pic:'chronos',titre:'Les chronos',texte:'Chacun a {duelsec} s. Seul le chrono de celui qui a la main tourne. Bonne réponse : la main passe.'},
-    {pic:'passe',titre:'Passé',texte:'Bloqué ? Dites « Passé » : la réponse s’affiche, et vous perdez 3 s.'},
-    {pic:'territoire',titre:'Le territoire',texte:'Le gagnant prend toutes les cases du perdant, puis attaque un voisin ou retourne sur le sol.',grille:true},
-    {pic:'or',titre:'La case d’or',texte:'{serie} duels gagnés d’affilée : +{orsec} s à utiliser plus tard.',grille:true}
-  ],
   // Guide de l'arbitre, sur le téléphone (spec UX §3.7). mini : boutons réels en miniature.
   // « Mauvaise réponse (QCM seulement) » s'ajoutera à la page « Jugez » avec le QCM (story 3.2).
   guide:[
@@ -545,7 +551,7 @@ const TXT={fr:{
     ['p','Version sérieuse, plus courte :'],
     ['q','Bonsoir à tous. [Nombre] candidats, [nombre] cases, [nombre] catégories. Une seule règle : répondre plus vite que son adversaire. Un seul objectif : conquérir tout le carreau. Le dernier debout l’emporte. Candidats, à vos places.']]],
   ['2. Les règles, dites par l’animateur',[
-    ['p','Pendant les cartes « Comment jouer » sur l’écran, ou juste avant la première partie.'],
+    ['p','Pendant la préparation de la partie, ou juste avant la première partie.'],
     ['q','Le principe est simple. Chacun a sa case et sa catégorie.'],
     ['q','Quand c’est votre tour, vous attaquez un voisin, une case qui touche la vôtre, sur le côté, pas en diagonale. Et attention, le piège : on joue dans la catégorie de celui qu’on attaque. Vous voulez prendre la case de votre petite sœur ? Il faudra jouer sur son terrain.'],
     ['q','Le duel : chacun a 40 secondes. Une image ou un mot apparaît, le premier répond à voix haute. Bonne réponse ? La main passe à l’autre, et c’est son chrono qui tourne. Vous séchez ? Dites « Passé » : on vous montre la réponse, mais ça vous coûte 3 secondes. Celui dont le chrono tombe à zéro a perdu.'],
@@ -602,7 +608,6 @@ const TXT={fr:{
     ['q','C’est la fin de cette partie de Sur le carreau. Merci à nos candidats, merci à notre arbitre, et merci au public, qui a crié juste ce qu’il fallait. Revanche dans cinq minutes pour ceux qui ont des comptes à régler ! Bonne soirée à tous… et à bientôt sur le carreau !']]]
 ],
 // Aide (js/aide.js) et aide à l’animation (js/animation.js) : textes hors des blocs
-"aide.cartes.aria":"Comment jouer : carte {i} sur {n}",
 "guide.aria":"Guide de l’arbitre, page {i} sur {n}",
 "guide.parti":"C’est parti",
 "guide.ferme":"Guide fermé.",
@@ -658,8 +663,18 @@ en:{
 "accueil.code.aria":"Screen code",
 "accueil.wifi":"📶 Phone and screen on the same wifi",
 "accueil.prep":"Game being set up on the phone…",
-"aide.carrousel":"carousel",
-"aide.cartes.titre":"How to play",
+"accueil.options":"More options",
+"accueil.retour":"← Back",
+"attente.prep":"Game being set up…",
+"attente.guillemets":"“{t}”",
+"attente.repliques":[
+  ['Nice to see you, to see you nice!','Bruce Forsyth'],
+  ['Fingers on buzzers.','Bamber Gascoigne'],
+  ['I’ve started, so I’ll finish.','Magnus Magnusson'],
+  ['Is that your final answer?','Chris Tarrant'],
+  ['You are the weakest link. Goodbye!','Anne Robinson'],
+  ['One day you’re in, and the next day you’re out.','Heidi Klum']
+],
 "etapes":"Steps",
 "accueil.etape1":"1. Connect",
 "accueil.etape2":"2. Set up",
@@ -931,7 +946,6 @@ en:{
 "regie.fermer.liste":"Close the list",
 "regie.joueurs.masquer":"Hide the players",
 "regie.joueurs":"Players and specialities",
-"aide.cartes.aria":"How to play: card {i} of {n}",
 "guide.aria":"The referee's guide, page {i} of {n}",
 "guide.parti":"Let's go",
 "guide.ferme":"Guide closed.",
@@ -1063,7 +1077,7 @@ en:{
     ['p','The serious version, shorter:'],
     ['q','Good evening, everyone. [Number] contestants, [number] tiles, [number] categories. One rule: answer faster than your opponent. One goal: conquer the whole board. Last one standing wins. Contestants, take your places.']]],
   ['2. The rules, as the host says them',[
-    ['p','While the “How to play” cards are on screen, or just before the first game.'],
+    ['p','While the game is being set up, or just before the first game.'],
     ['q','It’s very simple. Everyone has a tile and a category.'],
     ['q','When it’s your turn, you attack a neighbour: a tile that touches yours, side by side, not diagonally. And here’s the catch: you play in the category of the person you attack. Fancy your little sister’s tile? You’ll have to beat her on her own ground.'],
     ['q','The duel: you each have 40 seconds. A picture or a word appears, and the first player answers out loud. Correct? Control passes to the other player, and now their clock is running. Stuck? Say “Pass”: we show you the answer, but it costs you 3 seconds. Whoever’s clock hits zero is out.'],
@@ -1133,14 +1147,6 @@ en:{
 "trous.trou":" blank ",
 "indices.aria":"Clues: {liste}",
 "aide":{
-  // Cards “How to play” (UX §3.1). grille: grid mode only.
-  cartes:[
-    {pic:'duel',titre:'The duel',texte:'Two players, one category. Answer out loud.'},
-    {pic:'chronos',titre:'The clocks',texte:'Each player has {duelsec} s. Only the clock of the player whose turn it is runs. Correct answer: the turn passes.'},
-    {pic:'passe',titre:'Pass',texte:'Stuck? Say “Pass”: the answer appears, and you lose 3 s.'},
-    {pic:'territoire',titre:'The territory',texte:'The winner takes all the loser\'s tiles, then attacks a neighbour or goes back to the tiles.',grille:true},
-    {pic:'or',titre:'The golden tile',texte:'{serie} duels won in a row: +{orsec} s to use later.',grille:true}
-  ],
   // The referee's guide, on the phone (UX §3.7). mini: the real buttons, in miniature.
   guide:[
     {titre:'You are the referee',texte:'Players answer out loud; you decide.',note:'📶 Phone and screen on the same wifi.'},
