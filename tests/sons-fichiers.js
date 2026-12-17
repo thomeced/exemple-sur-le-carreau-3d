@@ -34,7 +34,7 @@ lancer('sons-fichiers',async env=>{
   await jeu.addInitScript(()=>{try{localStorage.setItem('slc-sons','1')}catch(e){}});
   const demandes=[];jeu.on('request',r=>{if(r.url().includes('/assets/sons/'))demandes.push(r.url())});
   await jeu.goto(env.url+'index.html?mode=funky');
-  await jeu.waitForSelector('#hcode:text-matches("^[A-Z0-9]{4}$")');
+  await jeu.waitForSelector('#hncode:text-matches("^[A-Z0-9]{4}$")');
   const v=await jeu.getAttribute('meta[name="slc-version"]','content');
   attendu(demandes.length===8,'Fichiers son demandés : '+demandes.length+' au lieu de 8');
   attendu(demandes.every(u=>u.endsWith('?v='+v)),'Fichier son sans la version des fichiers : '+demandes.find(u=>!u.endsWith('?v='+v)));
@@ -79,7 +79,7 @@ lancer('sons-fichiers',async env=>{
   await j2.addInitScript(()=>{try{localStorage.setItem('slc-sons','1')}catch(e){}});
   await j2.route('**/assets/sons/**',x=>x.fulfill({status:200,contentType:'audio/mpeg',body:'pas un son'})); // un 404 serait compté comme erreur par le navigateur
   await j2.goto(env.url+'index.html?mode=funky');
-  await j2.waitForSelector('#hcode:text-matches("^[A-Z0-9]{4}$")');
+  await j2.waitForSelector('#hncode:text-matches("^[A-Z0-9]{4}$")');
   await j2.mouse.click(5,5);await pause(800);
   attendu((await j2.evaluate(()=>SLC_SND.prets().length))===0,'Des fichiers illisibles sont annoncés prêts');
   for(const [nom,arg] of [['beep',1],['go'],['good'],['impact'],['gold'],['bonus']]){

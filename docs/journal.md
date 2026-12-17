@@ -402,5 +402,8 @@ Chaque chantier est prévu dans sa propre conversation du projet, sur sa propre 
 - 53e catégorie anglaise, `en_pho_panneaux` : 40 panneaux britanniques (série « UK traffic sign » de Commons), téléchargés par Ced sur son Mac ; Claude a écrit `liste.txt` et relu les planches directement dans son dossier (pont avec le Mac).
 - `photos-js.py` : clés `en_*` dans `CATEGORIES_PHOTOS_EN_PROPRES` ; `photos-commons.py` : licence OGL acceptée, titres proches proposés pour un `File:` introuvable. Numéros de schéma donnés de mémoire : 35 justes du premier coup, 5 corrigés à la relecture (dont « Ford », qui écrivait la réponse). Version `2026-12-14n`.
 
+## Écrans d'attente sur fond noir (story 15.1, 17 décembre 2026)
+- Après un test en famille : accueil noir avec le QR code seul (« Autres options » rouvre l'ancien accueil), préparation noire façon écran de chargement, avec des répliques cultes d'animateurs (liste de Ced, noms admis en hommage) à la place des cartes « Comment jouer ». Le logo seul après « Nouvelle partie » disparaît.
+
 ## Comment reprendre dans un nouveau projet Claude
 Reliez le dépôt GitHub (référence du code) et gardez ce document dans le projet, puis demandez par exemple : « Lis le document de contexte et reprends le jeu : ajoute l'éditeur de catégories. » Le fichier `sur-le-carreau.html` du projet est la version autonome du jeu (catégories incluses) ; la référence reste le dépôt.

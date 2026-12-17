@@ -78,12 +78,12 @@ lancer('textes',async env=>{
 
   etape('blocs et paramètres');
   const v=await regie.evaluate(()=>({
-    cartes:AIDE_TXT.cartes.map(c=>c.texte).join(' | '),or:AIDE_TXT.bandeau.or,
+    repl:TB('attente.repliques').length+' / '+T('attente.guillemets',{t:'Ah !'}),or:AIDE_TXT.bandeau.or,
     anim:ANIM.prep[0].length,atype:ANIM_TYPE.photo[0].slice(0,10),pro:ANIM_SCRIPT_PRO[0],script:ANIM_SCRIPT.length,
     t:T('duel.ajouer',{nom:'Léa',niveau:3}),reste:T('duel.ajouer',{nom:'Léa'}),
     type:TYPES.trous.nom+' / '+TYPES.trous.consigne,ed:PACKS.pro
   }));
-  attendu(v.cartes.includes('Chacun a 40 s.')&&v.cartes.includes('3 duels gagnés d’affilée : +5 s'),'Cartes : constantes pas remplies : '+v.cartes);
+  attendu(v.repl==='8 / « Ah ! »','Répliques d’attente (story 15.1) : '+v.repl);
   attendu(v.or==='{n} peut utiliser sa case d’or : +5 s.','Bandeau : '+v.or);
   attendu(v.anim>0&&v.atype==='Une photo '&&v.pro==='13. Édition Pro'&&v.script>10,'Blocs de l’animation : '+JSON.stringify(v));
   attendu(v.t==='À Léa de jouer (niveau 3)'&&v.reste==='À Léa de jouer (niveau {niveau})','T() et ses paramètres : '+v.t+' / '+v.reste);
@@ -116,7 +116,7 @@ lancer('textes',async env=>{
   await Rg.waitForFunction(()=>LANGC==='en'&&LANG==='en');
   await Rg.evaluate(TEST+"const s=document.getElementById('gsize');s.value='2';s.dispatchEvent(new Event('change'));pdraw();pickRender()");
   etape('anglais : accueil, préparation, configuration');
-  await J.waitForFunction(()=>!document.getElementById('hcards').hidden);
+  await J.waitForFunction(()=>!document.getElementById('hnprep').hidden&&/^“.+”$/.test(document.getElementById('hnqt').textContent));
   await restes(J,'préparation');await restes(Rg,'configuration');
   await Rg.click('#rmenu');await restes(Rg,'menu');await Rg.keyboard.press('Escape');
   etape('anglais : plateau');

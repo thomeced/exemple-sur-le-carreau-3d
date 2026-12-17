@@ -24,6 +24,7 @@ lancer('wifi',async env=>{
   const accueil=await env.page('accueil');await accueil.setViewportSize({width:1920,height:1080});
   await accueil.goto(env.url+'index.html?mode=serieux');
   await accueil.waitForFunction(()=>/^[A-Z0-9]{4}$/.test(document.getElementById('hcode').textContent));
+  await accueil.click('#hmore'); // écran noir (story 15.1) : le rappel reste dans « Autres options »
   const h=await accueil.evaluate(()=>{const e=document.querySelector('#hconnect .hwifi');return e&&{txt:e.textContent,px:parseFloat(getComputedStyle(e).fontSize),vu:e.getBoundingClientRect().height>0}});
   attendu(h&&h.vu&&/Téléphone et écran sur le même wifi/.test(h.txt)&&h.px>=28,'Rappel sur l’accueil : '+JSON.stringify(h));
 

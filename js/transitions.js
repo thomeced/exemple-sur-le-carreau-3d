@@ -92,26 +92,22 @@ function gsacreStop(fondu){
   const n=document.querySelector('#gboard .gneon');if(n)n.style.opacity='';
 }
 /* ---------- Nouvelle partie ----------
-   « Nouvelle partie » après le sacre (régie ou panneau « Détails ») : la musique s'éteint en 0,8 s, fondu au noir, logo
-   seul au centre 2 s, puis « Partie en préparation » (toPrep) ou, pour une partie configurée sur l'écran, l'écran de
-   départ (backToStart). Mouvement réduit : mêmes étapes, sans mouvement (le logo apparaît en fondu court). */
-const NOUV={noir:900,logo:2000};
+   « Nouvelle partie » après le sacre (régie ou panneau « Détails ») : la musique s'éteint en 0,8 s, fondu au noir, puis
+   directement « Partie en préparation » sur fond noir (toPrep, story 15.1 : plus de logo seul au centre) ou, pour une
+   partie configurée sur l'écran, l'écran de départ (backToStart). Mouvement réduit : mêmes étapes, sans fondu. */
+const NOUV={noir:900};
 let NOUVT=0;
 function gnouvelle(){
   if(!G||!G.over||G.nouv)return;
   G.nouv=true;gsSend(true);
-  const g0=G,noir=$('gnoir'),mid=$('gmid');
+  const g0=G,noir=$('gnoir');
   gsacreStop(800);noir.classList.add('on');
   clearTimeout(NOUVT);
   NOUVT=setTimeout(()=>{
     if(G!==g0)return;
-    gsacreStop();mid.hidden=false;void mid.offsetWidth;mid.classList.add('on');snd('select');
-    NOUVT=setTimeout(()=>{
-      if(G!==g0)return;
-      mid.classList.remove('on');mid.hidden=true;
-      if(ORIGIN==='screen')backToStart();else toPrep();
-      noir.classList.remove('on');
-    },NOUV.logo);
+    gsacreStop();
+    if(ORIGIN==='screen')backToStart();else toPrep();
+    noir.classList.remove('on');
   },NOUV.noir);
 }
-function gnouvelleStop(){clearTimeout(NOUVT);const m=$('gmid');m.classList.remove('on');m.hidden=true}
+function gnouvelleStop(){clearTimeout(NOUVT)}

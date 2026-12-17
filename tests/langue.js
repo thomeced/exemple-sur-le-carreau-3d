@@ -34,7 +34,7 @@ lancer('langue',async env=>{
     const h=document.querySelector('#home .hlogo img,#arbitre .rlogo');if(h&&h.offsetParent&&!h.complete)await new Promise(r=>h.addEventListener('load',r,{once:true}));
     return{v:document.querySelector('meta[name="slc-version"]').content,src:[...new Set(im.map(i=>i.getAttribute('src')))].join(),n:im.length,titre:document.title,ok:!h||!h.offsetParent||h.naturalWidth===1000}});
   const logoAttendu=async(p,l,quoi)=>{const g=await logos(p),f=l==='en'?'logo-en.webp':'logo.webp',t=l==='en'?'On the Tiles':'Sur le carreau';
-    attendu(g.n===5&&g.src==='assets/intro/'+f+'?v='+g.v&&g.titre===t&&g.ok,quoi+' : logo ou titre '+JSON.stringify(g))};
+    attendu(g.n===4&&g.src==='assets/intro/'+f+'?v='+g.v&&g.titre===t&&g.ok,quoi+' : logo ou titre '+JSON.stringify(g))};
 
   etape('français par défaut');
   await logoAttendu(jeu,'fr','écran en français');await logoAttendu(regie,'fr','régie en français');
@@ -45,6 +45,7 @@ lancer('langue',async env=>{
   attendu((await etat(jeu)).cat.includes('perso_test'),'Catégorie perso absente en français');
 
   etape('bascule English sur l’accueil');
+  await jeu.click('#hmore'); // écran noir (story 15.1) : la bascule est dans « Autres options »
   await jeu.click('#home [data-lg="en"]');
   e=await etat(jeu);
   attendu(e.lang==='en'&&e.langc==='en'&&e.html==='en','Écran pas passé en anglais : '+JSON.stringify(e).slice(0,200));

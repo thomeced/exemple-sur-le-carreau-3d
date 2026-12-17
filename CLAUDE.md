@@ -43,14 +43,15 @@ Jeu web de salon inspiré de The Floor : duels de catégories sur une grille de 
 - 11 domaines, tirage équilibré par domaine.
 
 ## Conventions (décisions de Ced)
-- Pas de visuel ni de musique protégés. Pas de marque ni de personne vivante dans les catégories, sauf dans une réponse texte factuelle (« Qui a écrit… ? ») ; jamais de personne vivante en photo ni décrite par des indices. Marques autorisées dans le pack Pro.
+- Pas de visuel ni de musique protégés. Pas de marque ni de personne vivante dans les catégories, sauf dans une réponse texte factuelle (« Qui a écrit… ? ») ; jamais de personne vivante en photo ni décrite par des indices. Marques autorisées dans le pack Pro. Exception (17/12/2026) : noms d'animateurs connus, vivants compris, admis en texte dans les répliques d'attente (hommage, story 15.1).
 - Photos : licence libre seulement, créditée ; pas de personne reconnaissable (sauf portraits historiques), pas de texte qui donne la réponse. Piège fréquent : article Wikipédia homonyme.
 - Anglais : britannique en réponse principale, américain en variante.
 - `prefers-reduced-motion` respecté, messages `aria-live`, tout jouable au clavier.
 - TV Samsung : mode allégé automatique (`LITE` ; `?lite=1` en secours, mémorisé).
 
 ## Points ouverts
-- **Epic E14, v2 en 3D** (`plans/epic-14-v2-3d.md`, `docs/stories/README.md`) : salle et plateau en 3D, trois vues (Gradins, Grille, Duel), duel en 2D sous le bandeau « Fusion 1 ». Sans WebGL, en mode allégé ou avec `prefers-reduced-motion` : rendu v1 à l'identique. 14.1 à 14.6 faites ; 14.7 (bandeau « Fusion 1 ») et 14.8 (intro en 3D) en revue ; ensuite 14.9 test réel.
+- **Epic E14, v2 en 3D** (`plans/epic-14-v2-3d.md`, `docs/stories/README.md`) : salle et plateau en 3D, trois vues (Gradins, Grille, Duel), duel en 2D sous le bandeau « Fusion 1 ». Sans WebGL, en mode allégé ou avec `prefers-reduced-motion` : rendu v1 à l'identique. 14.1 à 14.8 faites (14.8 : intro en 3D, PR #12) ; reste 14.9 test réel.
+- **Epic E15, écrans d'attente sobres** (`plans/epic-15-ecrans-attente.md`) : story 15.1 faite, en revue (PR #13). Accueil noir avec le QR code seul (`#hnoir` dans `#home` ; « Autres options », sur les deux écrans noirs, rouvre l'ancien accueil : classe `opts`, `homeOptions()` de `js/accueil.js`) ; préparation noire avec des répliques d'animateurs (`repliques()` de `js/aide.js`, bloc `attente.repliques` de `js/textes.js`), à la place des cartes « Comment jouer » ; plus de logo seul après « Nouvelle partie ».
 - **À tester en vrai** (`docs/test-reel.md`) : liaison sur le même wifi après la story 2.11 (A4.5) ; sur la TV : intro, son bloqué et bruitages, transitions, nouveaux types (A1.x, A3.x) ; en soirée : aide à l'animation, spécialistes en 4×4, ton des répliques Pro, des textes et des répliques anglais, niveaux anglais.
 - **Epic E13** (`plans/epic-13-edition-anglaise.md`) : 13.8 (animateur en anglais, répliques adaptées, dans la langue de l'écran même sur une régie en français) et 13.9 (nom anglais « On the Tiles » : logo `assets/intro/logo-en.webp`, titre de la page, répliques) faites : **epic terminé**. Test avec la famille anglaise abandonné.
 - **Epic E11** : 11.1 (test du wifi du bureau, Ced) pas faite.
