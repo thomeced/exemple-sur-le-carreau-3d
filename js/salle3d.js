@@ -513,14 +513,15 @@ export function monter(S3){
 
   /* Réglages de la vue Duel (story 14.6). voie : chemin de la caméra (h, z : point de contrôle, entre l'arrivée (0) et le
      départ (1), en hauteur et en profondeur ; d : durée en ms) ; sortie : départ de l'animateur, en part du trajet. */
-  const DUEL={larg:.58,bas:.55,vise:.3,voie:'plongee',sortie:.55,marche:1500,
-    voies:{plongee:{h:.55,z:.1,d:2200},survol:{h:.02,z:.55,d:2800}}};
-  // Animateur : se tourne vers la droite et sort en marchant (1,5 s), puis disparaît ; reprend sa place hors de la vue Duel.
+  // Choix de Ced (17/12/2026) : chemin « Survol » en 4 s ; animateur qui part tard (80 % du trajet) et lentement (2,6 s).
+  const DUEL={larg:.58,bas:.55,vise:.3,voie:'survol',sortie:.8,marche:2600,
+    voies:{plongee:{h:.55,z:.1,d:2200},survol:{h:.02,z:.55,d:4000}}};
+  // Animateur : se tourne vers la droite et sort en marchant (2,6 s), puis disparaît ; reprend sa place hors de la vue Duel.
   function animAnim(now){
     if(!ANIM)return false;const u=ANIM.userData;
     if(P.vue!=='duel'){if(!anc&&(ANIM.position.x!==u.x0||!ANIM.visible)){ANIM.position.x=u.x0;ANIM.position.y=.3*u.k;ANIM.rotation.y=0;ANIM.visible=true}return false}
     const e=(now-u.t0)/DUEL.marche;if(e<0)return true;if(e>=1){ANIM.visible=false;return false}
-    ANIM.rotation.y=-Math.PI/2*ease(Math.min(1,e*4));ANIM.position.x=u.x0+Math.pow(e,1.25)*5.5*u.k;ANIM.position.y=.3*u.k+Math.abs(Math.sin(e*Math.PI*5))*.05*u.k;return true;
+    ANIM.rotation.y=-Math.PI/2*ease(Math.min(1,e*4));ANIM.position.x=u.x0+Math.pow(e,1.25)*5.5*u.k;ANIM.position.y=.3*u.k+Math.abs(Math.sin(e*Math.PI*7))*.05*u.k;return true;
   }
   /* Position du grand écran à l'image (story 14.6) : le contenu HTML du duel (.dscreen) est posé exactement dessus, par les
      variables --e3l, --e3t, --e3w, --e3h (style.css, html.slc3d-duel). html.slc3d-pose : la caméra est arrivée. */
@@ -564,7 +565,7 @@ export function monter(S3){
   document.fonts&&document.fonts.ready.then(()=>{if(P)P.sig='';plus()});
   S3.rendre=rendre;
   S3.plateau={recopier,finVague,sacre,duel:DUEL,vers:()=>P&&visible?vers(vueVoulue()):0,
-    etat:()=>({niv,tamis,vue:P&&P.vue,glisse:!!anc,trace:P&&P.neons?Math.min(1,P.neons[0].geometry.drawRange.count/P.neons[0].geometry.index.count):0,logo:logoMat.opacity,vague:VG.uR.value,sacre:SC?{t:SC.t,carton:CART.material.opacity,pen:SB.pen,or:orForce,ecran:SC.u}:null,or:orForce,gain:!!(P&&P.gain),plus:!!(P&&P.plus),perdant:P&&P.vk?P.fOld:1}),focus:()=>P&&P.focusI!=null?P.pos(P.focusI):null,dalles:()=>P?P.dalles:[],etiquettes:()=>P?P.etiq:new Map(),lignes:()=>P?P.traits:[],camera:cam,visible:()=>visible};
+    etat:()=>({niv,tamis,vue:P&&P.vue,glisse:!!anc,anim:ANIM?{x:ANIM.position.x,vu:ANIM.visible}:null,trace:P&&P.neons?Math.min(1,P.neons[0].geometry.drawRange.count/P.neons[0].geometry.index.count):0,logo:logoMat.opacity,vague:VG.uR.value,sacre:SC?{t:SC.t,carton:CART.material.opacity,pen:SB.pen,or:orForce,ecran:SC.u}:null,or:orForce,gain:!!(P&&P.gain),plus:!!(P&&P.plus),perdant:P&&P.vk?P.fOld:1}),focus:()=>P&&P.focusI!=null?P.pos(P.focusI):null,dalles:()=>P?P.dalles:[],etiquettes:()=>P?P.etiq:new Map(),lignes:()=>P?P.traits:[],camera:cam,visible:()=>visible};
   majVisible();
 }
 // Générateur pseudo-aléatoire stable (étoiles identiques d'une partie à l'autre).

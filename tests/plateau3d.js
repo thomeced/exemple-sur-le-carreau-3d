@@ -146,6 +146,32 @@ lancer('plateau3d',async env=>{
   await jeu.clock.runFor(2200);await pause(80);
   attendu(await jeu.evaluate(()=>!SLC3D.plateau.etat().plus),'« +5 s » encore affiché');
 
+  etape('vue Duel (story 14.6) : survol vers le grand écran, animateur qui sort, duel posé sur l’écran, retour puis vague');
+  // L'adversaire est déjà choisi à l'étape précédente (case d'or mise en jeu).
+  if(!(await jeu.evaluate(()=>G.sel!=null)))await choisir();
+  await jeu.evaluate(()=>startGridDuel());
+  await jeu.clock.runFor(1500);await pause(60);
+  let du=await jeu.evaluate(()=>({...SLC3D.plateau.etat(),cls:document.documentElement.className}));
+  attendu(du.vue==='duel'&&du.glisse&&/slc3d-duel/.test(du.cls)&&!/slc3d-pose/.test(du.cls)&&du.anim.vu&&du.anim.x===0,'Départ vers la vue Duel : '+JSON.stringify(du));
+  for(let k=0;k<30&&(await jeu.evaluate(()=>SLC3D.plateau.etat().glisse));k++){await jeu.clock.runFor(200);await pause(10)}
+  await jeu.clock.runFor(3000);await pause(80);
+  du=await jeu.evaluate(()=>{const e=SLC3D.plateau.etat(),r=document.querySelector('#game .dscreen').getBoundingClientRect(),c=getComputedStyle(document.querySelector('#game .dscreen'));
+    return{...e,pose:document.documentElement.classList.contains('slc3d-pose'),canvas:getComputedStyle(document.getElementById('scene3d')).display,r:{l:r.left,t:r.top,w:r.width,h:r.height},pos:c.position,ratio:r.width/innerWidth,ih:innerHeight}});
+  attendu(du.pose&&!du.glisse&&du.canvas==='block'&&du.pos==='fixed'&&du.ratio>.45&&du.ratio<.7&&du.r.t>0&&du.r.t+du.r.h<du.ih*.9&&!du.anim.vu,'Vue Duel : '+JSON.stringify(du));
+  attendu(du.logo>.9,'Logo du grand écran absent pendant l’attente : '+du.logo);
+  await jeu.evaluate(()=>launch());await jeu.clock.runFor(4500);await pause(80);
+  attendu(await jeu.evaluate(()=>/ph-run/.test(document.getElementById('game').className)&&SLC3D.plateau.etat().logo<.05),'Logo de l’écran pas effacé sous l’élément du duel');
+  await jeu.evaluate(()=>{S.t[S.turn]=0;finish()});await jeu.clock.runFor(300);
+  await jeu.evaluate(()=>gridAfterDuel());await jeu.clock.runFor(400);await pause(60);
+  du=await jeu.evaluate(()=>({...SLC3D.plateau.etat(),sort:document.getElementById('game').classList.contains('dsort3'),vagueG:!!G.vague}));
+  attendu(du.vue==='grille'&&du.glisse&&du.sort&&!du.vagueG,'Retour : caméra vers la vue Grille, duel qui s’efface, vague pas encore partie : '+JSON.stringify(du));
+  for(let k=0;k<40&&!(await jeu.evaluate(()=>!!G.vague));k++){await jeu.clock.runFor(200);await pause(10)}
+  du=await jeu.evaluate(()=>({...SLC3D.plateau.etat(),game:document.getElementById('game').hidden,cls:document.documentElement.className}));
+  attendu(!du.glisse&&du.game&&!/slc3d-duel/.test(du.cls)&&du.anim.vu&&du.anim.x===0,'Après le retour : '+JSON.stringify(du));
+  for(let k=0;k<40&&(await jeu.evaluate(()=>!!G.vague));k++){await jeu.clock.runFor(200);await pause(10)}
+  await jeu.clock.runFor(1000);await pause(80);
+  e=await ecarts(jeu);attendu(!e.length,'Après le duel, dalles différentes des zones : '+e.join(', '));
+
   etape('sacre en 3D (story 14.5) : musique avec la dernière vague, caméra jusqu’au grand écran, carton sur l’écran');
   // Musique refusée : l'image suit alors l'horloge arrêtée du test, et non la lecture réelle du générique.
   await jeu.evaluate(()=>{HTMLMediaElement.prototype.play=function(){return Promise.reject(new Error('test'))}});
@@ -175,4 +201,4 @@ lancer('plateau3d',async env=>{
   etape('retour à l’accueil');
   await jeu.evaluate(()=>show('home'));await pause(150);
   attendu(await jeu.evaluate(()=>getComputedStyle(document.getElementById('scene3d')).display==='none'),'Canvas encore affiché hors du plateau');
-},{avec3d:true,largeur:960,hauteur:540,delai:480000});
+},{avec3d:true,largeur:960,hauteur:540,delai:900000});
