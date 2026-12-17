@@ -454,14 +454,16 @@ html.lite .dcdn.pop{animation:none}
    est en violet (nom et chrono). Pas de cadre ni de lueur de couleur autour de la zone de réponse. Même bandeau avec ou
    sans 3D ; en mode allégé, verre sans flou (fond plein). Tailles en vw calées sur une maquette de 1600 px. */
 .dband{--bv:linear-gradient(rgba(20,30,88,.8),rgba(6,10,40,.9));--bm:linear-gradient(rgba(122,63,216,.9),rgba(62,24,140,.94));--bo:0 .9vw 2.2vw rgba(0,0,0,.45);--bh:inset 0 1px 0 rgba(255,255,255,.14);
-  width:min(100%,81.25vw);display:grid;grid-template-columns:clamp(110px,16.25vw,330px) minmax(0,1fr) clamp(110px,16.25vw,330px);grid-template-rows:clamp(36px,3.25vw,66px) clamp(70px,7vw,140px);gap:clamp(6px,.625vw,12px);flex:0 0 auto;margin-bottom:clamp(8px,1.6vw,40px)}
+  --bnx:10.2vw;width:min(100%,92vw);display:grid;grid-template-columns:clamp(110px,16.25vw,330px) var(--bnx) minmax(0,1fr) var(--bnx) clamp(110px,16.25vw,330px);grid-template-rows:clamp(36px,3.25vw,66px) clamp(70px,7vw,140px);gap:clamp(6px,.625vw,12px);flex:0 0 auto;margin-bottom:clamp(8px,1.6vw,40px)}
 #game .side,.dmid{display:contents}
-#s0 .nm{grid-area:1/1}#s0 .tm{grid-area:2/1}#s1 .nm{grid-area:1/3}#s1 .tm{grid-area:2/3}
-.dtab{grid-area:1/2}.dans{grid-area:2/2}
+/* Noms plus larges que les chronos (Ced, 17/12 : prénoms composés) : chaque nom prend la colonne du chrono plus une colonne
+   de --bnx (2/3 de plus) ; la zone de réponse s'étend sous les noms jusqu'aux chronos. */
+#s0 .nm{grid-area:1/1/2/3}#s0 .tm{grid-area:2/1}#s1 .nm{grid-area:1/4/2/6}#s1 .tm{grid-area:2/5}
+.dtab{grid-area:1/3}.dans{grid-area:2/2/3/5}
 #game .nm,#game .tm,.dtab,.dans{position:relative;margin:0;min-width:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:0;background:var(--bv);box-shadow:var(--bo),var(--bh);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#B9C6F5;text-align:center}
 #game .nm,.dtab{border-radius:clamp(8px,.875vw,16px);padding:0 .8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
 #game .nm{display:block;line-height:clamp(36px,3.25vw,66px);max-width:none;font:700 clamp(1rem,1.5vw,2.2rem)/clamp(36px,3.25vw,66px) var(--disp);letter-spacing:.18em}
-.dtab{display:block;font:700 clamp(1rem,1.6vw,2.4rem)/clamp(36px,3.25vw,66px) var(--disp);letter-spacing:.2em;color:#F2C44E}
+.dtab{display:block;font:700 clamp(1rem,1.6vw,2.4rem)/clamp(36px,3.25vw,66px) var(--disp);letter-spacing:.12em;color:#F2C44E}
 .dtab::before{content:"";position:absolute;left:8%;right:8%;top:0;height:2px;background:linear-gradient(90deg,rgba(242,196,78,0),#F2C44E 25%,#F2C44E 75%,rgba(242,196,78,0))}
 .dtab:empty{visibility:hidden}
 /* « N trouvés » retiré de l'écran (Ced, 28/11) : #sc0 et #sc1 restent dans le code (scores envoyés à la régie). */
@@ -493,7 +495,8 @@ html.lite .dans.good{background:#16A066}html.lite .dans.pass{background:#D9483B}
 @media(prefers-reduced-motion:reduce){.dans{transition:none}}
 #game .answer,#game #pass{width:min(100%,600px)}
 @media(max-width:700px){
-  .dband{width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr)}
+  .dband{width:100%;--bnx:0px;grid-template-columns:minmax(0,1fr) 0 minmax(0,1.4fr) 0 minmax(0,1fr);column-gap:0}
+  #s0 .nm,#s0 .tm{margin-right:6px}#s1 .nm,#s1 .tm{margin-left:6px}
   #game .nm,.dtab{letter-spacing:.06em;padding:0 .4em}
 }
 

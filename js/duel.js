@@ -44,6 +44,19 @@ function showCard(){
   paintCard($('card'),S.type,S.disp,S.cur[3]&&S.cur[3].img,S.consigne||TYPES[S.type].consigne,S.affichage);
 }
 function flash(cls,txt){$('msg').className=cls;$('msg').textContent=txt;clearTimeout(flashT);flashT=setTimeout(()=>{$('msg').className='';$('msg').textContent=''},1000)}
+/* Story 14.7 (Ced, 17/12) : un nom ou une catégorie trop long pour son bloc du bandeau resserre ses lettres, puis rapetisse
+   jusqu'à 1,46 vw (28 px en 1920 px) ; au-delà, points de suspension. Refait seulement si le texte ou la largeur change. */
+function bandFit(){
+  const min=Math.max(16,innerWidth*.0146);
+  for(const id of ['nm0','nm1','dcat']){
+    const e=$(id),k=e.textContent+'|'+innerWidth;if(e.dataset.fit===k)continue;
+    e.style.fontSize='';e.style.letterSpacing='';if(!e.clientWidth){e.dataset.fit='';continue}
+    e.dataset.fit=k;if(e.scrollWidth<=e.clientWidth)continue;
+    e.style.letterSpacing='.04em';let f=parseFloat(getComputedStyle(e).fontSize);
+    while(e.scrollWidth>e.clientWidth&&f>min){f=Math.max(min,f-1);e.style.fontSize=f+'px'}
+  }
+}
+if(document.fonts)document.fonts.ready.then(()=>{for(const id of ['nm0','nm1','dcat'])if($(id))$(id).dataset.fit='';if(typeof S!=='undefined'&&S&&!$('game').hidden)bandFit()});
 function render(){
   for(let i=0;i<2;i++){
     $('nm'+i).textContent=S.names[i];
@@ -53,7 +66,7 @@ function render(){
     $('s'+i).classList.toggle('low',S.t[i]<=5000);
   }
   $('who').textContent=S.counting?T('duel.depart',{n:S.count}):T('duel.ajouer',{nom:S.names[S.turn],niveau:S.lvl});
-  dphase();bandRender();
+  dphase();bandRender();bandFit();
 }
 /* Duel en bandeau (story 5.2, docs/ux.md §5.5). Étape du duel en classe sur #game (ph-wait, ph-cd, ph-run, ph-end) ;
    zone de réponse du bandeau (#dans) : « Prêts ? », « Départ dans 3… », niveau en cours, puis la réponse après une
