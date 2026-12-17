@@ -176,7 +176,7 @@ Choix de Ced du 16 décembre 2026 (plan `plans/epic-14-v2-3d.md` du projet claud
 | [14.5](14.5-sacre-3d.md) | Sacre et fin de partie en 3D : musique dès 9 s avec la dernière vague, caméra jusqu'au grand écran, carton sur l'écran, salle qui reste dorée | 14.4 | Faite (PR #9) |
 | [14.6](14.6-vue-duel.md) | Vue Duel et transitions plateau ↔ duel : caméra qui plonge vers le grand écran, animateur qui sort à droite, contenu du duel posé sur l'écran 3D, retour par le même chemin puis vague | 14.3 | Faite (PR #10) |
 | [14.7](14.7-bandeau-fusion.md) | Bandeau du duel « Fusion 1 » (aussi sans 3D) : six blocs de verre, catégorie dorée, main en violet | — | En revue |
-| 14.8 | Intro « Allumage » en 3D : même mise en scène « Traversée », calée sur `generique.mp3` | 14.1 | Brouillon |
+| [14.8](14.8-intro-3d.md) | Intro « Allumage » en 3D : même mise en scène « Traversée », calée sur `generique.mp3` ; 20 candidats en photo sur un sol de 4 × 5, famille en caméo | 14.1 | Faite, en revue |
 | 14.9 | Test réel : ordinateur en HDMI sur la TV, et TV Samsung (repli v1) (Ced) | 14.6, 14.8 | Brouillon |
 
 ## Ordre de passage
