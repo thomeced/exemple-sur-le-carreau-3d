@@ -15,6 +15,8 @@
    lanceront leur propre boucle le temps d'une animation, puis l'arrêteront.
    Story 14.2 : js/salle3d.js (salle, estrade, écran et plateau) est importé ici ; il remplace SLC3D.rendre et ajoute
    SLC3D.plateau. Le canvas n'est affiché que sur le plateau (html.slc3d-grid).
+   Story 14.8 : js/intro3d.js ajoute SLC3D.intro (intro en 3D, pilotée par intro.js ; canvas par-dessus le jeu pendant
+   l'intro, html.slc3d-intro ; SLC3D.introActive met en pause le rendu du plateau).
    Événement « slc3d » sur window quand l'état change (detail : SLC3D). */
 const S3={pret:false,raison:'en attente',THREE:null,scene:null,camera:null,renderer:null,canvas:null,rendre(){},stop(){}};
 window.SLC3D=S3;
@@ -75,6 +77,9 @@ async function demarrer(){
     // Salle et plateau (story 14.2) : module chargé avec la même version que le jeu.
     const salle=await import(new URL('./salle3d.js'+(v?'?v='+v:''),import.meta.url).href);
     salle.monter(S3);
+    // Intro « Allumage » en 3D (story 14.8) : construite seulement au lancement de l'intro, par intro.js.
+    const intro=await import(new URL('./intro3d.js'+(v?'?v='+v:''),import.meta.url).href);
+    intro.monter(S3);
     changer(true,'');
     taille();
   }catch(e){

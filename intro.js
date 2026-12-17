@@ -33,6 +33,9 @@
  * - Mouvement réduit : plan final fixe (écran et logo), 3 s.
  * - Mode allégé (classe « lite » sur <html>, TV) : ni halo sur les lignes du sol, ni faisceaux de projecteurs.
  * - Si une image ne se charge pas, l'intro est sautée.
+ * - v2, story 14.8 : si la 3D est prête (SLC3D.pret), la scène est dessinée en 3D par js/intro3d.js (SLC3D.intro :
+ *   20 candidats en photo de assets/intro3d/, animateur en photo, mêmes repères) ; tout le reste (boutons, musique, synchro,
+ *   fin) est inchangé. Une image 3D manquante : retour à l'intro v1. SLC_INTRO.en3d dit laquelle est jouée.
  * - Fin de l'intro : événement « slc:intro-end » sur document, et window.SLC_INTRO_DONE = true.
  *   SLC_INTRO.t : temps écoulé dans l'intro, en secondes ; SLC_INTRO.musique : position de la musique, ou null si elle
  *   ne joue pas (pour les tests).
@@ -58,7 +61,7 @@
     document.head.appendChild(l);
   }
 
-  let box=null,done=false,timer=0,t0=0,audio=null,sndBtn=null,waitA=0,tNow=0,seekT=0,seekN=0;
+  let box=null,done=false,timer=0,t0=0,audio=null,sndBtn=null,waitA=0,tNow=0,seekT=0,seekN=0,M3=false,essai3d=false;
   /* Recaler la musique sur l'image (gros écart). Si le serveur ne permet pas d'avancer dans le fichier (pas de requêtes
      partielles), la musique repart de 0 : après 2 essais espacés d'1 s, c'est l'image qui suit la musique. */
   function caler(now,ta){
@@ -101,7 +104,8 @@
     removeEventListener('keydown',onKey);removeEventListener('resize',onResize);
     fadeOut(450);
     root.classList.remove('slci-on');
-    const fin=()=>{if(box)box.remove();hide.remove();window.SLC_INTRO_DONE=true;try{sessionStorage.setItem(VKEY,'1')}catch(e){}document.dispatchEvent(new CustomEvent('slc:intro-end'))};
+    if(M3)root.classList.add('slc3d-intro-out'); // intro 3D : le canvas s'efface avec le calque
+    const fin=()=>{if(essai3d&&window.SLC3D&&SLC3D.intro){root.classList.remove('slc3d-intro-out');SLC3D.intro.fin()}if(box)box.remove();hide.remove();window.SLC_INTRO_DONE=true;try{sessionStorage.setItem(VKEY,'1')}catch(e){}document.dispatchEvent(new CustomEvent('slc:intro-end'))};
     if(box&&box.classList.contains('slci-ready')){box.classList.add('slci-out');setTimeout(fin,500)}else fin();
   }
   function onKey(e){if(e.key==='Escape')end()}
@@ -178,6 +182,7 @@
     }
   }
   function frame(t){
+    if(M3){SLC3D.intro.image(t);return} // intro en 3D (story 14.8) : js/intro3d.js dessine la scène au temps t
     if(!S)return;
     const W=box.clientWidth,H=box.clientHeight,C=camera(t),F=C.f*H,pu=reduce?0:pulse(t);
     if(!reduce){C.x+=.035*Math.sin(t*.7)+.012*Math.sin(t*1.9);C.y+=.02*Math.sin(t*1.1+1);C.p+=.004*Math.sin(t*.8)} // caméra portée
@@ -289,11 +294,22 @@
     box.querySelector('.slci-skip').onclick=end;
     sndBtn=box.querySelector('.slci-snd');if(sndBtn){sndBtn.onclick=toggleSnd;showSnd(false);mkAudio()}
     addEventListener('keydown',onKey);
-    scene();
     const fail=setTimeout(end,8000); // réseau trop lent : on n'attend pas plus
-    Promise.all([cssReady].concat([...box.querySelectorAll('img')].map(i=>load(i.src)))).then(()=>{
-      clearTimeout(fail);if(done)return;
-      box.classList.add('slci-ready');
+    // Intro v1 : calques posés dans la page, puis toutes les images chargées.
+    const v1=()=>{scene();return Promise.all([cssReady].concat([...box.querySelectorAll('img')].map(i=>load(i.src))))};
+    /* Story 14.8 : si la 3D est prête (js/scene3d.js), intro en 3D (js/intro3d.js), mêmes boutons, même musique, même
+       synchro ; si une de ses images manque, on repasse à l'intro v1. Sans 3D (mode allégé, mouvement réduit, ?3d=0,
+       pas de WebGL), intro v1 à l'identique. */
+    const s3=window.SLC3D;let pret;
+    if(s3&&s3.pret&&s3.intro){
+      essai3d=true;box.classList.add('slci-3d');
+      const lg=typeof LANGC!=='undefined'&&LANGC==='en'?'logo-en.webp':'logo.webp';
+      pret=Promise.all([cssReady,s3.intro.charger({perso:n=>base+'assets/intro3d/'+n+'.webp'+VQ,hote:i=>src('host-'+i+'.webp'),logo:src(lg)})])
+        .then(()=>{M3=true},()=>{essai3d=false;box.classList.remove('slci-3d');if(window.SLC3D&&SLC3D.intro)SLC3D.intro.fin();return v1()});
+    }else pret=v1();
+    pret.then(()=>{
+      clearTimeout(fail);if(done){if(M3)SLC3D.intro.fin();return}
+      box.classList.add('slci-ready');if(M3)SLC3D.intro.debut();
       requestAnimationFrame(()=>requestAnimationFrame(now=>{
         box.classList.add('slci-run');t0=now;loop(now);addEventListener('resize',onResize);
         box.querySelector('.slci-skip').focus({preventScroll:true});
@@ -350,6 +366,7 @@
     const sk=box.querySelector('.slci-skip');if(sk&&document.activeElement===sndBtn)sk.focus({preventScroll:true});
   });
   window.SLC_INTRO={start,setMode,mode,stop(){if(box&&!done)end()},get started(){return started},get t(){return box&&t0?tNow:0},
-    get musique(){return audio&&!audio.paused?audio.currentTime:null}}; // musique : position de lecture (tests de synchro)
+    get musique(){return audio&&!audio.paused?audio.currentTime:null}, // musique : position de lecture (tests de synchro)
+    get en3d(){return M3}}; // intro dessinée en 3D (story 14.8)
   addEventListener('hashchange',()=>{if(location.hash.startsWith('#arbitre')){if(box)end();else skipAll()}});
 })();

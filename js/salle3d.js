@@ -463,7 +463,7 @@ export function monter(S3){
   }
   let id=0,minu=0;
   function demander(){if(!visible||id)return;clearTimeout(minu);minu=0;id=requestAnimationFrame(tic)}
-  function tic(){id=0;if(!visible)return;const now=performance.now(),actif=majAnim(now);couleurs(now);majEcran();comp.render();
+  function tic(){id=0;if(!visible||S3.introActive)return; /* intro 3D en cours (story 14.8) : elle a le canvas */const now=performance.now(),actif=majAnim(now);couleurs(now);majEcran();comp.render();
     if(actif)demander();else if(!minu)minu=setTimeout(()=>{minu=0;demander()},66)}
   function disposer(nx,ny){
     const k=Math.max(nx,ny)/4,W=nx*S,D=ny*S,zS=-D/2-4.2*k;

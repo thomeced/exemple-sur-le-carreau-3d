@@ -376,6 +376,11 @@ html.slc-arb main{padding-top:12px}
 /* Plateau en 3D (story 14.2, js/salle3d.js) : canvas affiché seulement sur le plateau ; décor CSS de la v1 masqué ;
    plateau SVG gardé (règles, clavier, lecteurs d'écran) mais invisible, les clics passent par le canvas. */
 html.slc3d-grid #scene3d{display:block}
+/* Intro en 3D (story 14.8) : le canvas passe par-dessus le jeu, sous les boutons de l'intro (calque .slci transparent). */
+html.slc3d-intro #scene3d{display:block;z-index:999}
+html.slc3d-intro .slci{background:none}
+html.slc3d-intro .slci-sky,html.slc3d-intro .slci-cam{display:none}
+html.slc3d-intro-out #scene3d{opacity:0;transition:opacity .5s ease}
 html.slc3d-grid body::before,html.slc3d-grid body::after,html.slc3d-grid #grid::before,html.slc3d-grid #grid::after{display:none}
 html.slc3d-grid #grid{z-index:1}
 html.slc3d-grid #gboard svg{opacity:0;pointer-events:none}
