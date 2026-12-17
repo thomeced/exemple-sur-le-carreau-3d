@@ -184,7 +184,7 @@ Test en famille de Ced (17 décembre 2026) : avant la partie, l'écran du jeu ne
 
 | Story | Titre | Dépend de | Statut |
 |---|---|---|---|
-| [15.1](15.1-ecrans-noirs.md) | Accueil noir (QR code seul, « Autres options » vers l'ancien accueil) et préparation noire avec des répliques d'animateurs à la place des cartes « Comment jouer » ; plus de logo seul après « Nouvelle partie » | — | Faite, en revue |
+| [15.1](15.1-ecrans-noirs.md) | Accueil noir (QR code seul, « Autres options » vers l'ancien accueil) et préparation noire avec des répliques d'animateurs à la place des cartes « Comment jouer » ; plus de logo seul après « Nouvelle partie » | — | Faite, en revue (PR #13) |
 
 ## Ordre de passage
 0.1 → 0.2 → 0.3 → 1.1 → 1.2 → 1.3 → 1.4 → E2 → E3 (3.1 seule) → E4.
