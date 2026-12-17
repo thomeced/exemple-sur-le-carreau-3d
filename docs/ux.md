@@ -116,6 +116,7 @@ Maquettes : planche Design « Sur le carreau — Accueil TV » (https://claude.a
 ### 5.5 TV : duel (variante 1, « bandeau »)
 D'après la photo de l'émission fournie par Ced : plus de barre en haut ; grand écran central, chronos et réponse dans un bandeau en bas.
 - Grand écran central (environ 1440 × 780 px), cadre doré ; deux colonnes néon violettes sur les côtés de la scène.
+- **v2, story 14.7** : le bandeau ci-dessous est remplacé par « Fusion 1 » : six blocs de verre séparés (noms et catégorie dorée en haut, chronos et réponse en bas), le joueur qui a la main en violet au lieu de sa couleur, pas de lueur autour de la zone de réponse. Les étapes de la zone de réponse sont inchangées.
 - Bandeau en bas, sur toute la largeur :
   - à gauche et à droite, chaque joueur (sans « N trouvés », Ced, 28/11) : nom en majuscules dans sa couleur (jaune `#FFC53D`, cyan `#5CE1FF`), chrono 128 px ; le joueur qui a la main est allumé (bord et chiffre à sa couleur), l'autre éteint ; chrono en rouge à 5 s ou moins ;
   - au centre, onglet violet de la catégorie seule, sans son type (36 px ; Ced, 28/11), puis zone de réponse (142 px de haut).
