@@ -157,10 +157,11 @@ lancer('plateau3d',async env=>{
   await jeu.clock.runFor(3000);await pause(80);
   du=await jeu.evaluate(()=>{const e=SLC3D.plateau.etat(),r=document.querySelector('#game .dscreen').getBoundingClientRect(),c=getComputedStyle(document.querySelector('#game .dscreen'));
     return{...e,pose:document.documentElement.classList.contains('slc3d-pose'),canvas:getComputedStyle(document.getElementById('scene3d')).display,r:{l:r.left,t:r.top,w:r.width,h:r.height},pos:c.position,ratio:r.width/innerWidth,ih:innerHeight}});
-  attendu(du.pose&&!du.glisse&&du.canvas==='block'&&du.pos==='fixed'&&du.ratio>.45&&du.ratio<.7&&du.r.t>0&&du.r.t+du.r.h<du.ih*.9&&!du.anim.vu,'Vue Duel : '+JSON.stringify(du));
+  attendu(du.pose&&!du.glisse&&du.canvas==='block'&&du.pos==='fixed'&&du.ratio>.45&&du.ratio<.7&&du.r.t>0&&du.r.t+du.r.h<du.ih*.9&&du.anim.vu&&du.anim.x===0&&du.tamis<.5,'Vue Duel (animateur encore à sa console, salle tamisée) : '+JSON.stringify(du));
   attendu(du.logo>.9,'Logo du grand écran absent pendant l’attente : '+du.logo);
   await jeu.evaluate(()=>launch());await jeu.clock.runFor(4500);await pause(80);
-  attendu(await jeu.evaluate(()=>/ph-run/.test(document.getElementById('game').className)&&SLC3D.plateau.etat().logo<.05),'Logo de l’écran pas effacé sous l’élément du duel');
+  du=await jeu.evaluate(()=>({...SLC3D.plateau.etat(),run:/ph-run/.test(document.getElementById('game').className)}));
+  attendu(du.run&&du.logo<.05&&!du.anim.vu,'Après le compte à rebours : logo effacé sous l’élément, animateur sorti : '+JSON.stringify(du));
   await jeu.evaluate(()=>{S.t[S.turn]=0;finish()});await jeu.clock.runFor(300);
   await jeu.evaluate(()=>gridAfterDuel());await jeu.clock.runFor(400);await pause(60);
   du=await jeu.evaluate(()=>({...SLC3D.plateau.etat(),sort:document.getElementById('game').classList.contains('dsort3'),vagueG:!!G.vague}));

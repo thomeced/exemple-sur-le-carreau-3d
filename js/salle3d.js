@@ -339,7 +339,8 @@ export function monter(S3){
     // Vue Duel (story 14.6) : le logo reste sur le grand écran pendant l'attente, puis s'efface sous l'élément du duel.
     {const g=enDuel()&&/\bph-(cd|run|end)\b/.test(GAME.className)?0:1;logoD+=(g-logoD)*.18;if(Math.abs(g-logoD)>.004)actif=true;else logoD=g;logoMat.opacity*=logoD}
     if(animAnim(now))actif=true;
-    const tg=typeof G!=='undefined'&&G&&G.draw?.65:1;tamis+=(tg-tamis)*.08;if(Math.abs(tg-tamis)>.003)actif=true;else tamis=tg;
+    // Salle baissée pendant le tirage ; plus encore en vue Duel (retour de Ced, 17/12/2026 : les projecteurs éblouissaient l'écran).
+    const tg=P&&P.vue==='duel'?DUEL.tamis:typeof G!=='undefined'&&G&&G.draw?.65:1;tamis+=(tg-tamis)*.08;if(Math.abs(tg-tamis)>.003)actif=true;else tamis=tg;
     // Caméra : vue des gradins pendant l'allumage, vue Grille dès que le tirage commence et jusqu'au duel.
     if(!SC&&vueVoulue()!==P.vue)vers(vueVoulue());
     if(anc){const u=Math.min(1,(now-anc.t0)/anc.d),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
@@ -507,20 +508,21 @@ export function monter(S3){
        (courbe de Bézier), et revient par le même chemin. */
     if(v==='duel'||de==='duel'){const a=v==='duel'?anc.p0:anc.p1,b=v==='duel'?anc.p1:anc.p0,M=DUEL.voies[DUEL.voie];
       anc.d=M.d;anc.versDuel=v==='duel';anc.pc=new THREE.Vector3(0,b.y+(a.y-b.y)*M.h,b.z+(a.z-b.z)*M.z)}
-    if(v==='duel'&&ANIM)ANIM.userData.t0=now+anc.d*DUEL.sortie;
+    if(v==='duel'&&ANIM)ANIM.userData.t0=0;
     demander();return anc.d;
   }
 
   /* Réglages de la vue Duel (story 14.6). voie : chemin de la caméra (h, z : point de contrôle, entre l'arrivée (0) et le
      départ (1), en hauteur et en profondeur ; d : durée en ms) ; sortie : départ de l'animateur, en part du trajet. */
-  // Choix de Ced (17/12/2026) : chemin « Survol » en 4 s ; animateur qui part tard (80 % du trajet) et lentement (2,6 s).
-  const DUEL={larg:.58,bas:.55,vise:.3,voie:'survol',sortie:.8,marche:2600,
+  /* Choix de Ced (17/12/2026) : chemin « Survol » en 4 s ; l'animateur reste à sa console pendant l'attente et sort
+     lentement (2,6 s) quand le compte à rebours commence ; salle tamisée (tamis) pendant le duel. */
+  const DUEL={larg:.58,bas:.55,vise:.3,voie:'survol',marche:2600,tamis:.45,
     voies:{plongee:{h:.55,z:.1,d:2200},survol:{h:.02,z:.55,d:4000}}};
-  // Animateur : se tourne vers la droite et sort en marchant (2,6 s), puis disparaît ; reprend sa place hors de la vue Duel.
+  // Animateur : au début du compte à rebours (t0, posé par l'observateur de #game), se tourne vers la droite et sort en marchant, puis disparaît ; reprend sa place hors de la vue Duel.
   function animAnim(now){
     if(!ANIM)return false;const u=ANIM.userData;
     if(P.vue!=='duel'){if(!anc&&(ANIM.position.x!==u.x0||!ANIM.visible)){ANIM.position.x=u.x0;ANIM.position.y=.3*u.k;ANIM.rotation.y=0;ANIM.visible=true}return false}
-    const e=(now-u.t0)/DUEL.marche;if(e<0)return true;if(e>=1){ANIM.visible=false;return false}
+    if(!u.t0)return false;const e=(now-u.t0)/DUEL.marche;if(e>=1){ANIM.visible=false;return false}
     ANIM.rotation.y=-Math.PI/2*ease(Math.min(1,e*4));ANIM.position.x=u.x0+Math.pow(e,1.25)*5.5*u.k;ANIM.position.y=.3*u.k+Math.abs(Math.sin(e*Math.PI*7))*.05*u.k;return true;
   }
   /* Position du grand écran à l'image (story 14.6) : le contenu HTML du duel (.dscreen) est posé exactement dessus, par les
@@ -546,7 +548,9 @@ export function monter(S3){
   }
   new MutationObserver(majVisible).observe(grid,{attributes:true,attributeFilter:['hidden']});
   // Écran du duel : affiché, masqué, phase (attente, compte à rebours, élément, fin), sortie (.dsort).
-  if(GAME)new MutationObserver(()=>{majVisible();if(visible)demander()}).observe(GAME,{attributes:true,attributeFilter:['hidden','class']});
+  if(GAME)new MutationObserver(()=>{majVisible();
+    if(ANIM&&P&&P.vue==='duel'&&!ANIM.userData.t0&&/\bph-(cd|run|end)\b/.test(GAME.className))ANIM.userData.t0=performance.now();
+    if(visible)demander()}).observe(GAME,{attributes:true,attributeFilter:['hidden','class']});
   // Tout changement du plateau SVG (couleurs, classes des bords, textes, nouveau plateau) est recopié à l'image suivante.
   let prevu=false;const plus=()=>{if(prevu)return;prevu=true;requestAnimationFrame(()=>{prevu=false;if(visible)recopier()})};
   const gb=document.getElementById('gboard');
