@@ -300,14 +300,31 @@ export function monter(S3){
   function couleurs(now){
     const w=now/1400,sb=(1-SB.pen*.8)*(1+SB.ecl*.6);
     // orForce (story 14.4) : la salle vire à l'or au gain de la case d'or, et brièvement à sa mise en jeu.
-    for(const l of LUM){teinte(l.ph+w,l.c).lerp(OR,orForce).multiplyScalar(l.f*allume(l.ph)*tamis*(1+orForce*.35)*sb)}
+    // Zoom de la vue Duel (story 14.10) : projecteurs, faisceaux et mur de points s'éteignent avec le zoom (salle au noir).
+    const nz=1-ZD.v;
+    for(const l of LUM){teinte(l.ph+w,l.c).lerp(OR,orForce).multiplyScalar(l.f*allume(l.ph)*tamis*(1+orForce*.35)*sb*nz)}
     if(POINTS){const{m,cols}=POINTS,c=new THREE.Color();for(let i=0;i<m.count;i++){const x=(i%cols)/(cols-1),on=Math.max(0,Math.min(1,(niv*1.25-Math.abs(x-.5)*2)/.25));
       // Sacre : le mur de points ondule doucement, rang par rang, une fois la salle dorée.
       const ond=SB.ond?1-SB.ond*.35+SB.ond*.35*(.5+.5*Math.sin(Math.floor(i/cols)*.9-now/260)):1;
-      teinte(x*Math.PI*2+w,c).lerp(OR,orForce).multiplyScalar(1.25*on*(.4+.6*tamis)*sb*ond);m.setColorAt(i,c)}m.instanceColor.needsUpdate=true}
+      teinte(x*Math.PI*2+w,c).lerp(OR,orForce).multiplyScalar(1.25*on*(.4+.6*tamis)*sb*ond*nz);m.setColorAt(i,c)}m.instanceColor.needsUpdate=true}
     LAMPES.forEach(([l,i])=>l.intensity=i*(.15+.85*niv)*(1-SB.pen*.7));HEMI.intensity=.5*(1-SB.pen*.7);DIRL.intensity=1-SB.pen*.7;
     if(LISERE)LISERE.color.set(GC0.neon).multiplyScalar(1.15*Math.min(1,.25+niv)*(1+SB.ecl*.8));
   }
+  /* Zoom de la vue Duel (story 14.10, démo validée par Ced le 18/12/2026) : une fois la caméra posée en vue Duel, quand
+     l'animateur commence à sortir (début du compte à rebours), elle avance vers le grand écran jusqu'à ce qu'il remplisse
+     l'espace au-dessus du bandeau ; la salle passe au noir. À la fin du duel, elle recule au cadrage de départ (avant le
+     retour au plateau, 4 s après la fin). ZD.v : 0 (cadrage de départ) à 1 (zoom), déjà adouci. */
+  const ZD={v:0,de:0,vers:0,t0:0,d:1,fin:0};
+  function zoomDuel(now){
+    const enVue=P.vue==='duel'&&!anc&&!SC&&enDuel(),t0=ANIM&&ANIM.userData.t0,fin=enVue&&/\bph-end\b/.test(GAME.className),Z=DUEL.zoom;
+    if(!fin)ZD.fin=0;else if(!ZD.fin)ZD.fin=now;
+    const cible=enVue&&t0&&(fin?now-ZD.fin<Z.recul:now-t0>=Z.retard)?1:0;
+    if(cible!==ZD.vers){ZD.de=ZD.v;ZD.vers=cible;ZD.t0=now;ZD.d=cible?Z.duree:enVue?Z.retour:600}
+    ZD.v=ZD.de+(ZD.vers-ZD.de)*ease((now-ZD.t0)/ZD.d);
+    // Les retours en arrière (fin du duel, recul) se décident au fil du temps : on reste éveillé tant qu'un zoom est en cours ou à venir.
+    return ZD.v!==ZD.vers||(enVue&&t0&&cible===0&&!fin)||(fin&&cible===1);
+  }
+  function poseDuel(){const q=poses();if(ZD.v<=0)return q.duel;return{p:q.duel.p.clone().lerp(q.zoom.p,ZD.v),c:q.duel.c.clone().lerp(q.zoom.c,ZD.v)}}
   function majAnim(now){
     if(!P)return false;let actif=false;
     const enAllumage=typeof G!=='undefined'&&G&&G.lit===false;
@@ -350,6 +367,8 @@ export function monter(S3){
       else{cam.position.lerpVectors(anc.p0,anc.p1,e);cam.position.y+=Math.sin(e*Math.PI)*1.2*P.k;CIBLE.lerpVectors(anc.c0,anc.c1,e)}
       cam.lookAt(CIBLE);
       if(u>=1)anc=0;else actif=true}
+    if(zoomDuel(now))actif=true;
+    if(!SC&&!anc&&P.vue==='duel'&&(ZD.v>0||ZD.vers)){const q=poseDuel();cam.position.copy(q.p);CIBLE.copy(q.c);cam.lookAt(CIBLE)}
     return actif||enAllumage;
   }
   /* ---------- Capture et case d'or (story 14.4) ---------- */
@@ -487,6 +506,13 @@ export function monter(S3){
          environ 58 % de la largeur et le haut de l'image ; les candidats sont sur les côtés, le bandeau du duel en bas. */
       duel:(()=>{const ec=ecran.position,de=Math.max(ECW*P.k/DUEL.larg/(2*Math.tan(fovH/2)),ECH*P.k/.5/(2*t));
         return{p:new THREE.Vector3(0,ec.y-DUEL.bas*P.k,ec.z+de),c:new THREE.Vector3(0,ec.y-DUEL.vise*P.k,ec.z)}})(),
+      /* Zoom de la vue Duel (story 14.10) : l'écran, cadre compris, remplit l'espace entre une marge en haut et le haut du
+         bandeau (au plus zoom.larg de la largeur) ; caméra abaissée face à l'écran, sans inclinaison (pas d'effet de trapèze). */
+      zoom:(()=>{const ec=ecran.position,Z=DUEL.zoom,b=document.querySelector('#game .dband'),r=b&&b.getBoundingClientRect(),H=Math.max(1,innerHeight);
+        const bas=(r&&r.height?r.top/H:.72)-Z.ecart,haut=Z.marge,Ef=(ECW+.3)*P.k,Eh=(ECH+.3)*P.k;
+        let h=Math.max(.2,bas-haut);if(h*(Ef/Eh)/asp>Z.larg)h=Z.larg*asp*Eh/Ef;
+        const d=Eh/(2*h*t),y=ec.y-(1-(haut+bas))*t*d;
+        return{p:new THREE.Vector3(0,y,ec.z+d),c:new THREE.Vector3(0,y,ec.z)}})(),
       // Sacre (story 14.5) : face au grand écran, un peu au-dessus ; l'écran occupe environ 70 % de la largeur.
       ecran:(()=>{const ec=ecran.position,de=Math.max(ECW*P.k*1.42/(2*Math.tan(fovH/2)),ECH*P.k*1.9/(2*t)),dir=new THREE.Vector3(0,.2,1).normalize();
         return{p:ec.clone().addScaledVector(dir,de),c:ec.clone().add(new THREE.Vector3(0,-.12*P.k,0))}})()};
@@ -495,7 +521,7 @@ export function monter(S3){
     if(!P)return;cam.aspect=innerWidth/Math.max(1,innerHeight);cam.updateProjectionMatrix();
     if(SC)return; // sacre : la caméra est placée à chaque image par sacreAnim
     if(anc){const q=poses()[P.vue];anc.p1=q.p;anc.c1=q.c;return}
-    const q=poses()[P.vue];cam.position.copy(q.p);CIBLE.copy(q.c);cam.lookAt(CIBLE);
+    const q=P.vue==='duel'?poseDuel():poses()[P.vue];cam.position.copy(q.p);CIBLE.copy(q.c);cam.lookAt(CIBLE);
   }
   // Glissement de caméra (1,8 s) vers une vue ; renvoie le temps qu'il reste avant d'y être (0 si on y est déjà).
   function vers(v){
@@ -517,7 +543,10 @@ export function monter(S3){
   /* Choix de Ced (17/12/2026) : chemin « Survol » en 4 s ; l'animateur reste à sa console pendant l'attente et sort
      lentement (2,6 s) quand le compte à rebours commence ; salle tamisée (tamis) pendant le duel. */
   const DUEL={larg:.58,bas:.55,vise:.3,voie:'survol',marche:2600,tamis:.45,
-    voies:{plongee:{h:.55,z:.1,d:2200},survol:{h:.02,z:.55,d:4000}}};
+    voies:{plongee:{h:.55,z:.1,d:2200},survol:{h:.02,z:.55,d:4000}},
+    /* Zoom (story 14.10) : départ 0,5 s après le début de la sortie de l'animateur, en 2 s (fini à la fin du compte à rebours) ;
+       recul 1,5 s après la fin du duel, en 1,6 s ; marges en part de la hauteur de l'image. */
+    zoom:{retard:500,duree:2000,recul:1500,retour:1600,marge:.03,ecart:.025,larg:.96}};
   // Animateur : au début du compte à rebours (t0, posé par l'observateur de #game), se tourne vers la droite et sort en marchant, puis disparaît ; reprend sa place hors de la vue Duel.
   function animAnim(now){
     if(!ANIM)return false;const u=ANIM.userData;
@@ -569,7 +598,7 @@ export function monter(S3){
   document.fonts&&document.fonts.ready.then(()=>{if(P)P.sig='';plus()});
   S3.rendre=rendre;
   S3.plateau={recopier,finVague,sacre,duel:DUEL,vers:()=>P&&visible?vers(vueVoulue()):0,
-    etat:()=>({niv,tamis,vue:P&&P.vue,glisse:!!anc,anim:ANIM?{x:ANIM.position.x,vu:ANIM.visible}:null,trace:P&&P.neons?Math.min(1,P.neons[0].geometry.drawRange.count/P.neons[0].geometry.index.count):0,logo:logoMat.opacity,vague:VG.uR.value,sacre:SC?{t:SC.t,carton:CART.material.opacity,pen:SB.pen,or:orForce,ecran:SC.u}:null,or:orForce,gain:!!(P&&P.gain),plus:!!(P&&P.plus),perdant:P&&P.vk?P.fOld:1}),focus:()=>P&&P.focusI!=null?P.pos(P.focusI):null,dalles:()=>P?P.dalles:[],etiquettes:()=>P?P.etiq:new Map(),lignes:()=>P?P.traits:[],camera:cam,visible:()=>visible};
+    etat:()=>({niv,tamis,zoom:ZD.v,vue:P&&P.vue,glisse:!!anc,anim:ANIM?{x:ANIM.position.x,vu:ANIM.visible}:null,trace:P&&P.neons?Math.min(1,P.neons[0].geometry.drawRange.count/P.neons[0].geometry.index.count):0,logo:logoMat.opacity,vague:VG.uR.value,sacre:SC?{t:SC.t,carton:CART.material.opacity,pen:SB.pen,or:orForce,ecran:SC.u}:null,or:orForce,gain:!!(P&&P.gain),plus:!!(P&&P.plus),perdant:P&&P.vk?P.fOld:1}),focus:()=>P&&P.focusI!=null?P.pos(P.focusI):null,dalles:()=>P?P.dalles:[],etiquettes:()=>P?P.etiq:new Map(),lignes:()=>P?P.traits:[],camera:cam,visible:()=>visible};
   majVisible();
 }
 // Générateur pseudo-aléatoire stable (étoiles identiques d'une partie à l'autre).

@@ -96,7 +96,7 @@ lancer('plateau3d',async env=>{
     d.updateMatrixWorld();const p=d.getWorldPosition(new SLC3D.THREE.Vector3()).project(SLC3D.plateau.camera);return{i,o:G.cells[i].owner,x:(p.x+1)/2*innerWidth,y:(1-p.y)/2*innerHeight}});
   attendu(cible,'Aucune case adversaire');
   await jeu.mouse.click(cible.x,cible.y);await pause(200);
-  attendu(await jeu.evaluate(()=>G.sel),'Clic sur la dalle sans effet (case '+cible.i+')');
+  attendu(await jeu.evaluate(()=>G.sel!=null),'Clic sur la dalle sans effet (case '+cible.i+')');
   attendu(await jeu.evaluate(o=>G.sel===o,cible.o),'Mauvais adversaire choisi');
 
   etape('focus clavier');
@@ -162,7 +162,13 @@ lancer('plateau3d',async env=>{
   await jeu.evaluate(()=>launch());await jeu.clock.runFor(4500);await pause(80);
   du=await jeu.evaluate(()=>({...SLC3D.plateau.etat(),run:/ph-run/.test(document.getElementById('game').className)}));
   attendu(du.run&&du.logo<.05&&!du.anim.vu,'Après le compte à rebours : logo effacé sous l’élément, animateur sorti : '+JSON.stringify(du));
-  await jeu.evaluate(()=>{S.t[S.turn]=0;finish()});await jeu.clock.runFor(300);
+  // Story 14.10 : zoom sur le grand écran (il remplit l'espace au-dessus du bandeau), salle au noir.
+  du=await jeu.evaluate(()=>{const e=SLC3D.plateau.etat(),r=document.querySelector('#game .dscreen').getBoundingClientRect(),b=document.querySelector('#game .dband').getBoundingClientRect();
+    return{zoom:e.zoom,ratio:r.width/innerWidth,t:r.top,bas:r.bottom,band:b.top,ih:innerHeight}});
+  attendu(du.zoom===1&&du.ratio>.75&&du.t>0&&du.bas<du.band,'Zoom sur l’écran pendant le duel : '+JSON.stringify(du));
+  await jeu.evaluate(()=>{S.t[S.turn]=0;finish()});await jeu.clock.runFor(3400);await pause(80);
+  du=await jeu.evaluate(()=>SLC3D.plateau.etat());
+  attendu(du.zoom===0&&du.vue==='duel'&&!du.glisse,'Recul au cadrage de départ à la fin du duel : '+JSON.stringify({zoom:du.zoom,vue:du.vue}));
   await jeu.evaluate(()=>gridAfterDuel());await jeu.clock.runFor(400);await pause(60);
   du=await jeu.evaluate(()=>({...SLC3D.plateau.etat(),sort:document.getElementById('game').classList.contains('dsort3'),vagueG:!!G.vague}));
   attendu(du.vue==='grille'&&du.glisse&&du.sort&&!du.vagueG,'Retour : caméra vers la vue Grille, duel qui s’efface, vague pas encore partie : '+JSON.stringify(du));

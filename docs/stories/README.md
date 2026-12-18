@@ -177,6 +177,7 @@ Choix de Ced du 16 décembre 2026 (plan `plans/epic-14-v2-3d.md` du projet claud
 | [14.6](14.6-vue-duel.md) | Vue Duel et transitions plateau ↔ duel : caméra qui plonge vers le grand écran, animateur qui sort à droite, contenu du duel posé sur l'écran 3D, retour par le même chemin puis vague | 14.3 | Faite (PR #10) |
 | [14.7](14.7-bandeau-fusion.md) | Bandeau du duel « Fusion 1 » (aussi sans 3D) : six blocs de verre, catégorie dorée, main en violet | — | En revue |
 | [14.8](14.8-intro-3d.md) | Intro « Allumage » en 3D : même mise en scène « Traversée », calée sur `generique.mp3` ; 20 candidats en photo sur un sol de 4 × 5, famille en caméo | 14.1 | Faite, en revue |
+| [14.10](14.10-zoom-duel.md) | Zoom sur le grand écran pendant le duel (dès la sortie de l'animateur), salle au noir, recul à la fin du duel | 14.6 | En revue |
 | 14.9 | Test réel : ordinateur en HDMI sur la TV, et TV Samsung (repli v1) (Ced) | 14.6, 14.8 | Brouillon |
 
 ## E15 Écrans d'attente sobres
