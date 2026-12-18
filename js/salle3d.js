@@ -161,7 +161,7 @@ export function monter(S3){
     for(const[x,z,lx,lz]of[[0,-D/2-b/2,W+2*b,b],[0,D/2+b/2,W+2*b,b],[-W/2-b/2,0,b,D],[W/2+b/2,0,b,D]]){const r=new THREE.Mesh(new THREE.BoxGeometry(lx,hb,lz),metalS);r.position.set(x,top-hb/2+.02,z);plat.add(r)}
     const geoD=new THREE.BoxGeometry(S,hT,S),dalles=[];
     for(let i=0;i<nx*ny;i++){const m=new THREE.Mesh(geoD,matCase());
-      m.position.copy(pos(i));m.userData={i,de:new THREE.Color(0x0B1548),vers:new THREE.Color(0x0B1548),t0:0,d:0,fond:Math.floor(i/nx)===0?.85:1,fl:0,pk:0,py:0};plat.add(m);dalles.push(m)}
+      m.position.copy(pos(i));m.userData={i,de:new THREE.Color(0x0B1548),vers:new THREE.Color(0x0B1548),t0:0,d:0,fond:1,fl:0,pk:0,py:0};plat.add(m);dalles.push(m)}
     // Calque des traits : une image de la taille du plateau (plus une marge pour le bord), redessinée seulement quand les traits changent.
     // Un trait par bord de la grille, dans l'ordre de GV.E (js/plateau.js : bords horizontaux, puis verticaux).
     const pad=.08,cv=document.createElement('canvas');cv.width=Math.round((W+2*pad)/S*PXC);cv.height=Math.round((D+2*pad)/S*PXC);

@@ -120,6 +120,9 @@ const setSteps=(ol,cur)=>[...ol.children].forEach((li,i)=>{li.className=i<cur?'d
    La configuration est déjà vérifiée ; la partie démarre à la fin de l'intro (tout de suite en Sérieux ou si l'intro
    a déjà été vue). LANCE : lancement en attente de la fin de l'intro (étape « launch » pour la régie). */
 let LANCE=null;
+/* LNOIR : l'intro a démarré ; l'écran noir reste vide (ni réplique, ni texte, ni « Autres options ») jusqu'au retour à
+   la préparation (toPrep). Sans ça, la dernière réplique réapparaissait un instant entre la fin de l'intro et le plateau. */
+let LNOIR=false;
 function avecIntro(go){
   const I=window.SLC_INTRO;
   if(!I||I.started||window.SLC_INTRO_DONE)return go();
@@ -132,7 +135,7 @@ function avecIntro(go){
     LANCE=null;if(HOMEST==='launch')HOMEST='prep';
     go();gsSend(true);
   },{once:true});
-  I.start();gsSend(true);
+  I.start();LNOIR=true;homeRender();gsSend(true);
 }
 function lanceStop(){LANCE=null;if(HOMEST==='launch')HOMEST='prep';if(window.SLC_INTRO&&SLC_INTRO.stop)SLC_INTRO.stop()}
 // Le téléphone vient de se connecter : attente de la configuration (l'intro attend le lancement de la partie).
@@ -168,10 +171,11 @@ function homeRender(){
   // Écrans noirs (story 15.1) : QR code tant que le téléphone n'est pas là (ou s'il s'est déconnecté), sinon préparation.
   if(HOPTS&&HOMEST==='launch')HOPTS=false;
   $('home').classList.toggle('opts',HOPTS);
-  const qr=!prep||!on;$('hnqrv').hidden=!qr;$('hnprep').hidden=qr;$('hmore').hidden=HOMEST==='launch';
+  const qr=!prep||!on;$('hnqrv').hidden=!qr;$('hnprep').hidden=qr||LNOIR;$('hmore').hidden=HOMEST==='launch'||LNOIR;
+  $('hnq').hidden=HOMEST==='launch'; // pas de réplique pendant le lancement
   $('hnpt').textContent=HOMEST==='launch'?T('accueil.lancement'):T('attente.prep');
   // Répliques (js/aide.js) : seulement pendant la préparation sur le téléphone, régie connectée.
-  if(!$('home').hidden&&!HOPTS&&HOMEST==='prep'&&on)repliques();else if(REPL.on)repliquesStop();
+  if(!$('home').hidden&&!HOPTS&&!LNOIR&&HOMEST==='prep'&&on)repliques();else if(REPL.on)repliquesStop();
 }
 // Étape de l'écran du jeu, envoyée à la régie : home, launch, prep, local (configuration sur l'écran), play, over.
 function gphase(){
@@ -257,7 +261,7 @@ function toPrep(){
   if(G){clearTimeout(G.drawT);G.draw=false}
   gallumageStop();
   if(gAnimT){cancelAnimationFrame(gAnimT);gAnimT=null}
-  S=null;G=null;ORIGIN='phone';HOMEST='prep';HOPTS=false;
+  S=null;G=null;ORIGIN='phone';HOMEST='prep';HOPTS=false;LNOIR=false;
   try{sessionStorage.removeItem('slc-vue')}catch(e){}
   if(!$('pair').hidden)$('pair').hidden=true;
   show('home');pairTick();gsSend(true);
