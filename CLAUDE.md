@@ -29,6 +29,7 @@ Jeu web de salon inspiré de The Floor : duels de catégories sur une grille de 
 - Catégories : `categories.js` (Famille FR), `packs/pro.js` (édition Pro, clés `pro_*`), `langues/en.js` (Famille EN, clés `en_*`). Format expliqué en tête de `categories.js`.
 - **Fichiers générés, jamais modifiés à la main** : `photos.js` (`tools/photos-js.py`), `langues/photos-en.js` (`tools/photos-en.py`, à relancer après chaque `photos-js.py`), `silhouettes.js` (`tools/silhouettes/silhouettes.py`), `assets/intro/` (`tools/intro/calques.py`, sauf `logo.webp` et `logo-en.webp`).
 - `perso.js` (types de jeu et leur rendu), `editeur.html` (catégories perso, pour la fille de Ced : mot à trous, photos, indices seulement), `intro.js` (intro « Allumage », 20 s, calée sur `generique.mp3`), `sons.js` + `assets/sons/` (bruitages Earshot, recette `tools/sons/earshot.sh`), `credits.html`.
+- `tools/avatars/` (exploratoire, pas encore utilisé par le jeu) : `candidat_blender.py` construit un candidat 3D en `.glb` à partir d'une fiche JSON et du pack Quaternius (hors dépôt) ; mode d'emploi dans `tools/avatars/README.md`, suivi dans `plans/avatars-3d-blender.md` (projet claude.ai).
 
 ## Règles du jeu
 - **Duel** : deux chronos de 40 s, seul tourne celui du joueur qui a la main. Bonne réponse : la main passe. « Passé » : réponse révélée, −3 s. À 0, il perd. Niveaux 1 à 5 qui montent au fil du duel.

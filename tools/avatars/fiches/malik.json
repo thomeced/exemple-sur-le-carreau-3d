@@ -1,0 +1,18 @@
+{
+ "g": "h",
+ "peau": "#c98f66",
+ "cheveuxC": "#2a1c14",
+ "cheveux": "Hair_SimpleParted",
+ "barbe": true,
+ "haut": "#1f4b52",
+ "hautType": "tshirt",
+ "bas": "#4d6b96",
+ "chaussures": "boots",
+ "samples": 40,
+ "shots": [
+  "face",
+  "trois_quarts",
+  "visage"
+ ],
+ "glb": "malik.glb"
+}
