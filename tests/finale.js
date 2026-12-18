@@ -107,9 +107,9 @@ lancer('finale',async env=>{
   etape('manche 1 : b’s catégorie, a commence, a gagne');
   await regie.click('#rgrid [data-f="fman"]');
   await demarrer(jeu,regie);
-  let d=await jeu.evaluate(()=>({p0:S.pid[0],turn:S.turn,cat:document.getElementById('dcat').textContent,dp:document.querySelectorAll('#game .dpips').length,wb:document.getElementById('wback').hidden,t:S.t,T:G.T}));
+  let d=await jeu.evaluate(()=>({p0:S.pid[0],turn:S.turn,cat:document.getElementById('dcat').dataset.long,vu:document.getElementById('dcat').textContent,dp:document.querySelectorAll('#game .dpips').length,wb:document.getElementById('wback').hidden,t:S.t,T:G.T}));
   attendu(d.p0===F0.a&&d.turn===0,'Le plus grand territoire ne commence pas la manche 1');
-  attendu(/^Manche 1 · /.test(d.cat)&&d.cat.includes(F0.lb),'Onglet de la manche 1 : « '+d.cat+' »');
+  attendu(/^Manche 1 · /.test(d.cat)&&d.cat.includes(F0.lb)&&(d.vu===d.cat||d.vu===F0.lb),'Onglet de la manche 1 : « '+d.cat+' »');
   attendu(d.dp===0,'Pastilles sous les chronos (de la manche 1), retirées par le correctif du 18/12');
   attendu(d.wb&&await regie.isHidden('#rback'),'« Changer d’adversaire » proposé en finale');
   attendu(d.t[1]===d.T&&d.t[0]<=d.T,'Chrono au-delà du réglage (pas de +5 s en finale) : '+d.t.join(', '));
@@ -148,9 +148,9 @@ lancer('finale',async env=>{
   attendu(!t.includes(lk),'La catégorie choisie s’affiche sur la TV avant le lancement');
   await regie.click('#rgrid [data-f="fman"]');
   await demarrer(jeu,regie);
-  d=await jeu.evaluate(()=>({p0:S.pid[0],cat:document.getElementById('dcat').textContent,dp:document.querySelectorAll('#game .dpips').length}));
+  d=await jeu.evaluate(()=>({p0:S.pid[0],cat:document.getElementById('dcat').dataset.long,vu:document.getElementById('dcat').textContent,dp:document.querySelectorAll('#game .dpips').length}));
   attendu(d.p0===F0.b,'Le premier joueur choisi sur la régie ne commence pas');
-  attendu(/^Manche décisive · /.test(d.cat)&&d.cat.includes(lk),'Onglet de la manche décisive : « '+d.cat+' »');
+  attendu(/^Manche décisive · /.test(d.cat)&&d.cat.includes(lk)&&(d.vu===d.cat||lk.includes(d.vu)||d.vu.includes(lk)),'Onglet de la manche décisive : « '+d.cat+' »');
   attendu(d.dp===0,'Pastilles sous les chronos (de la manche décisive), retirées par le correctif du 18/12');
 
   etape('a gagne la finale : dernière vague, sacre');

@@ -45,18 +45,31 @@ function showCard(){
 }
 function flash(cls,txt){$('msg').className=cls;$('msg').textContent=txt;clearTimeout(flashT);flashT=setTimeout(()=>{$('msg').className='';$('msg').textContent=''},1000)}
 /* Story 14.7 (Ced, 17/12) : un nom ou une catégorie trop long pour son bloc du bandeau resserre ses lettres, puis rapetisse
-   jusqu'à 1,46 vw (28 px en 1920 px) ; au-delà, points de suspension. Refait seulement si le texte ou la largeur change. */
+   jusqu'à 1,46 vw (28 px en 1920 px) ; au-delà, points de suspension. Refait seulement si le texte ou la largeur change.
+   Correctif du 18/12 (titres longs) : l'onglet peut avoir une version courte (finale : la catégorie sans « Manche 2 · »),
+   prise seulement si la version longue ne tient pas au plancher ; mesures refaites quand une police finit de charger
+   (Poppins arrive de Google Fonts après coup : mesuré avec la police de secours, le titre restait coupé). */
+function bandCat(txt,court){const e=$('dcat');e.dataset.long=txt||'';e.dataset.court=court&&court!==txt?court:'';e.dataset.fit='';e.textContent=txt||''}
+function bandFit1(e,min){
+  e.style.fontSize='';e.style.letterSpacing='';
+  if(e.scrollWidth<=e.clientWidth)return true;
+  e.style.letterSpacing='.04em';let f=parseFloat(getComputedStyle(e).fontSize);
+  while(e.scrollWidth>e.clientWidth&&f>min){f=Math.max(min,f-1);e.style.fontSize=f+'px'}
+  return e.scrollWidth<=e.clientWidth;
+}
 function bandFit(){
   const min=Math.max(16,innerWidth*.0146);
   for(const id of ['nm0','nm1','dcat']){
-    const e=$(id),k=e.textContent+'|'+innerWidth;if(e.dataset.fit===k)continue;
+    const e=$(id),long=id==='dcat'&&e.dataset.long?e.dataset.long:'',k=(long||e.textContent)+'|'+innerWidth;if(e.dataset.fit===k)continue;
+    if(long&&e.textContent!==long)e.textContent=long;
     e.style.fontSize='';e.style.letterSpacing='';if(!e.clientWidth){e.dataset.fit='';continue}
-    e.dataset.fit=k;if(e.scrollWidth<=e.clientWidth)continue;
-    e.style.letterSpacing='.04em';let f=parseFloat(getComputedStyle(e).fontSize);
-    while(e.scrollWidth>e.clientWidth&&f>min){f=Math.max(min,f-1);e.style.fontSize=f+'px'}
+    e.dataset.fit=k;
+    if(!bandFit1(e,min)&&long&&e.dataset.court){e.textContent=e.dataset.court;bandFit1(e,min)}
   }
 }
-if(document.fonts)document.fonts.ready.then(()=>{for(const id of ['nm0','nm1','dcat'])if($(id))$(id).dataset.fit='';if(typeof S!=='undefined'&&S&&!$('game').hidden)bandFit()});
+function bandRefit(){for(const id of ['nm0','nm1','dcat'])if($(id))$(id).dataset.fit='';if(typeof S!=='undefined'&&S&&!$('game').hidden)bandFit()}
+if(document.fonts){document.fonts.ready.then(bandRefit);if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',bandRefit)}
+addEventListener('resize',bandRefit);
 function render(){
   for(let i=0;i<2;i++){
     $('nm'+i).textContent=S.names[i];
