@@ -252,7 +252,7 @@ export function monter(S3){
     txt.forEach(t=>{let m=P.etiq.get(t.i);if(t.cache)m.userData.t=0;else if(!m.userData.t)m.userData.t=now;
       const c=centreNom(t.i),cle=t.nom+'|'+t.lignes.join('/'),bouge=c.distanceToSquared(m.userData.cible)>=1e-6,texte=cle!==m.userData.cle;
       if(!bouge&&!texte)return;m.userData.cible=c;m.userData.cle=cle;const nouv=texte?{nom:t.nom,lignes:t.lignes}:null;
-      if(G.lit!==true||!m.visible){if(nouv)m=remplacer(m,nouv);m.position.copy(c);m.userData.fx=null}else m.userData.fx={t0:now,vers:c,nouv}});
+      if(G.lit!==true||!m.visible){if(nouv)m=remplacer(m,nouv);m.position.copy(c);m.userData.fx=null}else{m.userData.fx={t0:now,vers:c,nouv};m.userData.fxT=now}}); // fxT : dernier fondu (tests)
     // Mise en jeu de la case d'or (+5 s) : pulsation du territoire et « +5 s » qui monte, pour chaque joueur ajouté à G.use.
     const use=new Set([...(G.use||[])].filter(q=>G.players[q]&&G.players[q].gold));
     for(const q of use)if(!P.use.has(q)&&G.lit===true)P.plus={t0:now,q};P.use=use;

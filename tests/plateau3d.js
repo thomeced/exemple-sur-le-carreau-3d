@@ -115,10 +115,10 @@ lancer('plateau3d',async env=>{
     const mi=await jeu.evaluate(a=>{const e=SLC3D.plateau.etat(),z=[...document.querySelectorAll('#gboard path.gz')];
       return{r:e.vague,svg:a.cells.every(i=>z[i].getAttribute('fill')!==G.vague.col),plat:SLC3D.plateau.dalles().every(d=>d.position.y===0)}},avant);
     attendu(mi.r>0&&mi.svg&&mi.plat,'Vague en cours sur les dalles, zones SVG encore à l’ancienne couleur, plateau plat : '+JSON.stringify(mi));
-    avant.uuid=await jeu.evaluate(w=>{const m=SLC3D.plateau.etiquettes().get(w);return m&&m.uuid},avant.w);
+    [avant.uuid,avant.fxT]=await jeu.evaluate(w=>{const m=SLC3D.plateau.etiquettes().get(w);return m?[m.uuid,m.userData.fxT||0]:[]},avant.w);
     for(let k=0;k<40&&(await jeu.evaluate(()=>!!G.vague));k++){await jeu.clock.runFor(150);await pause(10)}
     // Correctif du 18/12 : le nom du gagnant passe à son nouveau centre par un fondu (0,3 s + 0,4 s), sans saut.
-    avant.fondu=await jeu.evaluate(w=>{const m=SLC3D.plateau.etiquettes().get(w);return!!m&&(!!m.userData.fx||m.material.opacity<1)},avant.w);
+    avant.fondu=await jeu.evaluate(([w,t])=>{const m=SLC3D.plateau.etiquettes().get(w);return!!m&&(m.userData.fxT||0)>t},[avant.w,avant.fxT]); // fondu lancé après la vague (son temps réel ne se rattrape pas ici)
     await jeu.clock.runFor(1000);await pause(150);
     return avant;
   };
