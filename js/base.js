@@ -139,6 +139,8 @@ const domaineDe=k=>{
   if(typeof DOM_CAT_PRO!=='undefined'&&own(DOM_CAT_PRO,k))return typeof DOMAINES_PRO!=='undefined'&&own(DOMAINES_PRO,DOM_CAT_PRO[k])?DOM_CAT_PRO[k]:'autre';
   const d=typeof DOM_CAT!=='undefined'&&own(DOM_CAT,k)?DOM_CAT[k]:null;return d&&typeof DOMAINES!=='undefined'&&own(DOMAINES,d)?d:'autre';
 };
+// Thème d'une catégorie (correctif du 18/12) : THEME_CAT, THEME_CAT_EN ou THEME_CAT_PRO, sinon la clé elle-même.
+const themeDe=k=>{for(const t of[typeof THEME_CAT_EN!=='undefined'&&THEME_CAT_EN,typeof THEME_CAT_PRO!=='undefined'&&THEME_CAT_PRO,typeof THEME_CAT!=='undefined'&&THEME_CAT])if(own(t,k))return t[k];return k};
 const hasCat=k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(DATA,k);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 // La fin de duel (#end) s'affiche dans le grand écran du duel (story 5.2) : #game reste visible.

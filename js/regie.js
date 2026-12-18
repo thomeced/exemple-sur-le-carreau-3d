@@ -71,7 +71,7 @@ function arbView(){
   $('rlance').hidden=!(v==='wait'&&GS&&ph!=='local');
   $('rpack').hidden=!(v==='wait'&&GS); // édition (story 11.2) : aussi en tête de « Préparez la partie »
   $('rlangue').hidden=$('rpack').hidden; // langue (story 13.3) : idem
-  packRender();
+  packRender();if(isArb)reglagesMaj();
   if(v!=='play')$('rquit').hidden=!(v==='wait'&&ph==='launch'); // partie lancée, intro en cours : on peut encore l'arrêter
   // Bascule « Lancement sur l'écran » (attente et configuration) : reflète le mode retenu par l'écran du jeu.
   const lm=GS&&GS.mode==='serieux'?'serieux':'funky';
@@ -81,7 +81,7 @@ function arbView(){
   if(v==='play'){
     $('rduel').hidden=!GS.duel;
     const inf=GS.duel||(GS.grid&&!GS.grid.over&&!GS.grid.draw)?'':GS.info||'';if($('rinfo').textContent!==inf)$('rinfo').textContent=inf;
-    $('rgo').hidden=!GS.wait;$('rnew').hidden=ph!=='over';$('rquit').hidden=ph!=='play';
+    $('rgo').hidden=!GS.wait;$('rnew').hidden=ph!=='over';$('rquit').hidden=ph!=='play';rejouerRender(ph==='over');
     $('rback').hidden=!GS.back;$('ragain').hidden=!GS.again;
   }
   gridView(v==='play'&&!GS.duel&&GS.grid);
@@ -240,7 +240,6 @@ function arbLangueUI(){
   if(typeof ANIMST!=='undefined')ANIMST.rendu='';
   if(typeof SCRIPT!=='undefined'){SCRIPT.fait=null;if(SCRIPT.ouvert)scriptConstruire()}
   if(typeof GUIDE!=='undefined'&&GUIDE.ouvert)guidePage(GUIDE.i);
-  if(gnbtnRender)gnbtnRender();
   gmodeRender();$('gosubmit').textContent=CFGW?T('cfg.envoi'):goText(); // formulaire, même caché (story 13.4)
   $('alk').textContent=$('rwlk').textContent=RLMODE?linkMsg(RLMODE,RLST):T('liaison.connexion'); // état de la liaison
   arbView();arbRender();
@@ -254,9 +253,9 @@ function menuOpen(on){$('rmenup').hidden=!on;$('rmenu').setAttribute('aria-expan
 $('rmenu').onclick=e=>{e.stopPropagation();menuOpen($('rmenup').hidden);if(!$('rmenup').hidden){const b=[...$('rmenup').querySelectorAll('button')].find(x=>!x.hidden);if(b)b.focus()}};
 document.addEventListener('click',e=>{if(!$('rmenup').hidden&&!$('rmenup').contains(e.target))menuOpen(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rmenup').hidden){menuOpen(false);$('rmenu').focus()}});
+const RRES=[]; // lignes de résumé des réglages (reglagesMonter, plus bas)
 /* Configuration compacte sur le téléphone (story 5.4) : mode et taille en boutons côte à côte (les listes restent,
-   masquées, et gardent toute la logique), 6 catégories visibles puis « Voir les N autres », liste d'ajout derrière
-   « Ajouter… », noms des joueurs derrière « Saisir les noms ». */
+   masquées, et gardent toute la logique) ; réglages sur une ligne de résumé ; joueurs et catégories en tête. */
 if(isArb){
   const seg=(sel,lab)=>{
     const s=$(sel),box=document.createElement('div');box.className='seg segw';box.setAttribute('role','group');
@@ -268,27 +267,53 @@ if(isArb){
     s.addEventListener('change',build);new MutationObserver(build).observe(s,{childList:true});build();
     return build;
   };
-  REG_SEGS=[seg('gmode','prep.mode'),seg('gsize','prep.taille')]; // libellés relus à chaque construction (langue, story 13.3)
-  let PALL=false,PADD=false,GNOMS=false;
-  const compact=()=>{
-    const chips=[...$('pchosen').querySelectorAll('.chip')],cache=!PALL&&chips.length>7;
-    chips.forEach((c,i)=>c.hidden=cache&&i>=6);
-    $('pchosen').querySelectorAll('.pgroup').forEach(g=>g.hidden=[...g.querySelectorAll('.chip')].every(c=>c.hidden));
-    let m=$('pmore');if(!m){m=document.createElement('button');m.type='button';m.id='pmore';m.className='lnk pmore';m.onclick=()=>{PALL=!PALL;pickRender()}}
-    $('pchosen').after(m);m.hidden=chips.length<=7;m.textContent=PALL?T('regie.voir.moins'):T('regie.voir.autres',{n:chips.length-6});
-    $('padd').hidden=false;$('ppool').hidden=!PADD;$('padd').setAttribute('aria-expanded',String(PADD));$('padd').textContent=PADD?T('regie.fermer.liste'):T('prep.ajouter');
-  };
-  const pr=pickRender;pickRender=function(f){pr(f);compact()};
-  $('padd').onclick=()=>{PADD=!PADD;compact();if(PADD){const b=$('ppool').querySelector('button');if(b)b.focus()}};
-  // « Joueurs et spécialités » (story 9.1) : noms et catégories attribuées, avec le nombre de spécialistes.
-  const noms=()=>{
-    const nb=specKeys().length;
-    $('gnbtn').hidden=false;$('gnames').hidden=!GNOMS;$('gnbtn').setAttribute('aria-expanded',String(GNOMS));
-    $('gnbtn').textContent=GNOMS?T('regie.joueurs.masquer'):T('regie.joueurs')+(nb?' · '+nb:'');
-  };
-  gnbtnRender=noms;
-  $('gnbtn').onclick=()=>{GNOMS=!GNOMS;noms();if(GNOMS){const i=$('gnames').querySelector('input');if(i)i.focus()}};
-  noms();pickRender();
+  REG_SEGS=[seg('gmode','prep.mode'),seg('gsize','prep.taille'),()=>reglagesMaj()]; // libellés relus à chaque construction (langue, story 13.3)
+  // Joueurs et catégories toujours visibles sur la régie (correctif du 18/12) : c'est le cœur de la préparation.
+  $('gnames').hidden=false;
+  /* Réglages compacts (correctif du 18/12) : Édition, Langue et Lancement sur l'écran tiennent sur une ligne de résumé
+     (« Famille · Français · Funky ✎ »), dans l'attente et en tête de « Préparez la partie ». Un appui ouvre un panneau
+     avec les trois bascules ; « OK » ou un appui à côté le referme. Pendant une partie, la ligne est grisée avec le
+     message habituel. La ligne affiche ce que l'écran du jeu a retenu (il fait toujours foi). */
+  const lanceForm=$('form').querySelector('[data-lm]').closest('.lmode');
+  reglagesMonter($('rwait'),[$('rlance'),$('rpack'),$('rlangue')],'rres0');
+  reglagesMonter($('form'),[...$('form').querySelectorAll('.pkform'),lanceForm],'rres1');
+  pickRender();
 }
+function reglagesMonter(parent,blocs,id){
+  const ligne=document.createElement('button'),pan=document.createElement('div'),ok=document.createElement('button'),msg=document.createElement('p');
+  ligne.type='button';ligne.id=id;ligne.className='rres';ligne.setAttribute('aria-expanded','false');ligne.setAttribute('aria-controls',id+'p');
+  pan.id=id+'p';pan.className='rrespan';pan.hidden=true;msg.className='rnote rresmsg';msg.hidden=true;
+  ok.type='button';ok.className='big';ok.textContent='OK';ok.onclick=()=>{reglagesOuvrir(R0,false);ligne.focus()};
+  blocs[0].before(ligne,msg,pan);pan.append(...blocs,ok);
+  const R0={ligne,pan,msg,blocs};RRES.push(R0);
+  ligne.onclick=e=>{e.stopPropagation();reglagesOuvrir(R0,pan.hidden)}; // pendant le lancement, le mode reste modifiable (édition et langue grisées)
+  pan.onkeydown=e=>{if(e.key==='Escape'){reglagesOuvrir(R0,false);ligne.focus()}};
+  reglagesMaj();
+}
+function reglagesOuvrir(r,on){r.pan.hidden=!on;r.ligne.setAttribute('aria-expanded',String(!!on));if(on){const b=r.pan.querySelector('button:not([disabled])');if(b)b.focus()}}
+// Texte de la ligne, état grisé et visibilité (la ligne suit les bascules qu'elle contient), à chaque vue de la régie.
+function reglagesMaj(){
+  const lm=GS&&GS.mode==='serieux'?'serieux':'funky',libre=packLibre();
+  const txt=[PACK==='pro'?T('edition.pro'):T('edition.famille'),LANGUES[LANGC],lm==='serieux'?T('lancement.serieux'):T('lancement.funky')].join(' · ');
+  for(const r of RRES){
+    const vu=r.blocs.some(b=>!b.hidden);r.ligne.hidden=!vu;if(!vu)reglagesOuvrir(r,false);
+    if(r.txt!==txt){r.txt=txt;r.ligne.textContent=txt+' ✎'}
+    r.ligne.setAttribute('aria-label',T('reglages.aria',{r:txt}));r.ligne.classList.toggle('off',!libre);
+    r.msg.hidden=!vu||libre;r.msg.textContent=libre?'':T('edition.apres');
+  }
+}
+document.addEventListener('click',e=>{for(const r of RRES)if(!r.pan.hidden&&!r.pan.contains(e.target)&&e.target!==r.ligne)reglagesOuvrir(r,false)});
+/* Deuxième partie (correctif du 18/12) : après le sacre, « Rejouer avec les mêmes joueurs » (même grille, mêmes noms,
+   mêmes spécialités ; les places au hasard sont tirées à nouveau) ou « Nouveaux joueurs » (noms et spécialités vidés,
+   réglages d'édition, de langue et de lancement inchangés). Les deux ramènent l'écran à la préparation, prête à lancer.
+   Fonction à part, appelée par arbView, pour que la fin de partie (finale) puisse s'y brancher. */
+function rejouerRender(fin){$('rrejouer').hidden=$('rnouveaux').hidden=!fin}
+function rejouer(nouveaux){
+  if(nouveaux){NOMS.fill('');for(const p of Object.keys(SPECS))for(const l of Object.keys(SPECS[p]))SPECS[p][l].fill('');joueursSave()}
+  PTOUCH=true;pdraw();gnamesRender();pnote(T(nouveaux?'regie.nouveaux.note':'regie.rejouer.note'));pickRender();
+  cmd('new');
+}
+$('rrejouer').onclick=()=>rejouer(false);
+$('rnouveaux').onclick=()=>rejouer(true);
 // Retour depuis la régie : on quitte #arbitre (la page se recharge sur l'écran d'accueil).
 $('arback').onclick=()=>{location.hash=''};

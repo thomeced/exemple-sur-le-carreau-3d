@@ -2347,3 +2347,20 @@ const DOM_CAT = {
   metiers: "quotidien", fetes: "quotidien", pho_transports: "quotidien", pho_outils: "quotidien",
   pho_vetements: "quotidien", pho_techno: "quotidien", pho_panneaux: "quotidien"
 };
+
+/* Thèmes (correctif régie et joueurs, 18/12/2026) : plusieurs catégories sur un même sujet, sous des types différents.
+   Le tirage au hasard évite d'en mettre deux du même thème dans une partie quand le catalogue le permet, et la
+   préparation signale deux spécialités du même thème. Une catégorie absente de THEME_CAT est son propre thème. */
+const THEME_CAT = {
+  pho_animaux: "animaux", vrac_animaux: "animaux", aso_petits: "animaux",
+  capitales: "capitales", aso_capitales: "capitales",
+  ind_pays: "pays", vrac_pays: "pays", pays_silhouette: "pays", pho_drapeaux: "pays",
+  villes: "villes", ind_villes: "villes",
+  films: "films", ind_films: "films", envers_films: "films",
+  corps: "corps", anatomie: "corps",
+  musique: "musique", pho_musique: "musique",
+  desserts: "plats", pho_plats: "plats", vrac_cuisine: "plats",
+  vrac_sports: "sports", pho_sports: "sports",
+  histoire: "histoire", pho_histoire: "histoire",
+  envers_livres: "livres", ind_personnages: "livres", aso_auteurs: "livres"
+};

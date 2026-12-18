@@ -12,7 +12,7 @@
    - partie entière jouée depuis la régie (11 duels) jusqu'au sacre, adversaires toujours voisins sur la grille 4×3 ;
    - configuration « 4x3 » refusée avec 16 catégories (message clair), ancienne régie (taille en nombre) acceptée.
    Le test échoue à la moindre erreur JavaScript ou console.error. */
-const {lancer,ouvrirEcranEtRegie,pause,etape,allumerEtTirer}=require('./serveur.js');
+const {ouvrirReglages,lancer,ouvrirEcranEtRegie,pause,etape,allumerEtTirer}=require('./serveur.js');
 const attendu=(ok,msg)=>{if(!ok)throw new Error(msg)};
 
 async function avancerJusqua(jeu,cond,{pas=1000,max=120000,quoi='condition'}={}){
@@ -38,14 +38,10 @@ lancer('douze',async env=>{
   const taille=t=>regie.locator('#setup .segw[aria-label="Taille de la grille"] button').filter({hasText:t}).click();
   await taille('4×4');await regie.click('#pdraw');
   attendu(await regie.evaluate(()=>PICK.length)===16,'4×4 : 16 catégories');
-  await taille('4×3');
-  attendu(/de trop pour une grille 4×3/.test(await regie.textContent('#setup')),'Pas d’avertissement « de trop » en 4×3');
-  await regie.click('#ptrim');
-  attendu(await regie.evaluate(()=>PICK.length)===12,'« Retirer au hasard » ne ramène pas à 12');
-  await regie.click('#gnbtn');
+  await taille('4×3'); // une place par case (correctif du 18/12) : 12 catégories, sans rien à retirer
+  attendu(await regie.evaluate(()=>PICK.length)===12,'4×3 : 12 catégories attendues');
   attendu(await regie.locator('#gnames .gpl').count()===12,'12 joueurs attendus dans le formulaire');
   for(let i=0;i<12;i++){await regie.fill('#gn'+i,'J'+(i+1));await regie.dispatchEvent('#gn'+i,'change')}
-  await regie.click('#gnbtn');
   await regie.click('#gosubmit');
 
   etape('ouverture du plateau 4×3');

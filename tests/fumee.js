@@ -30,8 +30,8 @@ lancer('fumee',async env=>{
   await jeu.selectOption('#gmode','grid');
   await jeu.selectOption('#gsize','2');
   await jeu.click('#pdraw'); // 4 catégories tirées au hasard pour la grille 2×2
-  const compte=await jeu.textContent('#pcount');
-  if(!/^4 \/ 4\b/.test(compte))throw new Error('Choix des catégories inattendu : « '+compte+' »');
+  const compte=await jeu.textContent('#pcount'),lignes=await jeu.locator('#gnames .gpl').count();
+  if(!/^4 catégories · 0 spécialité · 4 au hasard$/.test(compte)||lignes!==4)throw new Error('Choix des catégories inattendu : « '+compte+' », '+lignes+' joueurs');
   await jeu.click('#gosubmit');
   await jeu.waitForSelector('#grid:not([hidden])');
   await allumerEtTirer(jeu); // story 7.1 : partie configurée sur l'écran, « Lancer le tirage » dans « Détails »

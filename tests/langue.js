@@ -19,7 +19,7 @@
      tuiles ou silhouette) ; les lettres mélangées changent bien de place, les titres à l'envers sont entre guillemets anglais “…” (story 13.5) ; chaque photo anglaise a son crédit, et une grille 4×4
      en anglais se lance avec le vrai catalogue (story 13.6).
    Le test échoue à la moindre erreur JavaScript ou console.error. */
-const {lancer,ouvrirEcranEtRegie,pause,etape}=require('./serveur.js');
+const {ouvrirReglages,lancer,ouvrirEcranEtRegie,pause,etape}=require('./serveur.js');
 const attendu=(ok,msg)=>{if(!ok)throw new Error(msg)};
 
 lancer('langue',async env=>{
@@ -98,11 +98,11 @@ lancer('langue',async env=>{
   await regie.evaluate(()=>{SPEC[0]='';joueursSave()});
 
   etape('bascule de la régie : retour en français puis anglais');
-  await regie.click('#setup [data-lg="fr"]');
+  await ouvrirReglages(regie);await regie.click('#setup [data-lg="fr"]');
   await jeu.waitForFunction(()=>LANGC==='fr'&&LANG==='fr'&&document.documentElement.lang==='fr');
   await regie.waitForFunction(()=>LANGC==='fr');
   attendu((await etat(regie)).cat.includes('aso_capitales'),'Régie : catalogue français pas revenu');
-  await regie.click('#setup [data-lg="en"]');
+  await ouvrirReglages(regie);await regie.click('#setup [data-lg="en"]');
   await jeu.waitForFunction(()=>LANGC==='en');
   await regie.waitForFunction(()=>LANGC==='en');
 

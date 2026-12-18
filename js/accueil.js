@@ -303,7 +303,7 @@ function startDuel(o){
 }
 // Configuration lue sur le formulaire de départ (le même sur l'écran du jeu et sur la régie).
 function formCfg(){
-  if($('gmode').value==='grid')return{mode:'grid',pack:PACK,langue:LANGC,size:$('gsize').value,names:[...$('gnames').querySelectorAll('input')].map(x=>x.value.trim()),keys:PICK.slice(),spec:specs()};
+  if($('gmode').value==='grid')return{mode:'grid',pack:PACK,langue:LANGC,size:$('gsize').value,names:[...$('gnames').querySelectorAll('.gpl input')].map(x=>x.value.trim()),keys:PICK.slice(),spec:specs(),place:places().slice(0,pneed())};
   return{mode:'duel',pack:PACK,langue:LANGC,names:[$('n0').value.trim(),$('n1').value.trim()],cat:$('cat').value};
 }
 // Vérifie une configuration et lance la partie. Renvoie un message d'erreur, ou '' si tout va bien.
@@ -332,7 +332,10 @@ function applyCfg(c){
       if(!keys.includes(k))return T('cfg.spec.absente',{cat:lab(k)});
       if(spec.indexOf(k)!==spec.lastIndexOf(k))return T('cfg.spec.double',{cat:lab(k)});
     }
-    avecIntro(()=>startGrid({size,names:nm(c.names,nb),keys,spec}));return'';
+    // Places (correctif du 18/12) : catégorie de chaque case, dans l'ordre des joueurs ; ignorée si elle ne reprend pas
+    // exactement les catégories et les spécialités (ancienne régie : elles sont alors réparties au hasard, comme avant).
+    const place=Array.isArray(c.place)&&c.place.length===nb&&new Set(c.place).size===nb&&c.place.every(k=>keys.includes(k))&&spec.every((k,i)=>!k||c.place[i]===k)?c.place.slice():null;
+    avecIntro(()=>startGrid({size,names:nm(c.names,nb),keys,spec,place}));return'';
   }
   if(c.mode==='duel'){
     const d=hasCat(c.cat)&&DATA[c.cat];if(!d)return T('cfg.inconnue');

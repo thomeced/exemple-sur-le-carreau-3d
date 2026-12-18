@@ -17,7 +17,7 @@
      (seule l'interface de la régie reste en français) ; spécialistes « Léa on “Animals” and Dad on “Acronyms” » ;
    - boutons d'au moins 44 px.
    Le test échoue à la moindre erreur JavaScript ou console.error, dans l'un ou l'autre onglet. */
-const {lancer,ouvrirEcranEtRegie,pause,etape,allumerEtTirer}=require('./serveur.js');
+const {ouvrirReglages,lancer,ouvrirEcranEtRegie,pause,etape,allumerEtTirer}=require('./serveur.js');
 const attendu=(ok,msg)=>{if(!ok)throw new Error(msg)};
 const NOMS=['Léa','Tom','Papa','Zoé'];
 
@@ -96,8 +96,7 @@ lancer('animation',async env=>{
   etape('grille 2×2 avec des prénoms');
   await regie.selectOption('#gsize','2');
   await regie.click('#pdraw');
-  if(await regie.isHidden('#gnames'))await regie.click('#gnbtn');
-  const champs=regie.locator('#gnames input');
+  const champs=regie.locator('#gnames .gpl input');
   for(let i=0;i<4;i++)await champs.nth(i).fill(NOMS[i]);
   await regie.click('#gosubmit');
   await jeu.waitForSelector('#grid:not([hidden])');

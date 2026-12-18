@@ -794,3 +794,9 @@ const DOM_CAT_PRO = {
   pro_extensions: "infra", pro_musee: "infra",
   pro_design: "design", pro_termes: "design"
 };
+// Thèmes (comme THEME_CAT de categories.js) : catégories sur un même sujet, à ne pas tirer ensemble.
+const THEME_CAT_PRO = {
+  pro_agile: "agile", pro_pratiques: "agile",
+  pro_design: "design", pro_termes: "design",
+  pro_sigles: "jargon", pro_vrac: "jargon"
+};
