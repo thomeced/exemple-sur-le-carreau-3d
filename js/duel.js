@@ -143,12 +143,10 @@ function finish(){
   }else $('again').textContent=T('partie.nouvelle');
   $('res').textContent=res;
   show('end');render();push();
-  /* Retour automatique au plateau (story 7.2, docs/ux.md §6.2) : le vainqueur reste 4 s, avec une barre dorée qui se
-     vide (#dprog), puis gridAfterDuel est appelé seul ; « Retour à la grille » (régie ou écran) l'appelle plus tôt. */
-  const pr=$('dprog');pr.hidden=!(S.pid&&G);
+  /* Retour automatique au plateau (story 7.2, docs/ux.md §6.2) : le vainqueur reste 4 s, puis gridAfterDuel est appelé
+     seul ; « Retour à la grille » (régie ou écran) l'appelle plus tôt. Barre dorée qui se vidait retirée (Ced, 18/12). */
   if(S.pid&&G){
     const s0=S;S.retourAt=Date.now()+RETOUR_MS;
-    pr.classList.remove('on');void pr.offsetWidth;pr.classList.add('on');
     S.retourT=setTimeout(()=>{if(S===s0&&!S.retourFait&&!$('end').hidden)gridAfterDuel()},RETOUR_MS);
   }
 }

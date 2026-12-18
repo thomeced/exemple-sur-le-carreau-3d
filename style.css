@@ -197,10 +197,6 @@ html.lite .gsn{text-shadow:none}
 @keyframes gsfl{from{opacity:var(--a,.8)}to{opacity:0}}
 /* Retour au plateau (story 7.2, docs/ux.md §6.2) : barre dorée de 4 s sous « NOM remporte le duel ! », puis le duel,
    figé en position fixe (dsort), plonge vers le plateau. */
-.dprog{position:absolute;left:0;right:0;bottom:0;height:10px;background:#F2C44E;transform-origin:0 50%;transform:scaleX(1);pointer-events:none}
-.dprog.on{animation:dprog 4s linear forwards}
-@keyframes dprog{to{transform:scaleX(0)}}
-#game:not(.ph-end) .dprog{display:none}
 #game.dsort{position:fixed;margin:0;box-sizing:border-box;z-index:40;pointer-events:none}
 @keyframes gfade{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.gnoir{transition:none}#gboard svg.gresp .gneon,.gfl.on{animation:none}}
@@ -439,6 +435,8 @@ html.slc3d-duel #game .dband{opacity:0}
    (slc3d-pose), fondu de sortie au départ de la vue Duel (slc3d-quitte, posé par js/salle3d.js). */
 html.slc3d-duel.slc3d-pose #game .dscreen,html.slc3d-duel.slc3d-pose #game .dband{opacity:1;transition:opacity .45s}
 html.slc3d-duel.slc3d-quitte #game .dscreen,html.slc3d-duel.slc3d-quitte #game .dband{transition:opacity .45s}
+/* Fin du duel (correctif du 18/12) : avant le recul de la caméra, le texte de victoire s'efface et le logo 3D revient sur l'écran. */
+html.slc3d-duel.slc3d-pose.slc3d-logo #game .dscreen,html.slc3d-duel.slc3d-logo #game .dscreen{opacity:0;transition:opacity .45s}
 /* Retour au plateau en 3D : le duel s'efface pendant que la caméra revient en vue Grille. */
 html.slc3d-duel #game.dsort3{pointer-events:none}
 .slcdebug{position:fixed;left:6px;bottom:6px;z-index:99;max-width:min(70vw,900px);padding:4px 8px;font:12px/1.35 ui-monospace,monospace;background:#000;color:#9f9;border:1px solid #393;border-radius:3px;pointer-events:none;overflow-wrap:anywhere}

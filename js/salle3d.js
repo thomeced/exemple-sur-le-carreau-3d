@@ -331,7 +331,11 @@ export function monter(S3){
   function zoomDuel(now){
     const enVue=P.vue==='duel'&&!anc&&!SC&&enDuel(),t0=ANIM&&ANIM.userData.t0,fin=enVue&&/\bph-end\b/.test(GAME.className),Z=DUEL.zoom;
     if(!fin)ZD.fin=0;else if(!ZD.fin)ZD.fin=now;
-    const cible=enVue&&t0&&(fin?now-ZD.fin<Z.recul:now-t0>=Z.retard)?1:0;
+    /* Fin du duel (correctif du 18/12) : le texte de victoire reste Z.recul, puis l'écran rebascule sur le logo
+       (slc3d-logo : le contenu HTML s'efface, le logo 3D revient) ; la caméra ne recule qu'une fois le fondu fini (Z.fondu),
+       sinon le texte HTML gardait sa taille pendant que l'écran 3D rapetissait. */
+    ZD.logo=!!(fin&&ZD.fin&&now-ZD.fin>=Z.recul);
+    const cible=enVue&&t0&&(fin?now-ZD.fin<Z.recul+Z.fondu:now-t0>=Z.retard)?1:0;
     if(cible!==ZD.vers){ZD.de=ZD.v;ZD.vers=cible;ZD.t0=now;ZD.d=cible?Z.duree:enVue?Z.retour:600}
     ZD.v=ZD.de+(ZD.vers-ZD.de)*ease((now-ZD.t0)/ZD.d);
     // Les retours en arrière (fin du duel, recul) se décident au fil du temps : on reste éveillé tant qu'un zoom est en cours ou à venir.
@@ -354,8 +358,10 @@ export function monter(S3){
       else if(d.material.emissiveIntensity!==.06){d.material.emissiveIntensity=.06;if(!u.d)appliquer(d,1)}
       d.position.y=0}
     // Noms : apparaissent en fondu (0,6 s) ; fondu sur place quand leur territoire change (story 14.4).
+    /* Nom du perdant effacé par le front de la vague : il le reste (fOld retenu sur l'étiquette). Avant (correctif du 18/12),
+       il revenait un quart de seconde à la fin de la vague, le temps que le joueur sorte de la liste et parte en fondu. */
     if(vagueAnim(now))actif=true;
-    P.etiq.forEach(m0=>{let m=m0;const t=m.userData.t,fx=m.userData.fx;let o=t?ease((now-t-200)/600):0;if(P.vk&&m.userData.i===P.vk.old)o*=P.fOld;
+    P.etiq.forEach(m0=>{let m=m0;const t=m.userData.t,fx=m.userData.fx;let o=t?ease((now-t-200)/600):0;if(P.vk&&m.userData.i===P.vk.old)m.userData.fOld=Math.min(m.userData.fOld==null?1:m.userData.fOld,P.fOld);if(m.userData.fOld!=null)o*=m.userData.fOld;
       if(fx){const e=now-fx.t0;if(e<300)o*=1-ease(e/300);else{if(fx.nouv){m=remplacer(m,fx.nouv);fx.nouv=null}m.position.copy(fx.vers);o*=ease((e-300)/400);if(e>=700)m.userData.fx=null}actif=true}
       m.visible=o>0;m.material.opacity=o;if(t&&o<1)actif=true});
     // Étiquettes des joueurs éliminés : fondu sortant de 0,3 s depuis leur opacité du moment, puis libérées.
@@ -370,7 +376,7 @@ export function monter(S3){
     niv=P.cs?ease((now-P.cs)/CASCADE):enAllumage?0:1;if(P.cs&&now-P.cs<CASCADE+1400)actif=true;
     logoMat.opacity=logoMat.map?(P.cs?ease((now-P.cs-1200)/1200):enAllumage?0:1):0;
     // Vue Duel (story 14.6) : le logo reste sur le grand écran pendant l'attente, puis s'efface sous l'élément du duel.
-    {const g=enDuel()&&/\bph-(cd|run|end)\b/.test(GAME.className)?0:1;logoD+=(g-logoD)*.18;if(Math.abs(g-logoD)>.004)actif=true;else logoD=g;logoMat.opacity*=logoD}
+    {const g=enDuel()&&/\bph-(cd|run|end)\b/.test(GAME.className)&&!ZD.logo?0:1;logoD+=(g-logoD)*.18;if(Math.abs(g-logoD)>.004)actif=true;else logoD=g;logoMat.opacity*=logoD}
     if(animAnim(now))actif=true;
     // Salle baissée pendant le tirage ; plus encore en vue Duel (retour de Ced, 17/12/2026 : les projecteurs éblouissaient l'écran).
     const tg=P&&P.vue==='duel'?DUEL.tamis:typeof G!=='undefined'&&G&&G.draw?.65:1;tamis+=(tg-tamis)*.08;if(Math.abs(tg-tamis)>.003)actif=true;else tamis=tg;
@@ -561,8 +567,8 @@ export function monter(S3){
   const DUEL={larg:.58,bas:.55,vise:.3,voie:'survol',marche:2600,tamis:.45,
     voies:{plongee:{h:.55,z:.1,d:2200},survol:{h:.02,z:.55,d:4000}},
     /* Zoom (story 14.10) : départ 0,5 s après le début de la sortie de l'animateur, en 2 s (fini à la fin du compte à rebours) ;
-       recul 1,5 s après la fin du duel, en 1,6 s ; marges en part de la hauteur de l'image. */
-    zoom:{retard:500,duree:2000,recul:1500,retour:1600,marge:.03,ecart:.025,larg:.96}};
+       retour au logo 1,5 s après la fin du duel (fondu de 0,5 s), puis recul en 1,6 s ; marges en part de la hauteur de l'image. */
+    zoom:{retard:500,duree:2000,recul:1500,fondu:500,retour:1600,marge:.03,ecart:.025,larg:.96}};
   // Animateur : au début du compte à rebours (t0, posé par l'observateur de #game), se tourne vers la droite et sort en marchant, puis disparaît ; reprend sa place hors de la vue Duel.
   function animAnim(now){
     if(!ANIM)return false;const u=ANIM.userData;
@@ -577,7 +583,7 @@ export function monter(S3){
     const duelV=visible&&ecranDuel(),pose=duelV&&enDuel()&&P&&P.vue==='duel'&&!anc;
     // slc3d-quitte : la caméra quitte la vue Duel, le bandeau et l'écran s'effacent en fondu (correctif du 18/12).
     root.classList.toggle('slc3d-quitte',duelV&&!pose&&(root.classList.contains('slc3d-pose')||root.classList.contains('slc3d-quitte')));
-    root.classList.toggle('slc3d-duel',duelV);root.classList.toggle('slc3d-pose',!!pose);
+    root.classList.toggle('slc3d-duel',duelV);root.classList.toggle('slc3d-pose',!!pose);root.classList.toggle('slc3d-logo',!!(duelV&&ZD.logo));
     if(!duelV||!P)return;
     ecran.updateMatrixWorld();let l=1e9,t=1e9,r=-1e9,b=-1e9;
     for(const c of C4){pv.set(c.x*ECW/2,c.y*ECH/2,.06).applyMatrix4(ecran.matrixWorld).project(cam);const x=(pv.x+1)/2*innerWidth,y=(1-pv.y)/2*innerHeight;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
@@ -617,7 +623,7 @@ export function monter(S3){
   document.fonts&&document.fonts.ready.then(()=>{if(P)P.refaire=true;plus()});
   S3.rendre=rendre;
   S3.plateau={recopier,finVague,sacre,duel:DUEL,vers:()=>P&&visible?vers(vueVoulue()):0,
-    etat:()=>({niv,tamis,zoom:ZD.v,vue:P&&P.vue,glisse:!!anc,anim:ANIM?{x:ANIM.position.x,vu:ANIM.visible}:null,trace:P&&P.neons?Math.min(1,P.neons[0].geometry.drawRange.count/P.neons[0].geometry.index.count):0,logo:logoMat.opacity,vague:VG.uR.value,sacre:SC?{t:SC.t,carton:CART.material.opacity,pen:SB.pen,or:orForce,ecran:SC.u}:null,or:orForce,gain:!!(P&&P.gain),plus:!!(P&&P.plus),perdant:P&&P.vk?P.fOld:1}),focus:()=>P&&P.focusI!=null?P.pos(P.focusI):null,dalles:()=>P?P.dalles:[],etiquettes:()=>P?P.etiq:new Map(),lignes:()=>P?P.traits:[],camera:cam,visible:()=>visible};
+    etat:()=>({niv,tamis,zoom:ZD.v,vue:P&&P.vue,glisse:!!anc,anim:ANIM?{x:ANIM.position.x,vu:ANIM.visible}:null,trace:P&&P.neons?Math.min(1,P.neons[0].geometry.drawRange.count/P.neons[0].geometry.index.count):0,logo:logoMat.opacity,vague:VG.uR.value,sacre:SC?{t:SC.t,carton:CART.material.opacity,pen:SB.pen,or:orForce,ecran:SC.u}:null,or:orForce,gain:!!(P&&P.gain),plus:!!(P&&P.plus),perdant:P&&P.vk?P.fOld:1}),focus:()=>P&&P.focusI!=null?P.pos(P.focusI):null,dalles:()=>P?P.dalles:[],etiquettes:()=>P?P.etiq:new Map(),sortants:()=>P?P.sortants:new Set(),lignes:()=>P?P.traits:[],camera:cam,visible:()=>visible};
   majVisible();
 }
 // Générateur pseudo-aléatoire stable (étoiles identiques d'une partie à l'autre).
