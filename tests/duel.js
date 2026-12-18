@@ -107,7 +107,7 @@ lancer('duel',async env=>{
   attendu(/\bend\b/.test(e.dans)&&e.txt===gagnant+' gagne'&&e.tag===0,'Zone de fin : '+JSON.stringify(e));
   attendu(await jeu.evaluate(w=>getComputedStyle(document.querySelector('#s'+w+' .nm')).backgroundColor!=='rgb(38, 50, 110)',e.turn^1),'Le chrono du vainqueur n’est pas allumé');
   // Duel simple (story 7.2) : ni barre dorée ni retour automatique.
-  const simple=await jeu.evaluate(()=>({barre:!document.getElementById('dprog').hidden,retour:!!S.retourT}));
+  const simple=await jeu.evaluate(()=>({barre:!!document.getElementById('dprog'),retour:!!S.retourT}));
   if(simple.barre||simple.retour)throw new Error('Retour automatique en duel simple : '+JSON.stringify(simple));
   const fin=await jeu.evaluate(()=>{const W=document.querySelector('#win .wl'),n=document.querySelector('#win span');return{bouton:document.getElementById('again').getBoundingClientRect().height,bilan:document.getElementById('res').classList.contains('sr'),ligne:!!W&&W.getBoundingClientRect().top>n.getBoundingClientRect().top,trouves:[...document.querySelectorAll('#game .sc')].some(e=>e.getBoundingClientRect().height>0)}});
   attendu(!fin.bouton&&fin.bilan&&fin.ligne&&!fin.trouves,'Fin épurée (pas de bouton, bilan masqué, « remporte le duel ! » à la ligne, pas de « trouvés ») : '+JSON.stringify(fin));

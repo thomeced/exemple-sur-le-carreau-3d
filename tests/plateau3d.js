@@ -116,10 +116,15 @@ lancer('plateau3d',async env=>{
       return{r:e.vague,svg:a.cells.every(i=>z[i].getAttribute('fill')!==G.vague.col),plat:SLC3D.plateau.dalles().every(d=>d.position.y===0)}},avant);
     attendu(mi.r>0&&mi.svg&&mi.plat,'Vague en cours sur les dalles, zones SVG encore à l’ancienne couleur, plateau plat : '+JSON.stringify(mi));
     [avant.uuid,avant.fxT]=await jeu.evaluate(w=>{const m=SLC3D.plateau.etiquettes().get(w);return m?[m.uuid,m.userData.fxT||0]:[]},avant.w);
+    /* Correctif du 18/12 : le nom du perdant, une fois effacé par le front de la vague, ne réapparaît plus (avant, il revenait
+       un quart de seconde à la fin de la vague). On suit son opacité jusqu'à sa disparition. */
+    await jeu.evaluate(a=>{const W=window;W.__suivi={vu0:false,max:0};W.__suiviT=setInterval(()=>{const m=SLC3D.plateau.etiquettes().get(a)||[...SLC3D.plateau.sortants()].find(x=>x.userData.i===a);
+      const o=m&&m.visible?m.material.opacity:0;if(o<.02)W.__suivi.vu0=true;else if(W.__suivi.vu0)W.__suivi.max=Math.max(W.__suivi.max,o)},40)},avant.old);
     for(let k=0;k<40&&(await jeu.evaluate(()=>!!G.vague));k++){await jeu.clock.runFor(150);await pause(10)}
     // Correctif du 18/12 : le nom du gagnant passe à son nouveau centre par un fondu (0,3 s + 0,4 s), sans saut.
     avant.fondu=await jeu.evaluate(([w,t])=>{const m=SLC3D.plateau.etiquettes().get(w);return!!m&&(m.userData.fxT||0)>t},[avant.w,avant.fxT]); // fondu lancé après la vague (son temps réel ne se rattrape pas ici)
     await jeu.clock.runFor(1000);await pause(150);
+    avant.remonte=await jeu.evaluate(()=>{clearInterval(window.__suiviT);return window.__suivi.max});
     return avant;
   };
   const avant=await capturer();
@@ -128,6 +133,7 @@ lancer('plateau3d',async env=>{
     return{prises:a.cells.every(i=>G.cells[i].owner===a.w),perdant:m.has(a.old),vague:SLC3D.plateau.etat().vague,
       centre:!!w&&w.position.distanceTo(w.userData.cible)<1e-6&&Math.hypot(w.position.x-o.x,w.position.z-o.z)>.1,op:w&&w.material.opacity}},avant);
   attendu(apres.prises&&!apres.perdant&&apres.vague===0&&apres.centre&&apres.op===1,'Après la vague : '+JSON.stringify(apres));
+  attendu(avant.remonte<.05,'Le nom du perdant réapparaît après la vague (opacité '+avant.remonte+')');
   const garde=await jeu.evaluate(w=>{const m=SLC3D.plateau.etiquettes().get(w);return m&&m.uuid},avant.w);
   attendu(garde===avant.uuid&&avant.fondu,'Nom du gagnant recréé d’un coup au lieu d’un fondu : '+JSON.stringify({garde:garde===avant.uuid,fondu:avant.fondu}));
 
@@ -173,9 +179,15 @@ lancer('plateau3d',async env=>{
   du=await jeu.evaluate(()=>{const e=SLC3D.plateau.etat(),r=document.querySelector('#game .dscreen').getBoundingClientRect(),b=document.querySelector('#game .dband').getBoundingClientRect();
     return{zoom:e.zoom,ratio:r.width/innerWidth,t:r.top,bas:r.bottom,band:b.top,ih:innerHeight}});
   attendu(du.zoom===1&&du.ratio>.75&&du.t>0&&du.bas<du.band,'Zoom sur l’écran pendant le duel : '+JSON.stringify(du));
-  await jeu.evaluate(()=>{S.t[S.turn]=0;finish()});await jeu.clock.runFor(3400);await pause(80);
-  du=await jeu.evaluate(()=>SLC3D.plateau.etat());
-  attendu(du.zoom===0&&du.vue==='duel'&&!du.glisse,'Recul au cadrage de départ à la fin du duel : '+JSON.stringify({zoom:du.zoom,vue:du.vue}));
+  /* Correctif du 18/12 : le texte de victoire reste 1,5 s, s'efface sur le logo (0,5 s), et seulement ensuite la caméra recule.
+     L'ordre est noté dans la page même (le rendu logiciel d'ici décale les instants exacts). */
+  await jeu.evaluate(()=>{const W=window;W.__ord={logo:false,recul:false,reculAvantLogo:false};
+    W.__ordT=setInterval(()=>{const z=SLC3D.plateau.etat().zoom,cl=document.documentElement.classList.contains('slc3d-logo'),o=W.__ord;
+      if(cl)o.logo=true;if(z<.999&&!o.recul){o.recul=true;if(!o.logo)o.reculAvantLogo=true}},20);S.t[S.turn]=0;finish()});
+  for(let k=0;k<40&&!(await jeu.evaluate(()=>window.__ord.recul));k++){await jeu.clock.runFor(100);await pause(10)}
+  const ord=await jeu.evaluate(()=>{clearInterval(window.__ordT);return window.__ord});
+  attendu(ord.logo&&ord.recul&&!ord.reculAvantLogo,'Fin du duel : le logo doit revenir avant le recul de la caméra : '+JSON.stringify(ord));
+  for(let k=0;k<40&&(await jeu.evaluate(()=>SLC3D.plateau.etat().zoom>0));k++){await jeu.clock.runFor(100);await pause(10)}
   await jeu.evaluate(()=>gridAfterDuel());await jeu.clock.runFor(400);await pause(60);
   du=await jeu.evaluate(()=>({...SLC3D.plateau.etat(),sort:document.getElementById('game').classList.contains('dsort3'),vagueG:!!G.vague}));
   attendu(du.vue==='grille'&&du.glisse&&du.sort&&!du.vagueG,'Retour : caméra vers la vue Grille, duel qui s’efface, vague pas encore partie : '+JSON.stringify(du));

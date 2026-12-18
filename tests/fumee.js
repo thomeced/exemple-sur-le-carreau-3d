@@ -68,9 +68,9 @@ lancer('fumee',async env=>{
     // Les chronos tombent : écran de fin du duel, puis retour à la grille.
     await avancerJusqua(jeu,()=>!document.getElementById('end').hidden,{quoi:'fin du duel '+(duels+1)});
     duels++;
-    // Plus de bouton sur l'écran de fin : retour automatique au plateau après 4 s (story 7.2), barre dorée qui se vide.
+    // Plus de bouton sur l'écran de fin : retour automatique au plateau après 4 s (story 7.2), sans barre dorée (retirée le 18/12).
     if(await jeu.isVisible('#again'))throw new Error('Le bouton de fin de duel ne doit plus être affiché sur l’écran');
-    if(!(await jeu.evaluate(()=>{const p=document.getElementById('dprog');return !p.hidden&&p.classList.contains('on')&&p.getBoundingClientRect().height>=9})))throw new Error('Barre dorée du retour absente');
+    if(!(await jeu.evaluate(()=>!document.getElementById('dprog')&&!!S.retourT)))throw new Error('Retour automatique non programmé, ou barre dorée encore présente');
     await avancerJusqua(jeu,()=>!document.getElementById('grid').hidden&&document.getElementById('game').hidden&&!document.getElementById('game').classList.contains('dsort')&&!G.hold,{pas:500,max:8000,quoi:'retour automatique au plateau'});
   }
 
