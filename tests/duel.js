@@ -62,7 +62,7 @@ async function duel(jeu,regie,cat){
   await jeu.clock.runFor(3500);await jeu.waitForFunction(()=>S.started);
   await jeu.clock.pauseAt(await jeu.evaluate(()=>Date.now()+1000));await pause(200);
   e=await etat(jeu);
-  attendu(e.ph==='ph-run'&&e.carte&&/Niveau 1/.test(e.txt)&&/\brun\b/.test(e.dans),'En cours : '+JSON.stringify(e));
+  attendu(e.ph==='ph-run'&&e.carte&&e.txt===''&&/\brun\b/.test(e.dans),'En cours (zone vide, correctif du 18/12) : '+JSON.stringify(e));
   verifier(e,'En cours');
   return e;
 }

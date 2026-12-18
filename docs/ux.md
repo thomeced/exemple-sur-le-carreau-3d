@@ -116,6 +116,7 @@ Maquettes : planche Design « Sur le carreau — Accueil TV » (https://claude.a
 ### 5.5 TV : duel (variante 1, « bandeau »)
 D'après la photo de l'émission fournie par Ced : plus de barre en haut ; grand écran central, chronos et réponse dans un bandeau en bas.
 - Grand écran central (environ 1440 × 780 px), cadre doré ; deux colonnes néon violettes sur les côtés de la scène.
+- **v2, correctif du 18/12** : en 3D, le bandeau et l'écran n'apparaissent qu'une fois la caméra arrivée sur la vue Duel (fondu de 0,45 s), et s'effacent en fondu quand elle repart ; plus aucun flash au passage vers le duel. En finale, plus de pastilles sous les chronos : le score des manches est sur le grand écran entre les manches.
 - **v2, story 14.7** : le bandeau ci-dessous est remplacé par « Fusion 1 » : six blocs de verre séparés (noms et catégorie dorée en haut, chronos et réponse en bas), le joueur qui a la main en violet au lieu de sa couleur, pas de lueur autour de la zone de réponse. Les étapes de la zone de réponse sont inchangées.
 - Bandeau en bas, sur toute la largeur :
   - à gauche et à droite, chaque joueur (sans « N trouvés », Ced, 28/11) : nom en majuscules dans sa couleur (jaune `#FFC53D`, cyan `#5CE1FF`), chrono 128 px ; le joueur qui a la main est allumé (bord et chiffre à sa couleur), l'autre éteint ; chrono en rouge à 5 s ou moins ;
@@ -123,7 +124,7 @@ D'après la photo de l'émission fournie par Ced : plus de barre en haut ; grand
 - Zone de réponse selon l'étape :
   - attente du départ : « Prêts ? » ;
   - compte à rebours : « Départ dans 3… » ;
-  - en cours : discrète (« Niveau 1 · à vous de répondre ») ;
+  - en cours : vide (correctif du 18/12 : plus de « Niveau 1 · à X de répondre », la main se voit en violet ; le niveau reste sur la régie) ;
   - bonne réponse : fond vert, réponse en 72 px, sans étiquette (Ced, 28/11 : la couleur suffit) ; la main passe à l'autre chrono ;
   - « Passé » : fond rouge, réponse en 72 px, sans étiquette ; pour un mot à trous, les lettres manquantes apparaissent dans les tuiles ;
   - fin du duel : fond violet, « NOM gagne ».

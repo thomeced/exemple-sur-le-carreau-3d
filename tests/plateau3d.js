@@ -154,7 +154,9 @@ lancer('plateau3d',async env=>{
   etape('vue Duel (story 14.6) : survol vers le grand écran, animateur qui sort, duel posé sur l’écran, retour puis vague');
   // L'adversaire est déjà choisi à l'étape précédente (case d'or mise en jeu).
   if(!(await jeu.evaluate(()=>G.sel!=null)))await choisir();
-  await jeu.evaluate(()=>startGridDuel());
+  // Correctif du 18/12 (flashs du bandeau) : au passage vers le duel, bandeau et écran restent à 0, sans transition.
+  const flash=await jeu.evaluate(async()=>{startGridDuel();await Promise.resolve();/* après les observateurs (microtâches) */const o=[];for(const q of ['#game .dband','#game .dscreen']){const c=getComputedStyle(document.querySelector(q));o.push(+c.opacity,c.transitionDuration)}return o});
+  attendu(flash[0]===0&&flash[2]===0&&flash[1]==='0s'&&flash[3]==='0s','Bandeau ou écran visible au passage vers le duel : '+JSON.stringify(flash));
   await jeu.clock.runFor(1500);await pause(60);
   let du=await jeu.evaluate(()=>({...SLC3D.plateau.etat(),cls:document.documentElement.className}));
   attendu(du.vue==='duel'&&du.glisse&&/slc3d-duel/.test(du.cls)&&!/slc3d-pose/.test(du.cls)&&du.anim.vu&&du.anim.x===0,'Départ vers la vue Duel : '+JSON.stringify(du));
