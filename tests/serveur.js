@@ -34,7 +34,7 @@ function attendreServeur(url,ms=10000){
    - page(nom, options) : nouvel onglet dans le même contexte (les onglets se parlent par BroadcastChannel) ;
      ses erreurs sont collectées, préfixées par `nom`.
    - verifier() : lève une erreur qui liste toutes les erreurs collectées, s'il y en a. */
-async function demarrer({largeur=1440,hauteur=900,avec3d=false}={}){
+async function demarrer({largeur=1440,hauteur=900,avec3d=false,finale=false}={}){
   const port=await portLibre();
   const serveur=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.1'],{cwd:RACINE,stdio:'ignore'});
   const url='http://127.0.0.1:'+port+'/';
@@ -57,6 +57,9 @@ async function demarrer({largeur=1440,hauteur=900,avec3d=false}={}){
   /* v2 (story 14.2) : les tests de la v1 tournent sans 3D (?3d=0 mémorisé), pour viser le plateau SVG comme avant.
      Les tests de la 3D (scene3d, plateau3d) passent avec3d: true. */
   if(!avec3d)await contexte.addInitScript(()=>{try{if(!/[?&]3d=/.test(location.search))localStorage.setItem('slc-3d','0')}catch(e){}});
+  /* Story 16.1 : les tests qui jouent une grille jusqu'au bout la jouent sans finale (slc-finale = 0, comme avant) ;
+     tests/finale.js passe finale: true. */
+  if(!finale)await contexte.addInitScript(()=>{try{if(!/[?&]finale=/.test(location.search))localStorage.setItem('slc-finale','0')}catch(e){}});
   contexte.on('request',r=>{if(r.url().startsWith(url))requetes.push(r.url().slice(url.length))});
   const page=async(nom)=>{
     const p=await contexte.newPage();
@@ -72,13 +75,13 @@ async function demarrer({largeur=1440,hauteur=900,avec3d=false}={}){
 
 /* Lance un test : affiche « OK » ou l'erreur, ferme tout et règle le code de sortie.
    Le délai global évite qu'un test bloqué tourne sans fin. largeur et hauteur : taille des onglets (1440×900 par défaut). */
-function lancer(nom,fn,{delai=180000,largeur,hauteur,avec3d}={}){
+function lancer(nom,fn,{delai=180000,largeur,hauteur,avec3d,finale}={}){
   let env=null;
   const minuterie=setTimeout(()=>{console.error('ÉCHEC '+nom+' : délai dépassé ('+delai/1000+' s)');if(env)env.fermer();process.exit(1)},delai);
   (async()=>{
     const t0=Date.now();
     try{
-      env=await demarrer({largeur,hauteur,avec3d});
+      env=await demarrer({largeur,hauteur,avec3d,finale});
       await fn(env);
       env.verifier();
       console.log('OK '+nom+' ('+((Date.now()-t0)/1000).toFixed(1)+' s)');

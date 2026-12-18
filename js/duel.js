@@ -65,6 +65,8 @@ function render(){
     $('s'+i).classList.toggle('on',S.turn===i);
     $('s'+i).classList.toggle('low',S.t[i]<=5000);
   }
+  // Finale (story 16.1) : manches gagnées sous les chronos.
+  for(let i=0;i<2;i++){const t=S.fin?gfinPips(S.fin.sc[i]):'';if($('dp'+i).textContent!==t)$('dp'+i).textContent=t}
   $('who').textContent=S.counting?T('duel.depart',{n:S.count}):T('duel.ajouer',{nom:S.names[S.turn],niveau:S.lvl});
   dphase();bandRender();bandFit();
 }
@@ -119,12 +121,12 @@ function finish(){
   if(!S.pid){const s0=S;setTimeout(()=>{if(S===s0)snd('win')},1300)} // duel simple : ce duel est toute la partie
   const w=S.turn^1;
   // « NOM » puis, à la ligne, « remporte le duel ! » (Ced, 28/11 : le point d'exclamation ne doit pas rester seul).
-  const W=$('win');W.textContent='';const wn=document.createElement('span');wn.textContent=S.names[w];const wl=document.createElement('span');wl.className='wl';wl.textContent=T('duel.remporte');W.append(wn,' ',wl);S.band=null;
+  const W=$('win');W.textContent='';const wn=document.createElement('span');wn.textContent=S.names[w];const wl=document.createElement('span');wl.className='wl';wl.textContent=S.fin&&S.pid?T(gfinGagne(S.pid[w])?'fin.remporte.finale':'fin.remporte.manche'):T('duel.remporte');W.append(wn,' ',wl);S.band=null;
   let res=T('duel.bilan',{a:S.names[0],na:T(S.sc[0]>1?'duel.trouves':'duel.trouve',{n:S.sc[0]}),b:S.names[1],nb:T(S.sc[1]>1?'duel.trouves':'duel.trouve',{n:S.sc[1]})});
   if(S.pid&&G){
     S.winP=S.pid[w];S.loseP=S.pid[w^1];
     const nc=G.cells.filter(c=>c.owner===S.loseP).length;
-    res+=T(nc>1?'duel.prend.cases':'duel.prend.case',{a:S.names[w],n:nc,b:S.names[w^1]});
+    if(!S.fin)res+=T(nc>1?'duel.prend.cases':'duel.prend.case',{a:S.names[w],n:nc,b:S.names[w^1]});
     if(goldEarns(S.winP))res+=T('duel.or.gagne',{nom:S.names[w],s:GOLD_SEC});
     $('again').textContent=T('retour.grille');
   }else $('again').textContent=T('partie.nouvelle');

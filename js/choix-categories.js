@@ -224,7 +224,7 @@ function startGrid(o){
   const spec=Array.isArray(o.spec)?o.spec:[],keys=shuffle(o.keys.filter(k=>!spec.includes(k)));
   const cat=names.map((_,i)=>spec[i]||keys.shift());
   G={size,rows,n,players:names.map((name,i)=>({name,alive:true,streak:0,gold:false,spec:!!spec[i]})),cells:names.map((_,i)=>({cat:cat[i],owner:i})),
-     ch:0,sel:null,anim:null,draw:false,drawOpen:false,drawT:null,played:new Set(),use:new Set(),note:'',seed:Math.floor(Math.random()*4294967296),shape:null,over:false,T:DUEL_SEC*1000,oral:true,lit:false,litRows:0,litT:null};
+     ch:0,sel:null,anim:null,draw:false,drawOpen:false,drawT:null,played:new Set(),jouees:new Set(),fin:null,use:new Set(),note:'',seed:Math.floor(Math.random()*4294967296),shape:null,over:false,T:DUEL_SEC*1000,oral:true,lit:false,litRows:0,litT:null};
   S=null;
   gallumage(); // le plateau s'allume rang par rang, puis attend « Lancer le tirage » (story 7.1) avant le tirage du premier attaquant (gdrawOpen)
 }

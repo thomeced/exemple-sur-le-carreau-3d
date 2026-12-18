@@ -203,6 +203,8 @@ function ginfo(){
 function gridCmd(d){
   if(!G||G.over)return;
   const onGrid=!$('grid').hidden&&!G.draw&&G.lit===true&&!G.hold,p=+d.p;
+  // Finale (story 16.1) : seulement l'ordre des manches et le lancement d'une manche, une fois la vague finie.
+  if(G.fin){if(onGrid&&!gAnimT){if(d.c==='ford')gfinOrdre(p);else if(d.c==='fman')gfinLancer(d.p)}return}
   if(d.c==='tirage'){if(!$('grid').hidden)gdrawOpen();return} // « Lancer le tirage » (story 7.1) : refusé pendant l'allumage, un tirage ou après
   if(d.c==='sel'&&onGrid&&gfoes().includes(p)){G.sel=p;gridRender()}
   else if(d.c==='unsel'&&onGrid&&G.sel!=null){G.sel=null;gridRender()}
@@ -226,6 +228,7 @@ if(!isArb){
 function gridState(){
   if(!G||$('grid').hidden&&G.lit!==false)return null;
   if(G.over)return{over:1};
+  if(G.fin)return{fin:gfinState()}; // finale (story 16.1)
   // Ouverture du plateau (story 7.1) : allumage (pret 0), puis attente de « Lancer le tirage » (pret 1).
   if(G.lit!==true)return{attente:1,pret:G.lit==='attente'?1:0,nb:G.players.length,mini:{n:G.size,r:G.rows,c:G.cells.map(c=>c.owner),or:G.players.map(()=>0)},
     spec:G.players.map((p,i)=>p.spec?[p.name,(DATA[G.cells[i].cat]||{}).label||'']:null).filter(Boolean)}; // spécialistes à présenter (story 9.1)
@@ -244,7 +247,7 @@ function gsSend(force){
   if(isArb||!LINK)return;
   const d={phase:gphase(),code:LCODE,info:ginfo(),win:/Windows/.test(navigator.userAgent),perso:persoList(),
     duel:!!(S&&!S.over&&!$('game').hidden),wait:!!(S&&S.oral&&S.link&&!S.started&&!S.counting&&!S.over&&!$('game').hidden),
-    grid:gridState(),back:!!(S&&S.pid&&!S.started&&!S.counting&&!S.over&&!$('game').hidden),again:!!(S&&S.pid&&S.over&&!$('end').hidden&&S.winP!=null&&!S.retourFait),
+    grid:gridState(),back:!!(S&&S.pid&&!S.fin&&!S.started&&!S.counting&&!S.over&&!$('game').hidden),again:!!(S&&S.pid&&S.over&&!$('end').hidden&&S.winP!=null&&!S.retourFait),
     mode:lmode(),pack:PACK, // édition de l'écran (story 11.2) : la régie s'y cale
     langue:LANGC, // langue du contenu (story 13.3) : la régie s'y cale
     son:window.SLC_SND?{on:SLC_SND.enabled(),ok:SLC_SND.unlocked()}:null}; // son bloqué sur l'écran du jeu : la régie le signale (story 2.9)
@@ -257,7 +260,7 @@ function toPrep(){
   if(isArb)return;
   lanceStop();
   if(S){clearInterval(S.h);clearInterval(S.cd);clearTimeout(S.retourT);if(!S.over){S.over=true;push()}}
-  gretourStop();gsacreStop();gnouvelleStop();
+  gretourStop();gsacreStop();gnouvelleStop();gfinStop();
   if(G){clearTimeout(G.drawT);G.draw=false}
   gallumageStop();
   if(gAnimT){cancelAnimationFrame(gAnimT);gAnimT=null}
@@ -270,7 +273,7 @@ function backToStart(){
   if(ORIGIN!=='screen')return toPrep();
   lanceStop();
   if(S)clearTimeout(S.retourT);
-  gretourStop();gsacreStop();gnouvelleStop();if(G)G.hold=false;
+  gretourStop();gsacreStop();gnouvelleStop();gfinStop();if(G)G.hold=false;
   if(G){clearTimeout(G.drawT);G.draw=false}
   gallumageStop();if(G&&G.lit===false)G.lit='attente'; // allumage interrompu : ses minuteries ne reprennent pas
   show('setup');gsSend(true);
@@ -289,10 +292,10 @@ function startDuel(o){
   if(S){clearInterval(S.h);clearInterval(S.cd)}
   repliquesStop();
   const bo=o.bonus||[0,0];
-  S={names:o.names,t:[o.T+bo[0],o.T+bo[1]],goldUse:o.goldUse||[],gold:o.gold||'',turn:Math.random()<.5?0:1,sc:[0,0],src:o.src,cat:o.cat,type:TYPES[o.type]?o.type:'emoji',consigne:o.consigne||'',affichage:o.affichage||'',disp:'',imgK:null,imgN:0,pid:o.pid||null,pool:null,lvl:1,last:performance.now(),lock:false,over:false,started:false,counting:false,count:0,oral:o.oral,n:0,joues:0};
-  fill();card();render();show('game');$('msg').textContent='';$('dcat').textContent=o.cat;bandFit(); // la catégorie seule, sans son type (Ced, 28/11)
+  S={names:o.names,t:[o.T+bo[0],o.T+bo[1]],goldUse:o.goldUse||[],gold:o.gold||'',turn:o.turn===0||o.turn===1?o.turn:Math.random()<.5?0:1,fin:o.fin||null,sc:[0,0],src:o.src,cat:o.cat,type:TYPES[o.type]?o.type:'emoji',consigne:o.consigne||'',affichage:o.affichage||'',disp:'',imgK:null,imgN:0,pid:o.pid||null,pool:null,lvl:1,last:performance.now(),lock:false,over:false,started:false,counting:false,count:0,oral:o.oral,n:0,joues:0};
+  fill();card();render();show('game');$('msg').textContent='';$('dcat').textContent=o.tab||o.cat;bandFit(); // la catégorie seule, sans son type (Ced, 28/11)
   $('dgold').textContent=S.gold;
-  $('f2').hidden=$('pass').hidden=o.oral;$('wait').hidden=!o.oral;$('wback').hidden=!S.pid;
+  $('f2').hidden=$('pass').hidden=o.oral;$('wait').hidden=!o.oral;$('wback').hidden=!S.pid||!!S.fin; // finale (story 16.1) : pas de « Changer d'adversaire »
   if(!o.oral)return launch();
   $('go').disabled=true;$('wst').textContent='';
   if(LINK)S.link=LINK;

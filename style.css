@@ -646,3 +646,61 @@ html.slc-script body{overflow:hidden}
 .rscbody p{margin:6px 0;opacity:.85}
 .rscbody blockquote{margin:8px 0;padding:6px 0 6px 12px;border-left:3px solid #7A3FD8;font-size:1.05rem;line-height:1.45}
 .rscbody ul{margin:6px 0;padding-left:20px;display:grid;gap:6px}
+/* ---------- Finale (story 16.1) : ambiance « Rubis » ----------
+   html.slc-finale, de la bascule au sacre : ciel et sol rouge profond, faisceaux qui balaient la scène, liseré du plateau,
+   cadres et bandeau du duel en rouge. Pas de bleu ni de violet ; l'or reste au sacre. Mode allégé : faisceaux fixes, sans
+   flou ; mouvement réduit : pas de faisceaux. */
+html.slc-finale{--sky:#0B0204;--floor:#5A0D1C;--floor2:#1E0409}
+html.slc-finale body::before{background:radial-gradient(ellipse 60% 50% at 50% 0,rgba(255,45,74,.3),transparent 70%),radial-gradient(circle,rgba(255,220,225,.55) 0 1px,transparent 1.6px) 0 0/46px 46px,var(--sky)}
+.fbeams{display:none}
+html.slc-finale .fbeams{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.fbeams i{position:absolute;top:-10vh;width:15vw;height:125vh;transform-origin:50% 0;background:linear-gradient(rgba(255,45,74,.42),rgba(255,45,74,.06) 70%,transparent);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);filter:blur(3px);animation:fbal 7s ease-in-out infinite alternate}
+.fbeams i:nth-child(even){background:linear-gradient(rgba(255,236,230,.32),rgba(255,236,230,.04) 70%,transparent)}
+.fbeams i:nth-child(1){left:-6vw;--r0:-24deg;--r1:6deg}
+.fbeams i:nth-child(2){left:12vw;--r0:-12deg;--r1:10deg;animation-delay:-1.3s}
+.fbeams i:nth-child(3){left:28vw;--r0:-6deg;--r1:8deg;animation-delay:-2.6s}
+.fbeams i:nth-child(4){left:56vw;--r0:4deg;--r1:-6deg;animation-delay:-3.9s}
+.fbeams i:nth-child(5){left:72vw;--r0:8deg;--r1:-10deg;animation-delay:-5.2s}
+.fbeams i:nth-child(6){left:88vw;--r0:24deg;--r1:-6deg;animation-delay:-6.5s}
+@keyframes fbal{from{transform:rotate(var(--r0))}to{transform:rotate(var(--r1))}}
+html.lite .fbeams i{filter:none;animation:none;transform:rotate(var(--r0))}
+html.slc-finale #grid::before,html.slc-finale #grid::after{background:radial-gradient(circle,rgba(255,200,208,.9) 0 .22vw,transparent .3vw) 0 0/1.9vw 5.5vh}
+html.slc-finale #gboard .gneon,html.slc-finale #gboard .gbed{stroke:#FF2D4A}
+html.slc-finale #gboard .gbed{fill:#2A0610}
+html.slc-finale .gscreen{background:radial-gradient(ellipse at 50% 30%,#4A0A16,#140205 72%);border-color:#FF2D4A;
+  box-shadow:0 0 0 clamp(5px,.52vw,10px) #1A0307,0 0 0 clamp(7px,.73vw,14px) rgba(255,45,74,.45),0 0 6vw rgba(255,45,74,.45)}
+html.lite.slc-finale .gscreen{box-shadow:0 0 0 clamp(5px,.52vw,10px) #1A0307,0 0 0 clamp(7px,.73vw,14px) #8A1E2E}
+html.slc-finale .dband{--bv:linear-gradient(rgba(40,8,14,.82),rgba(14,2,5,.92));--bm:linear-gradient(rgba(215,38,61,.92),rgba(120,12,30,.95))}
+html.lite.slc-finale .dband{--bv:linear-gradient(#2A070E,#0E0205);--bm:linear-gradient(#D7263D,#780C1E)}
+html.slc-finale #game .nm,html.slc-finale #game .tm,html.slc-finale .dans{color:#F1C9CF}
+html.slc-finale .dtab{color:#FF6B7E}
+html.slc-finale .dtxt{color:#F1C9CF}html.slc-finale .dans.run .dtxt{color:#C98F99}
+html.slc-finale .dtab::before{background:linear-gradient(90deg,rgba(255,45,74,0),#FF2D4A 25%,#FF2D4A 75%,rgba(255,45,74,0))}
+html.slc-finale #game .side.on .nm,html.slc-finale #game .side.on .tm{box-shadow:0 0 1.75vw rgba(255,60,85,.5),var(--bo),inset 0 1px 0 rgba(255,255,255,.22)}
+/* Pastilles des manches gagnées, sous les chronos (finale seulement). */
+.dpips{display:none}
+html.slc-finale .dpips:not(:empty){display:block;position:relative;z-index:1;align-self:end;justify-self:center;margin-bottom:clamp(2px,.3vw,6px);font:400 clamp(.9rem,1.25vw,1.9rem)/1 var(--disp);letter-spacing:.25em;color:#FF4D63;pointer-events:none}
+#dp0{grid-area:2/1}#dp1{grid-area:2/5}
+@media(max-width:700px){#dp1{grid-area:2/5}}
+/* Carton de la finale sur le plateau. */
+.gfin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
+.gfinc{width:min(62vw,1180px);min-height:min(46vh,520px);box-sizing:border-box;padding:2.4% 4%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1vw,20px);text-align:center;animation:gfpop .5s ease-out}
+@keyframes gfpop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.gfbig{margin:0;font:800 clamp(2.4rem,6.4vw,8.5rem)/1 var(--disp);text-transform:uppercase;letter-spacing:.04em;color:#FF4D63;text-shadow:0 0 2.2vw rgba(255,45,74,.7)}
+html.lite .gfbig{text-shadow:none}
+.gfmid{margin:0;font:700 clamp(1.4rem,3.2vw,4.2rem)/1.15 var(--disp);color:#fff}
+.gfs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(8px,1.2vw,24px);margin-top:clamp(4px,1vw,18px);font:700 clamp(1rem,1.9vw,2.6rem)/1.2 var(--disp);color:#F1C9CF}
+.gfn{text-transform:uppercase}
+.gfp{color:#FF4D63;letter-spacing:.2em}
+.gfsc{color:#fff;font-size:1.25em;padding:0 .4em}
+html.slc3d-grid .gfin .gfinc{background:radial-gradient(ellipse at 50% 30%,rgba(74,10,22,.92),rgba(20,2,5,.94) 72%)}
+@media(prefers-reduced-motion:reduce){.fbeams{display:none!important}.gfinc{animation:none}}
+/* Régie : finale (score, choix de l'ordre et de la manche décisive). */
+.rfsc{margin:2px 0 0;font:700 1.05rem/1.3 var(--disp);color:#FFB3BD;letter-spacing:.02em}
+#rgrid .rfin h3{color:#FF6B7E}
+.rfcat{display:grid;gap:6px;font-weight:600;color:#B9C8FF}
+.rfcat select{min-height:52px;font-size:16px}
+.rfirst{grid-template-columns:1fr 1fr}
+.rfirst button[aria-pressed=true]{background:#D7263D;color:#fff;outline:3px solid #fff;outline-offset:-3px}
+#gpanel .rfoes button,#gpanel .rfcat select{min-height:48px}
+html.slc3d-grid .fbeams{display:none!important} /* en 3D, les projecteurs de la salle virent au rouge (js/salle3d.js) */

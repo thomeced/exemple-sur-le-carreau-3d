@@ -26,6 +26,7 @@ function gproj(nx,ny,Wd,Ht,K){
 const GC={dark:'#0B1548',gold:'#E0AC22',goldSel:'#F2C44E',base:'#2457D6',me:'#7A3FD8',foe:'#5B95F5',sel:'#A9C8FF',pick:'#7A3FD8',flash:['#4F86F7','#6E9BFF','#3F74E8','#8DB0FF','#5A8FFF']};
 // Le détenteur de la case d'or garde son territoire en jaune (plus clair s'il est l'adversaire choisi).
 function gfill(o,foes){
+  if(gfinActive())return o===G.fin.a?FC.a:o===G.fin.b?FC.b:GC.base; // finale (story 16.1)
   if(G.players[o].gold&&!G.over)return G.sel===o?GC.goldSel:GC.gold;
   if(G.draw||G.lit!==true)return GC.base; // allumage et attente du tirage (story 7.1) : personne n'a encore la main
   if(o===G.ch)return GC.me;
@@ -168,6 +169,7 @@ function gcapture(A){
   const fin=()=>{gAnimT=null;
     if(GV===V0){V0.gan.textContent='';V0.gt.classList.remove('wait');gpaint(i=>G.cells[i].owner)}
     if(G&&G.over&&!G.sacreFait){G.sacreFait=true;gsacre(G.ch)} // dernière vague finie : sacre (story 7.3, js/transitions.js)
+    if(G&&G.fin&&G.fin.ph==='bascule')gfinale(); // deux joueurs restants : la finale commence (story 16.1, js/finale.js)
   };
   if(reduce||!A.cells.length)return fin();
   const sh=V0.E.find(e=>(e.a===A.from[0]&&e.b===A.from[1])||(e.a===A.from[1]&&e.b===A.from[0]));
@@ -330,9 +332,9 @@ function gtirage(pool,fresh,ouv){
 }
 function gbtn(txt,cls,fn){const b=document.createElement('button');b.type='button';b.textContent=txt;if(cls)b.className=cls;b.onclick=fn;return b}
 function gridRender(){
-  const alive=G.players.filter(p=>p.alive).length,tg=G.over||G.draw||G.lit!==true?[]:gtargets();
-  $('gtitle').textContent=G.lit===false?T('plateau.allume'):G.lit==='attente'?T('plateau.pret'):G.over?T('plateau.conquis',{nom:G.players[G.ch].name}):G.draw?(G.drawOpen?T('tirage.qui'):T('tirage.sol')):T('plateau.choisit',{nom:G.players[G.ch].name});
-  $('ghint').textContent=G.lit!==true?T('plateau.presentez'):G.over?T('plateau.toutes'):G.draw?(G.drawOpen?T('tirage.legende.ouverture'):G.drawFresh?T('tirage.legende.frais'):T('tirage.legende.lice')):T(G.players[G.ch].gold?'plateau.legende.or':'plateau.legende',{nom:G.players[G.ch].name})+G.players.filter((q,i)=>q.alive&&q.gold&&i!==G.ch).map(q=>T('plateau.legende.jaune',{nom:q.name})).join('');
+  const alive=G.players.filter(p=>p.alive).length,tg=G.over||G.fin||G.draw||G.lit!==true?[]:gtargets();
+  $('gtitle').textContent=G.fin&&!G.over?gfinTitre():G.lit===false?T('plateau.allume'):G.lit==='attente'?T('plateau.pret'):G.over?T('plateau.conquis',{nom:G.players[G.ch].name}):G.draw?(G.drawOpen?T('tirage.qui'):T('tirage.sol')):T('plateau.choisit',{nom:G.players[G.ch].name});
+  $('ghint').textContent=G.fin&&!G.over?T('fin.legende'):G.lit!==true?T('plateau.presentez'):G.over?T('plateau.toutes'):G.draw?(G.drawOpen?T('tirage.legende.ouverture'):G.drawFresh?T('tirage.legende.frais'):T('tirage.legende.lice')):T(G.players[G.ch].gold?'plateau.legende.or':'plateau.legende',{nom:G.players[G.ch].name})+G.players.filter((q,i)=>q.alive&&q.gold&&i!==G.ch).map(q=>T('plateau.legende.jaune',{nom:q.name})).join('');
   if(G.sel==null)G.use.clear();else for(const q of G.use)if(q!==G.ch&&q!==G.sel)G.use.delete(q);
   // Sons (sons.js) : adversaire choisi, case d'or mise en jeu (+5 s), quel que soit l'endroit du choix (écran ou régie).
   if(G.sel!=null&&G.sel!==G.sndSel&&!G.draw&&!G.over)snd('select');G.sndSel=G.sel;
@@ -349,6 +351,8 @@ function gridRender(){
   if(G.lit!==true){
     const t=document.createElement('p');t.textContent=G.lit===false?T('plateau.allume'):T('plateau.presentez');p.append(t);
     if(G.lit==='attente'){const b=gbtn(T('tirage.lancer'),'',gdrawOpen);b.id='gtirage';p.append(b)}
+  }else if(G.fin&&!G.over){
+    gfinPanel(p); // finale (story 16.1) : mêmes choix que sur la régie
   }else if(G.over){
     p.append(gbtn(T('partie.nouvelle'),'',gnouvelle)); // fondu au noir et logo, puis préparation (story 7.3)
   }else if(G.draw){
@@ -375,6 +379,7 @@ function gridRender(){
     const b=sol();if(b)p.append(b);
   }
   $('gstat').textContent=T(alive>1?'plateau.enlice.n':'plateau.enlice',{n:alive});
+  gfinRender(); // carton de la finale (story 16.1)
   aideBandeau(aideTexteGrille()); // bandeau d'aide (js/aide.js)
   gsSend(); // la régie suit les choix en grille (story 2.8)
 }
@@ -391,6 +396,7 @@ function startGridDuel(){
 function gridAfterDuel(){
   if(!S||!G||S.retourFait)return; // une seule fois : minuterie de 4 s ou « Retour à la grille » (story 7.2)
   S.retourFait=true;clearTimeout(S.retourT);
+  if(G.fin&&G.fin.ph==='duel')return gfinApres(); // fin d'une manche de la finale (story 16.1)
   const w=S.winP,l=S.loseP,a=G.ch,d=G.sel,cells=[];
   // Bord du duel : une case du défenseur voisine d'une case de l'attaquant (départ de la vague de capture).
   let from=[-1,-1];G.cells.forEach((c,i)=>{if(from[0]<0&&c.owner===d){const j=G.cells.findIndex((e,k)=>e.owner===a&&gadj(G.size,i,k));if(j>=0)from=[i,j]}});
@@ -398,6 +404,7 @@ function gridAfterDuel(){
   G.cells.forEach((c,i)=>{if(c.owner===l){c.owner=w;cells.push(i)}});
   // Une catégorie ne se joue qu'une fois : celle du duel (case d'origine du défenseur) sort du jeu. Le gagnant garde
   // la catégorie non jouée ; un défenseur vainqueur hérite donc de celle de l'attaquant (étiquette de sa case d'origine).
+  G.jouees.add(G.cells[d].cat); // catégories jouées dans la partie (manche décisive de la finale, story 16.1)
   const herite=w===d;if(herite)G.cells[d].cat=G.cells[a].cat;
   G.anim={cells,old:l,to:w,from};
   const earn=goldEarns(w),W=G.players[w];
@@ -406,6 +413,8 @@ function gridAfterDuel(){
   G.over=G.players.filter(p=>p.alive).length===1;
   W.streak=(W.streak||0)+1;G.note=herite?T('plateau.herite',{nom:W.name,cat:DATA[G.cells[d].cat].label}):'';
   if(W.streak>=GOLD_STREAK){W.streak=0;if(earn){W.gold=true;G.anim.or=true;G.note=(G.note?G.note+' ':'')+T('or.gagne',{nom:W.name,n:GOLD_STREAK,s:GOLD_SEC})}}
+  // Deux joueurs restants : la finale se prépare (story 16.1), elle démarre à la fin de la vague (gcapture).
+  if(!G.over&&FINALE&&G.players.filter(p=>p.alive).length===2)gfinPrepare();
   aideVictoire(w);
   const D=gretour(); // transition vers le plateau, puis la vague de capture
   if(earn){const g0=G;setTimeout(()=>{if(G===g0)snd('gold')},D+900)}

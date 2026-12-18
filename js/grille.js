@@ -10,8 +10,8 @@ let G=null;
    Retourner sur le sol remet la série à zéro. Un seul bonus à la fois : une 3e victoire en le détenant déjà est
    sans effet (sauf s'il vient de servir dans ce duel). Le bonus est consommé à la fin du duel où il a servi ; il disparaît avec son détenteur s'il est éliminé. */
 const GOLD_STREAK=3,GOLD_SEC=5;
-// Le gagnant de ce duel obtiendrait-il la case d'or ? (Pas lors du dernier duel : la partie est finie.)
-function goldEarns(w){if(!G||w==null)return false;const p=G.players[w],spent=S&&S.goldUse&&S.goldUse.includes(w);return(!p.gold||spent)&&(p.streak||0)+1>=GOLD_STREAK&&G.players.filter(q=>q.alive).length>2}
+// Le gagnant de ce duel obtiendrait-il la case d'or ? (Pas lors du dernier duel : la partie est finie ; ni lors de celui qui mène à la finale, où le bonus est interdit.)
+function goldEarns(w){if(!G||w==null)return false;const p=G.players[w],spent=S&&S.goldUse&&S.goldUse.includes(w);return(!p.gold||spent)&&(p.streak||0)+1>=GOLD_STREAK&&G.players.filter(q=>q.alive).length>(FINALE?3:2)} // ni avant la finale (story 16.1)
 /* Tailles de grille : valeur de #gsize → [colonnes, rangs]. 4×3 = 12 joueurs (4 colonnes, 3 rangs, plus large que
    profonde : elle remplit mieux un écran 16:9). G.size = nombre de colonnes (longueur d'un rang), G.rows = nombre de rangs ;
    la case i est au rang floor(i / G.size), colonne i % G.size. */

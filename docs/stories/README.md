@@ -187,6 +187,13 @@ Test en famille de Ced (17 décembre 2026) : avant la partie, l'écran du jeu ne
 |---|---|---|---|
 | [15.1](15.1-ecrans-noirs.md) | Accueil noir (QR code seul, « Autres options » vers l'ancien accueil) et préparation noire avec des répliques d'animateurs à la place des cartes « Comment jouer » ; plus de logo seul après « Nouvelle partie » | — | Faite, en revue (PR #13) |
 
+## E16 Finale
+Cadrage du 18 décembre 2026 avec Ced, d'après la finale de l'émission : deux manches gagnantes, troisième manche sur une catégorie jamais jouée, pas de bonus de temps. Tous les choix sur la régie ; la TV montre le jeu et le score, dans une ambiance « Rubis ». Plan `plans/epic-16-finale.md` du projet claude.ai ; maquette validée le 18/12 : https://claude.ai/artifact/RiGkHwxN2SJccT7en8DKz7.
+
+| Story | Titre | Dépend de | Statut |
+|---|---|---|---|
+| [16.1](16.1-finale.md) | Finale à deux manches gagnantes : bascule après la vague, ordre et manche décisive choisis sur la régie (catégories jamais jouées), ambiance Rubis, score sur la TV | — | En revue |
+
 ## Ordre de passage
 0.1 → 0.2 → 0.3 → 1.1 → 1.2 → 1.3 → 1.4 → E2 → E3 (3.1 seule) → E4.
 Les stories 1.4 et 0.3 sont indépendantes et peuvent être glissées plus tôt.
