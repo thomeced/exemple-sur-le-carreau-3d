@@ -1,0 +1,17 @@
+{
+ "g": "f",
+ "peau": "#e6b48e",
+ "cheveuxC": "#3a2618",
+ "cheveux": "Hair_Long",
+ "haut": "#2b44a8",
+ "hautType": "chemise",
+ "bas": "#24304a",
+ "chaussures": "baskets",
+ "samples": 40,
+ "shots": [
+  "face",
+  "trois_quarts",
+  "visage"
+ ],
+ "glb": "clemence.glb"
+}

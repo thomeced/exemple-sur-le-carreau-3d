@@ -1,0 +1,20 @@
+{
+ "g": "f",
+ "peau": "#f3dccb",
+ "cheveuxC": "#6f5a46",
+ "cheveux": "chignon_boucle",
+ "haut": "#18203a",
+ "hautType": "pull",
+ "bas": "#7d97b8",
+ "jeanLarge": true,
+ "chaussures": "baskets",
+ "lunettes": "rondes",
+ "creoles": true,
+ "samples": 40,
+ "shots": [
+  "face",
+  "trois_quarts",
+  "visage"
+ ],
+ "glb": "amy.glb"
+}
