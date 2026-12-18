@@ -240,7 +240,6 @@ function arbLangueUI(){
   if(typeof ANIMST!=='undefined')ANIMST.rendu='';
   if(typeof SCRIPT!=='undefined'){SCRIPT.fait=null;if(SCRIPT.ouvert)scriptConstruire()}
   if(typeof GUIDE!=='undefined'&&GUIDE.ouvert)guidePage(GUIDE.i);
-  if(gnbtnRender)gnbtnRender();
   gmodeRender();$('gosubmit').textContent=CFGW?T('cfg.envoi'):goText(); // formulaire, même caché (story 13.4)
   $('alk').textContent=$('rwlk').textContent=RLMODE?linkMsg(RLMODE,RLST):T('liaison.connexion'); // état de la liaison
   arbView();arbRender();

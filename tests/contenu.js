@@ -76,7 +76,7 @@ lancer('contenu',async env=>{
     };
     const D=new Set(catalogue('famille','fr').map(domaineDe)).size,DP=new Set(catalogue('pro','fr').map(domaineDe)).size,
       DE=new Set(catalogue('famille','en').map(domaineDe)).size,tailles=[];
-    // Anglais d'abord (story 13.5), puis Pro, puis Famille en français en dernier : le formulaire (pdraw, pfill) reste
+    // Anglais d'abord (story 13.5), puis Pro, puis Famille en français en dernier : le formulaire (pdraw, placesSync) reste
     // dans l'édition et la langue par défaut. En anglais, seules les tailles que le catalogue remplit (52 catégories depuis la story 13.7, 53 avec les UK road signs).
     for(const [ed,lg] of [['famille','en'],['pro','fr'],['famille','fr']]){
     PACK=ed;LANGC=lg;doms=new Set(catalogue().map(domaineDe));for(const k in dispo)delete dispo[k];
@@ -89,7 +89,7 @@ lancer('contenu',async env=>{
         if(new Set(catalogue().map(themeDe)).size>=n&&new Set(tir1.map(themeDe)).size<n)themes.push(ed+' '+lg+' '+t+'×'+t+' : '+tir1.filter((k,j)=>tir1.findIndex(x=>themeDe(x)===themeDe(k))!==j).join(', '));
         if(ed==='pro'&&ptirer(n,[]).some(k=>DATA[k].pack!=='pro'))ecarts.push('tirage Pro hors du pack');
         if(ptirer(n,[]).some(k=>(DATA[k].langue||'fr')!==lg))ecarts.push('tirage '+lg+' hors de sa langue');
-        // pfill : partir de la grille plus petite et compléter
+        // complément : partir de la grille plus petite et compléter
         const a=ptirer((t-1)*(t-1),[]);verif(a.concat(ptirer(n-a.length,a)),n,ed+' '+lg+' : complément '+(t-1)+'×'+(t-1)+' → '+t+'×'+t);
       }
     }

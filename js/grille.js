@@ -29,7 +29,6 @@ function gtargets(){const f=gfoes();return G.cells.map((_,i)=>i).filter(i=>f.inc
    joueurs du bout sans les oublier. Une spécialité inconnue sur cet appareil ou hors de l'édition en cours (catégorie perso pas encore arrivée,
    ou supprimée) est ignorée sans être effacée. Le lien avec PICK est dans js/choix-categories.js (pspecMet…). */
 const GMAX=16;
-let gnbtnRender=null; // bouton « Joueurs et spécialités » de la régie (js/regie.js)
 /* Spécialités par édition (story 11.2) et par langue (story 13.3) : SPECS = {famille: {fr, en}, pro: {fr}}, SPEC =
    celles de l'édition et de la langue du contenu en cours (PACK, LANGC). Les noms sont communs à tout.
    Anciens formats repris en français : spec en liste (avant 11.2) = Famille ; {famille: [...], pro: [...]} (11.2). */
@@ -95,7 +94,7 @@ function gnamesRender(focus){
   if(focus){const el=$(focus);if(el)el.focus()}
 }
 // Met les lignes à jour sans les refaire (le focus reste où il est) : catégorie de chaque place, boutons 🎲 et ✕,
-// libellés pour les lecteurs d'écran, bouton « Tout remettre au hasard », bouton de la régie.
+// libellés pour les lecteurs d'écran, bouton « Tout remettre au hasard », liste de choix ouverte.
 function gspecMaj(){
   const sp=specs(),pl=places();
   sp.forEach((k,i)=>{
@@ -109,7 +108,6 @@ function gspecMaj(){
   });
   const raz=$('gsraz');if(raz)raz.hidden=!sp.some(Boolean);
   if(GCHOIX.i!=null)gchoixListe();
-  if(gnbtnRender)gnbtnRender();
 }
 /* Liste de choix d'une spécialité : sous la ligne du joueur, recherche puis catégories rangées par domaine.
    Une catégorie déjà prise par un autre joueur est grisée avec son nom (story 9.1). Échap ou « Fermer » la referme. */
