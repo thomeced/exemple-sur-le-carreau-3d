@@ -92,22 +92,20 @@
     </div>
     <div id="gridfields" class="fields">
       <label data-t="prep.taille">Taille de la grille<select id="gsize"></select></label>
-      <div id="gpick" class="pick">
-        <div class="phead"><span class="ptitle" id="ptitle" data-t="prep.categories">Catégories de la partie</span><span id="pcount" class="pcount" role="status" aria-live="polite"></span></div>
+      <!-- Une ligne par joueur : nom et catégorie de sa place (correctif régie et joueurs, 18/12/2026). -->
+      <div id="gjoueurs" class="gjoueurs">
+        <div class="phead"><span class="ptitle" id="gjt" data-t="prep.joueurs">Joueurs et catégories</span></div>
         <p id="pnote" class="pnote" role="status" aria-live="polite"></p>
+        <div id="gnames" class="gnames" role="group" aria-labelledby="gjt"></div>
+        <div class="pbtns"><button type="button" class="alt" id="pdraw" data-t="prep.tirage">🎲 Nouveau tirage</button></div>
+      </div>
+      <!-- Récapitulatif replié, en lecture seule : pour imposer une catégorie, on la donne à un joueur. -->
+      <details id="gpick" class="pick">
+        <summary><span class="ptitle" id="ptitle" data-t="prep.categories">Catégories de la partie</span> <span id="pcount" class="pcount"></span></summary>
         <div id="pchosen" aria-labelledby="ptitle"></div>
         <ul id="pwarn" class="pwarn"></ul>
-        <div class="pbtns">
-          <button type="button" class="alt" id="pdraw" data-t="prep.tirage">🎲 Nouveau tirage</button>
-          <button type="button" class="alt" id="padd" aria-expanded="false" aria-controls="ppool" data-t="prep.ajouter" hidden>Ajouter…</button>
-          <button type="button" id="pfill" data-t="prep.completer">Compléter au hasard</button>
-          <button type="button" id="ptrim" data-t="prep.retirer">Retirer au hasard</button>
-        </div>
-        <p id="perr" class="perr"></p>
-        <div id="ppool" class="ppool"></div>
-      </div>
-      <button type="button" class="alt" id="gnbtn" aria-expanded="false" aria-controls="gnames" data-t="prep.noms" hidden>Saisir les noms</button>
-      <div id="gnames" class="gnames"></div>
+      </details>
+      <p id="perr" class="perr" hidden></p>
     </div>
     <p id="gowhy" hidden></p>
     <button type="submit" id="gosubmit" aria-describedby="gowhy">Lancer le duel</button>
@@ -307,6 +305,8 @@
     </div>
     <div id="rctl">
       <button type="button" id="rnew" data-t="partie.nouvelle" hidden>Nouvelle partie</button>
+      <button type="button" class="big" id="rrejouer" data-t="regie.rejouer" hidden>Rejouer avec les mêmes joueurs</button>
+      <button type="button" class="alt" id="rnouveaux" data-t="regie.nouveaux" hidden>Nouveaux joueurs</button>
     </div>
     <p id="alk" class="plnk" role="status"></p>
   </div>

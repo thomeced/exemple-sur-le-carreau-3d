@@ -133,4 +133,6 @@ async function allumerEtTirer(jeu,regie){
   else{await ouvrirDetails(jeu);await jeu.click('#gtirage')}
   await jeu.waitForFunction(()=>G.draw&&G.drawOpen);
 }
-module.exports={demarrer,lancer,pause,etape,ouvrirEcranEtRegie,ouvrirDetails,allumerEtTirer,RACINE};
+// Réglages compacts de la régie (correctif du 18/12) : ouvre le panneau de la ligne de résumé visible, s'il est fermé.
+const ouvrirReglages=p=>p.evaluate(()=>{const l=[...document.querySelectorAll('.rres')].find(b=>b.offsetParent&&b.getAttribute('aria-expanded')!=='true');if(l)l.click()});
+module.exports={ouvrirReglages,demarrer,lancer,pause,etape,ouvrirEcranEtRegie,ouvrirDetails,allumerEtTirer,RACINE};

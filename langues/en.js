@@ -510,3 +510,17 @@ const DOM_CAT_EN=Object.assign({
   en_sigles:'langue',en_expressions:'langue',en_pluriels:'langue',
   en_pho_panneaux:'quotidien' // UK road signs : images propres (CATEGORIES_PHOTOS_EN_PROPRES de photos.js, story 13.6)
 },typeof DOM_CAT_PHOTOS_EN!=='undefined'?DOM_CAT_PHOTOS_EN:{}); // catégories photo : domaines de langues/photos-en.js (story 13.6)
+// Thèmes (comme THEME_CAT de categories.js) : catégories sur un même sujet, à ne pas tirer ensemble.
+const THEME_CAT_EN={
+  en_pho_animaux:'animaux',en_vrac_animaux:'animaux',en_petits:'animaux',
+  en_capitales:'capitales',en_capitales_monde:'capitales',
+  en_ind_pays:'pays',en_vrac_pays:'pays',en_pays_silhouette:'pays',en_pho_drapeaux:'pays',
+  en_villes:'villes',en_ind_villes:'villes',
+  en_films:'films',en_ind_films:'films',en_envers_films:'films',
+  en_corps:'corps',en_anatomie:'corps',
+  en_musique:'musique',en_pho_musique:'musique',
+  en_desserts:'plats',en_pho_plats:'plats',en_vrac_cuisine:'plats',
+  en_vrac_sports:'sports',en_pho_sports:'sports',
+  en_histoire:'histoire',en_pho_histoire:'histoire',
+  en_envers_livres:'livres',en_ind_personnages:'livres',en_auteurs:'livres'
+};

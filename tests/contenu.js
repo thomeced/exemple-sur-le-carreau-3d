@@ -11,7 +11,7 @@
    - quantités face aux objectifs d'E4 : types texte 60 éléments (12 par niveau), photos, emojis et « Le petit de l'animal » 40 (8 par niveau) ;
      affichées seulement, sauf avec --strict ;
    - masquage du mot à trous : part de lettres cachées croissante du niveau 1 au niveau 5 (story 4.2) ;
-   - tirage équilibré (ptirer, pdraw, pfill) : en 2×2, 3×3 et 4×4, sur 300 tirages chacun, chaque domaine apparaît
+   - tirage équilibré (ptirer, pdraw, placesSync), sans deux catégories du même thème : en 2×2, 3×3 et 4×4, sur 300 tirages chacun, chaque domaine apparaît
      autant de fois que les autres, à une près ; en anglais, seulement les tailles que le catalogue anglais remplit. */
 const {lancer,etape}=require('./serveur.js');
 const attendu=(ok,msg)=>{if(!ok)throw new Error(msg)};
@@ -65,7 +65,7 @@ lancer('contenu',async env=>{
 
   etape('tirage équilibré');
   const tir=await jeu.evaluate(()=>{
-    const ecarts=[],dispo={};let doms;
+    const ecarts=[],themes=[],dispo={};let doms;
     /* Équilibré : deux domaines ne diffèrent jamais de plus d'une catégorie, sauf si le moins représenté n'a plus
        rien à donner (édition Pro, story 11.3 : domaines de 1 à 6 catégories, le 4×4 prend tout le pack). */
     const verif=(choix,n,quoi)=>{
@@ -84,7 +84,9 @@ lancer('contenu',async env=>{
     for(const t of [2,3,4]){
       const n=t*t;if(n>catalogue().length)continue;tailles.push(lg+' '+ed+' '+t+'×'+t);
       for(let i=0;i<300;i++){
-        verif(ptirer(n,[]),n,ed+' '+lg+' : ptirer '+t+'×'+t);
+        const tir1=ptirer(n,[]);verif(tir1,n,ed+' '+lg+' : ptirer '+t+'×'+t);
+        // Thèmes (correctif du 18/12) : pas deux catégories du même thème quand le catalogue a assez de thèmes.
+        if(new Set(catalogue().map(themeDe)).size>=n&&new Set(tir1.map(themeDe)).size<n)themes.push(ed+' '+lg+' '+t+'×'+t+' : '+tir1.filter((k,j)=>tir1.findIndex(x=>themeDe(x)===themeDe(k))!==j).join(', '));
         if(ed==='pro'&&ptirer(n,[]).some(k=>DATA[k].pack!=='pro'))ecarts.push('tirage Pro hors du pack');
         if(ptirer(n,[]).some(k=>(DATA[k].langue||'fr')!==lg))ecarts.push('tirage '+lg+' hors de sa langue');
         // pfill : partir de la grille plus petite et compléter
@@ -92,13 +94,14 @@ lancer('contenu',async env=>{
       }
     }
     }
-    // pdraw (formulaire réel, taille par défaut) et pfill
+    // pdraw (formulaire réel, taille par défaut) et placesSync (places vidées puis complétées)
     pdraw();verif(PICK.slice(),pneed(),'pdraw');
-    PICK=PICK.slice(0,3);const ajout=pfill();verif(PICK.slice(),pneed(),'pfill');
-    return {ecarts:ecarts.slice(0,5),nb:ecarts.length,D,DP,DE,tailles,besoin:pneed(),ajout};
+    TIRE.fill('',3);placesSync();verif(PICK.slice(),pneed(),'placesSync');const ajout=TIRE.slice(0,pneed()).filter(Boolean).length;
+    return {ecarts:ecarts.slice(0,5),nb:ecarts.length,D,DP,DE,tailles,besoin:pneed(),ajout,themes:themes.slice(0,5),nt:themes.length};
   });
   attendu(!tir.nb,tir.nb+' tirage(s) déséquilibré(s), par exemple :\n'+tir.ecarts.join('\n'));
-  attendu(tir.ajout===tir.besoin-3,'pfill a ajouté '+tir.ajout+' catégories au lieu de '+(tir.besoin-3));
+  attendu(tir.ajout===tir.besoin,'placesSync a laissé des places vides : '+tir.ajout+' sur '+tir.besoin);
+  attendu(!tir.nt,tir.nt+' tirage(s) avec deux catégories du même thème, par exemple :\n'+tir.themes.join('\n'));
   console.log('Tirage : Famille '+tir.D+' domaines, Pro '+tir.DP+' domaines, anglais '+tir.DE+' domaines ; '+(tir.tailles.length*600).toLocaleString('fr-FR')+' tirages équilibrés ('+tir.tailles.join(', ')+', et compléments)');
 
   etape('masquage du mot à trous selon le niveau');

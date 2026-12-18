@@ -58,42 +58,97 @@ function specs(){
 }
 const specKeys=()=>specs().filter(Boolean);
 const specQui=k=>specs().indexOf(k); // joueur qui a cette spécialité, ou -1
+/* Une ligne par joueur (correctif régie et joueurs, 18/12/2026) : le nom, puis la catégorie de sa place.
+   - spécialité 🔒 : choisie dans une liste rangée par domaine, avec une recherche ; ✕ remet la place au hasard ;
+   - « Au hasard » : la ligne montre la catégorie tirée (« 🎲 Cuisine ») ; 🎲 relance ce seul joueur ; un appui long
+     sur la catégorie la verrouille (elle devient sa spécialité ; au clavier : « Garder » en tête de la liste). */
+const APPUI_LONG=600;
 function gnamesRender(focus){
   const n=gnb(),box=$('gnames');
-  box.textContent='';
+  gchoixFermer();box.textContent='';
   for(let i=0;i<n;i++){
     const row=document.createElement('div'),l=document.createElement('label'),inp=document.createElement('input');
-    const ls=document.createElement('label'),sel=document.createElement('select');
-    row.className='gpl';ls.className='gspl';
-    l.append(T('joueur.n',{n:i+1}),inp);inp.maxLength=14;inp.placeholder=T('joueur.n',{n:i+1});inp.autocomplete='off';inp.value=NOMS[i];inp.id='gn'+i;
-    sel.id='gs'+i;sel.setAttribute('aria-label',T('spec.aria',{nom:nomDe(i)}));
-    const o0=document.createElement('option');o0.value='';o0.textContent=T('spec.hasard.option');sel.append(o0);
-    for(const t of ptypes()){
-      const g=document.createElement('optgroup');g.label=(TYPES[t].icone?TYPES[t].icone+' ':'')+TYPES[t].nom;
-      for(const k of pkeys(t)){const o=document.createElement('option');o.value=k;o.dataset.l=plabel(k);g.append(o)}
-      sel.append(g);
-    }
+    const cat=document.createElement('button'),de=document.createElement('button'),x=document.createElement('button');
+    row.className='gpl';row.dataset.i=i;l.className='sr';l.htmlFor='gn'+i;l.textContent=T('joueur.n',{n:i+1});
+    inp.maxLength=14;inp.placeholder=T('joueur.n',{n:i+1});inp.autocomplete='off';inp.value=NOMS[i];inp.id='gn'+i;
+    cat.type='button';cat.id='gc'+i;cat.className='gcat';cat.setAttribute('aria-haspopup','dialog');
+    de.type='button';de.id='gd'+i;de.className='gico alt';de.textContent='🎲';
+    x.type='button';x.id='gx'+i;x.className='gico alt';x.textContent='✕';
     inp.oninput=()=>{NOMS[i]=inp.value;joueursSave()};
-    inp.onchange=()=>{gspecMaj();pickRender()}; // le nouveau nom apparaît dans les autres listes et sur la puce
-    sel.onchange=()=>pspecMet(i,sel.value);
-    ls.append(T('prep.categorie'),sel);row.append(l,ls);box.appendChild(row);
+    inp.onchange=()=>{gspecMaj();pickRender()}; // le nouveau nom apparaît dans les libellés et dans le récapitulatif
+    de.onclick=()=>tirerPlace(i);
+    x.onclick=()=>{pspecMet(i,'');$('gc'+i).focus()};
+    // Appui long : verrouille la catégorie tirée ; le clic qui suit l'appui long n'ouvre pas la liste.
+    let t=null,long=false;const fin=()=>{clearTimeout(t);t=null};
+    cat.onpointerdown=()=>{long=false;fin();if(specs()[i])return;t=setTimeout(()=>{t=null;long=true;verrouiller(i);if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}},APPUI_LONG)};
+    cat.onpointerup=cat.onpointerleave=cat.onpointercancel=fin;
+    cat.oncontextmenu=e=>e.preventDefault(); // pas de menu du navigateur sur l'appui long
+    cat.onclick=e=>{if(long){long=false;e.preventDefault();return}gchoixOuvrir(i)};
+    row.append(l,inp,cat,de,x);box.appendChild(row);
   }
-  const raz=document.createElement('button');
+  const bas=document.createElement('div'),raz=document.createElement('button'),aide=document.createElement('p');
+  bas.className='gbas';aide.className='rnote gaide';aide.textContent=T('spec.appui');
   raz.type='button';raz.id='gsraz';raz.className='lnk';raz.textContent=T('spec.raz');
-  raz.onclick=()=>{SPEC.fill('');joueursSave();pnote(T('spec.raz.note'));gspecMaj();pickRender();$('pdraw').focus()};
-  box.appendChild(raz);
+  raz.onclick=()=>{SPEC.fill('');joueursSave();PTOUCH=true;pdraw();pnote(T('spec.raz.note'));gspecMaj();pickRender();$('pdraw').focus()};
+  bas.append(raz);box.append(aide,bas);
   gspecMaj();
   if(focus){const el=$(focus);if(el)el.focus()}
 }
-// Met les listes à jour sans les refaire (le focus reste où il est) : choix de chacun, catégories prises par un autre
-// joueur grisées avec son nom, libellés pour les lecteurs d'écran, bouton « Tout remettre au hasard », bouton de la régie.
+// Met les lignes à jour sans les refaire (le focus reste où il est) : catégorie de chaque place, boutons 🎲 et ✕,
+// libellés pour les lecteurs d'écran, bouton « Tout remettre au hasard », bouton de la régie.
 function gspecMaj(){
-  const sp=specs();
+  const sp=specs(),pl=places();
   sp.forEach((k,i)=>{
-    const sel=$('gs'+i);if(!sel)return;
-    for(const o of sel.querySelectorAll('option[data-l]')){const j=sp.indexOf(o.value),autre=j>=0&&j!==i;o.disabled=autre;o.textContent=o.dataset.l+(autre?' · '+nomDe(j):'')}
-    sel.value=k||'';sel.setAttribute('aria-label',T('spec.aria',{nom:nomDe(i)}));sel.closest('.gpl').classList.toggle('spec',!!k);
+    const c=$('gc'+i);if(!c)return;const v=pl[i],nom=nomDe(i),lab=v&&DATA[v]?plabel(v):T('spec.hasard.option');
+    const txt=(k?'🔒 ':'🎲 ')+(v&&DATA[v]?lab:'…');let t=c.firstElementChild; // texte sur 2 lignes au plus, changé seulement s'il change
+    if(!t){t=document.createElement('span');t.className='gct';c.append(t)}if(t.textContent!==txt)t.textContent=txt;
+    c.setAttribute('aria-label',T(k?'spec.cat.aria.spec':'spec.cat.aria.hasard',{nom,cat:lab}));
+    $('gd'+i).hidden=!!k;$('gx'+i).hidden=!k;
+    $('gd'+i).setAttribute('aria-label',T('spec.relancer.aria',{nom}));$('gx'+i).setAttribute('aria-label',T('spec.retirer.aria',{nom}));
+    c.closest('.gpl').classList.toggle('spec',!!k);
   });
   const raz=$('gsraz');if(raz)raz.hidden=!sp.some(Boolean);
+  if(GCHOIX.i!=null)gchoixListe();
   if(gnbtnRender)gnbtnRender();
+}
+/* Liste de choix d'une spécialité : sous la ligne du joueur, recherche puis catégories rangées par domaine.
+   Une catégorie déjà prise par un autre joueur est grisée avec son nom (story 9.1). Échap ou « Fermer » la referme. */
+const GCHOIX={i:null,q:''};
+const domNom=d=>{const t=PACK==='pro'&&typeof DOMAINES_PRO!=='undefined'?DOMAINES_PRO:typeof DOMAINES!=='undefined'?DOMAINES:{};return own(t,d)?t[d]:T('domaine.autre')};
+function gchoixOuvrir(i){
+  if(GCHOIX.i===i)return gchoixFermer(true);
+  gchoixFermer();GCHOIX.i=i;GCHOIX.q='';
+  const row=$('gc'+i).closest('.gpl'),p=document.createElement('div'),h=document.createElement('p'),q=document.createElement('input'),l=document.createElement('div'),f=document.createElement('button');
+  p.id='gchoix';p.className='gchoix';p.setAttribute('role','dialog');p.setAttribute('aria-labelledby','gchoixt');
+  h.id='gchoixt';h.className='gchoixt';h.textContent=T('spec.choix.titre',{nom:nomDe(i)});
+  q.type='search';q.id='gchoixq';q.autocomplete='off';q.placeholder=T('spec.choix.recherche');q.setAttribute('aria-label',T('spec.choix.recherche'));
+  q.oninput=()=>{GCHOIX.q=q.value;gchoixListe()};
+  l.id='gchoixl';l.className='gchoixl';
+  f.type='button';f.className='alt';f.textContent=T('spec.choix.fermer');f.onclick=()=>gchoixFermer(true);
+  p.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();gchoixFermer(true)}};
+  p.append(h,q,l,f);row.after(p);$('gc'+i).setAttribute('aria-expanded','true');
+  gchoixListe();q.focus();
+}
+function gchoixFermer(retour){
+  const i=GCHOIX.i,p=$('gchoix');GCHOIX.i=null;if(p)p.remove();
+  if(i!=null&&$('gc'+i)){$('gc'+i).setAttribute('aria-expanded','false');if(retour)$('gc'+i).focus()}
+}
+function gchoixListe(){
+  const i=GCHOIX.i,l=$('gchoixl');if(i==null||!l)return;
+  const sp=specs(),k0=sp[i],tire=!k0&&places()[i],q=norm(GCHOIX.q||''),f=document.activeElement&&l.contains(document.activeElement)?document.activeElement.dataset.k:null;
+  l.textContent='';
+  const btn=(txt,k,on)=>{const b=document.createElement('button');b.type='button';b.className='gchoixb';b.textContent=txt;b.dataset.k=k;b.onclick=on;return b};
+  if(tire&&DATA[tire])l.append(btn(T('spec.choix.garder',{cat:plabel(tire)}),'@garder',()=>{gchoixFermer();verrouiller(i);$('gc'+i).focus()}));
+  const par={};for(const k of catalogue())if(!q||norm(plabel(k)).includes(q))(par[domaineDe(k)]=par[domaineDe(k)]||[]).push(k);
+  const doms=Object.keys(par).sort((a,b)=>domNom(a).localeCompare(domNom(b),'fr'));
+  for(const d of doms){
+    const g=document.createElement('div'),h=document.createElement('h4');g.className='gchoixg';g.setAttribute('role','group');h.textContent=domNom(d);g.setAttribute('aria-label',domNom(d));g.append(h);
+    for(const k of par[d].sort((a,b)=>plabel(a).localeCompare(plabel(b),'fr'))){
+      const j=sp.indexOf(k),autre=j>=0&&j!==i,ty=TYPES[DATA[k].type],b=btn((ty&&ty.icone?ty.icone+' ':'')+plabel(k)+(autre?' · '+nomDe(j):''),k,()=>{gchoixFermer();pspecMet(i,k);$('gc'+i).focus()});
+      b.disabled=autre;if(k===k0)b.setAttribute('aria-current','true');g.append(b);
+    }
+    l.append(g);
+  }
+  if(!doms.length){const p=document.createElement('p');p.className='pinfo';p.textContent=T('spec.choix.aucune');l.append(p)}
+  if(f){const b=l.querySelector('[data-k="'+f+'"]');if(b)b.focus()}
 }

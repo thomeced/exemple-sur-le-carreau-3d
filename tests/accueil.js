@@ -14,7 +14,7 @@
      tient sans défiler, textes de 28 px et plus ;
    - en 390×844 (téléphone) : l'accueil reste utilisable (QR code, code, bascule visibles).
    Le test échoue à la moindre erreur JavaScript ou console.error. */
-const {lancer,ouvrirEcranEtRegie,pause,etape}=require('./serveur.js');
+const {ouvrirReglages,lancer,ouvrirEcranEtRegie,pause,etape}=require('./serveur.js');
 const attendu=(ok,msg)=>{if(!ok)throw new Error(msg)};
 
 // Plus petite taille de texte visible dans #home (hors version, textes réservés aux lecteurs d'écran, et #hlnk).
@@ -114,7 +114,7 @@ lancer('accueil',async env=>{
   etape('mode funky choisi sur la régie pendant la préparation : retenu, sans lancer l’intro');
   await regie.setViewportSize({width:390,height:844});
   await regie.waitForSelector('#arb #setup:not([hidden])');
-  await regie.click('#setup [data-lm="funky"]');
+  await ouvrirReglages(regie);await regie.click('#setup [data-lm="funky"]');
   await jeu.waitForFunction(()=>localStorage.getItem('slc-mode')==='funky'&&!document.documentElement.classList.contains('slc-serieux'));
   attendu(await jeu.evaluate(()=>!document.querySelector('.slci')),'Le choix funky pendant la préparation lance l’intro');
   await pause(500);

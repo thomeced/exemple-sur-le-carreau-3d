@@ -194,6 +194,11 @@ Cadrage du 18 décembre 2026 avec Ced, d'après la finale de l'émission : deux 
 |---|---|---|---|
 | [16.1](16.1-finale.md) | Finale à deux manches gagnantes : bascule après la vague, ordre et manche décisive choisis sur la régie (catégories jamais jouées), ambiance Rubis, score sur la TV | — | En revue |
 
+## Correctifs
+| Correctif | Titre | Statut |
+|---|---|---|
+| Régie et joueurs (plan `plans/correctif-regie-joueurs.md` du projet claude.ai, 18/12) | Réglages sur une ligne, une ligne par joueur (spécialité ou tirage), récapitulatif replié, tirage sans doublon de thème, deuxième partie avec les mêmes joueurs | En revue |
+
 ## Ordre de passage
 0.1 → 0.2 → 0.3 → 1.1 → 1.2 → 1.3 → 1.4 → E2 → E3 (3.1 seule) → E4.
 Les stories 1.4 et 0.3 sont indépendantes et peuvent être glissées plus tôt.

@@ -9,7 +9,7 @@
    « Lancer le duel », « Démarrer le duel », verdicts, « Retour à la grille » après chaque duel, jusqu'au vainqueur.
    Vérifie aussi que l'écran et la régie montrent le même adversaire choisi et que les boutons font au moins 44 px.
    Le test échoue à la moindre erreur JavaScript ou console.error, dans l'un ou l'autre onglet. */
-const {lancer,ouvrirEcranEtRegie,pause,etape,allumerEtTirer}=require('./serveur.js');
+const {ouvrirReglages,lancer,ouvrirEcranEtRegie,pause,etape,allumerEtTirer}=require('./serveur.js');
 const attendu=(ok,msg)=>{if(!ok)throw new Error(msg)};
 
 async function avancerJusqua(jeu,page,cond,{pas=1000,max=120000,quoi='condition'}={}){
@@ -32,6 +32,7 @@ lancer('regie-grille',async env=>{
   attendu(await jeu.evaluate(()=>!SLC_INTRO.started&&!document.querySelector('.slci')&&/Partie en préparation/.test(document.getElementById('hph2').textContent)&&!document.getElementById('hprep').hidden),'Intro lancée à la connexion du téléphone, ou préparation absente');
   attendu(await regie.isHidden('#rlance'),'Bascule de l’attente encore visible pendant la configuration');
   attendu(await regie.getAttribute('#setup [data-lm="funky"]','aria-pressed')==='true','La régie ne montre pas le mode funky de l’écran');
+  attendu(/^Famille · Français · Funky ✎$/.test(await regie.textContent('#rres1')),'Ligne de résumé des réglages : '+await regie.textContent('#rres1'));
 
   etape('configuration d’une grille 2×2 : l’intro démarre au lancement, la partie attend sa fin');
   await regie.selectOption('#gmode','grid');
@@ -40,11 +41,11 @@ lancer('regie-grille',async env=>{
   await regie.click('#gosubmit');
   await jeu.waitForSelector('.slci');
   attendu(await jeu.evaluate(()=>SLC_INTRO.started&&!G&&document.getElementById('grid').hidden&&gphase()==='launch'),'La partie a démarré avant la fin de l’intro');
-  await regie.waitForSelector('#rlance:not([hidden])');
+  await regie.waitForSelector('#rres0:not([hidden])');
   attendu(/Lancement/.test(await regie.textContent('#rwmsg')),'La régie n’annonce pas le lancement');
 
   etape('« Sérieux » choisi sur le téléphone pendant l’intro : elle s’arrête, la partie démarre');
-  await regie.click('#rlance [data-lm="serieux"]');
+  await ouvrirReglages(regie);await regie.click('#rlance [data-lm="serieux"]');
   await avancerJusqua(jeu,jeu,()=>document.documentElement.classList.contains('slc-serieux')&&!document.querySelector('.slci')&&!document.getElementById('grid').hidden,{pas:500,max:10000,quoi:'intro arrêtée et plateau après « Sérieux »'});
   attendu(await jeu.evaluate(()=>localStorage.getItem('slc-mode'))==='serieux','Choix « sérieux » pas retenu');
   attendu(await jeu.getAttribute('#home [data-lm="serieux"]','aria-pressed')==='true','La bascule de l’accueil ne suit pas le choix de la régie');

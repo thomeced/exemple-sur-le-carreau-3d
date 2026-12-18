@@ -21,7 +21,7 @@
    Le test échoue à la moindre erreur JavaScript ou console.error. */
 const fs=require('fs');
 const path=require('path');
-const {lancer,ouvrirEcranEtRegie,pause,etape,allumerEtTirer,RACINE}=require('./serveur.js');
+const {ouvrirReglages,lancer,ouvrirEcranEtRegie,pause,etape,allumerEtTirer,RACINE}=require('./serveur.js');
 const attendu=(ok,msg)=>{if(!ok)throw new Error(msg)};
 
 const T=(n,base)=>Array.from({length:n},(_,i)=>[base+' '+(i+1),'réponse '+(i+1),1+i%5]);
@@ -83,7 +83,12 @@ lancer('pack',async env=>{
 
   etape('régie : passage en Pro');
   await regie.waitForSelector('#arb #setup:not([hidden])');
-  attendu(await regie.isVisible('#setup .pkform [data-pk="pro"]'),'Bascule absente en tête de « Préparez la partie »');
+  // Correctif du 18/12 : bascules derrière la ligne de résumé, en tête de « Préparez la partie ».
+  attendu(await regie.isVisible('#rres1')&&/^Famille · /.test(await regie.textContent('#rres1')),'Ligne de résumé absente en tête de « Préparez la partie »');
+  await ouvrirReglages(regie);
+  attendu(await regie.isVisible('#setup .pkform [data-pk="pro"]'),'Bascule absente du panneau des réglages');
+  const choix=async i=>{await regie.click('#gc'+i);const l=await regie.evaluate(()=>[...document.querySelectorAll('#gchoixl .gchoixb')].map(b=>b.dataset.k).filter(k=>k!=='@garder'));await regie.keyboard.press('Escape');return l};
+  const choisir=async(i,k)=>{await regie.click('#gc'+i);await regie.click('#gchoixl [data-k="'+k+'"]')};
   attendu(await regie.isHidden('.rpk'),'Badge Pro sur la régie en Famille');
   await regie.click('#setup .pkform [data-pk="pro"]');
   await jeu.waitForFunction(()=>PACK==='pro');
@@ -96,10 +101,9 @@ lancer('pack',async env=>{
   // Grille 2×2 (le pack permet maintenant 4×4 : taille par défaut).
   attendu(await regie.evaluate(()=>document.getElementById('gsize').value)==='4','Taille par défaut en Pro');
   await regie.locator('#setup .segw[aria-label="Taille de la grille"] button').filter({hasText:'2×2'}).click();
-  await regie.click('#ptrim');
-  const r=await regie.evaluate(()=>({pick:PICK.slice(),pool:[...document.querySelectorAll('#ppool .padd')].map(b=>b.dataset.k),
-    note:document.getElementById('pnote').textContent,cats:[...document.getElementById('cat').options].map(o=>o.value),
-    spec:[...document.querySelectorAll('#gs0 option[data-l]')].map(o=>o.value),size:document.getElementById('gsize').value}));
+  const r=await regie.evaluate(()=>({pick:PICK.slice(),pool:[],
+    note:document.getElementById('pnote').textContent,cats:[...document.getElementById('cat').options].map(o=>o.value),size:document.getElementById('gsize').value}));
+  r.spec=await choix(0);
   attendu(r.pick.length===4&&r.pick.every(k=>k.startsWith('pro_')),'Tirage Pro : '+r.pick);
   attendu(r.pool.every(k=>k.startsWith('pro_'))&&r.cats.every(k=>k.startsWith('pro_'))&&r.spec.every(k=>k.startsWith('pro_'))&&r.spec.length===cat.pro.length,'Listes hors du pack : '+JSON.stringify(r));
   attendu(!r.cats.includes('perso_test')&&!r.spec.includes('perso_test'),'Catégorie perso visible en Pro');
@@ -114,19 +118,19 @@ lancer('pack',async env=>{
   attendu(vuPro,'Aucune réplique Pro proposée pendant la préparation en Pro');
 
   etape('spécialités par édition');
-  await regie.click('#gnbtn');
   await regie.fill('#gn0','Léa');await regie.dispatchEvent('#gn0','change');
-  await regie.selectOption('#gs0','pro_t1');
+  await choisir(0,'pro_t1');
   attendu(await regie.evaluate(()=>PICK.includes('pro_t1')&&specs()[0]==='pro_t1'),'Spécialité Pro non attribuée');
-  await regie.click('#setup .pkform [data-pk="famille"]');
+  await ouvrirReglages(regie);await regie.click('#setup .pkform [data-pk="famille"]');
   await regie.waitForFunction(()=>PACK==='famille'&&PICK.length===4&&PICK.every(k=>!k.startsWith('pro_')));
-  const fam=await regie.evaluate(()=>({s:specs(),pool:catalogue().length,perso:[...document.querySelectorAll('#gs1 option')].some(o=>o.value==='perso_test'),nom:document.getElementById('gn0').value}));
+  const fam=await regie.evaluate(()=>({s:specs(),pool:catalogue().length,nom:document.getElementById('gn0').value}));
+  fam.perso=(await choix(1)).includes('perso_test');
   attendu(!fam.s.some(Boolean),'Spécialité Pro gardée en Famille : '+fam.s);
   attendu(fam.perso,'Catégorie perso absente en Famille');
   attendu(fam.nom==='Léa','Nom perdu au changement d’édition : '+fam.nom);
   const kf=await regie.evaluate(()=>catalogue().find(k=>!PICK.includes(k)));
-  await regie.selectOption('#gs1',kf);
-  await regie.click('#setup .pkform [data-pk="pro"]');
+  await choisir(1,kf);
+  await ouvrirReglages(regie);await regie.click('#setup .pkform [data-pk="pro"]');
   await regie.waitForFunction(()=>PACK==='pro'&&PICK.includes('pro_t1'));
   attendu(await regie.evaluate(()=>specs()[0]==='pro_t1'&&!specs()[1]),'Spécialités Pro perdues : '+await regie.evaluate(()=>JSON.stringify(specs())));
   const mem=await regie.evaluate(()=>JSON.parse(localStorage.getItem('slc-joueurs')));

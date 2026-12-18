@@ -84,11 +84,38 @@ h1{font-size:clamp(2.2rem,8vw,4rem);line-height:1.1}
 .fields{display:grid;grid-template-columns:minmax(0,1fr);gap:14px} /* minmax(0,…) : un long libellé de catégorie dans une liste ne fait pas déborder le téléphone */
 .gnames{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 /* Joueurs et spécialités (story 9.1) : nom et catégorie côte à côte ; spécialiste = liseré jaune. */
-.gpl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:end;padding:6px 8px;border:2px solid transparent;border-radius:6px}
+.gpl{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr) 44px;gap:8px;align-items:center;padding:6px 8px;border:2px solid transparent;border-radius:6px}
 .gpl.spec{border-color:var(--p1);background:rgba(255,197,61,.08)}
-.gpl label{font-size:.9rem}
-.gpl select{width:100%;min-height:44px}
-.gpl input{min-height:44px}
+/* Une ligne par joueur (correctif du 18/12) : nom, catégorie de la place (🎲 tirée ou 🔒 spécialité), puis 🎲 ou ✕. */
+.gct{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.gcat{min-height:44px;width:100%;text-align:left;overflow:hidden;padding:4px 10px;font-weight:600;font-size:.92rem;line-height:1.15;
+  background:#13309F;border:2px solid #6A8CFF;border-radius:6px;box-shadow:none;color:var(--ink);-webkit-touch-callout:none;user-select:none;touch-action:manipulation}
+.gpl.spec .gcat{border-color:var(--p1);background:#3A2E7A}
+.gico{width:44px;min-height:44px;padding:0;font-size:1.1rem;line-height:1}
+.gpl .gico[hidden]{display:none}
+.gaide{grid-column:1/-1;margin:0}
+.gbas{grid-column:1/-1}
+.gchoix{grid-column:1/-1;display:grid;gap:8px;padding:10px;border:2px solid var(--p1);border-radius:8px;background:rgba(4,8,36,.97)}
+.gchoixt{margin:0;font-weight:700}
+.gchoix input{min-height:44px}
+.gchoixl{display:grid;gap:8px;max-height:50vh;overflow:auto}
+.gchoixg{display:grid;gap:4px}
+.gchoixg h4{margin:4px 0 0;font:600 .85rem/1.3 var(--disp);opacity:.8}
+.gchoixb{min-height:44px;text-align:left;padding:6px 10px;font-weight:600;background:#0B1550;border:2px solid rgba(255,255,255,.18);border-radius:8px;box-shadow:none;color:var(--ink)}
+.gchoixb[aria-current]{border-color:var(--p1)}
+.gchoixb:disabled{opacity:.45}
+#gpick summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;min-height:44px;align-content:center}
+#gpick .pcount{background:none;color:inherit;padding:0;font-weight:600;opacity:.85}
+#gpick .chips{list-style:none;margin:0;padding:0}
+#gpick .chip{padding:2px 10px}
+/* Réglages compacts de la régie (correctif du 18/12) : une ligne de résumé qui ouvre les trois bascules. */
+.rres{display:block;width:100%;min-height:44px;text-align:left;padding:8px 14px;font-weight:700;border-radius:12px;background:#0B1550;border:2px solid rgba(255,255,255,.25);box-shadow:none;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rres.off{opacity:.5}
+.rrespan{display:grid;gap:12px;padding:12px;border:2px solid var(--p1);border-radius:12px;background:rgba(4,8,36,.97)}
+.rrespan[hidden]{display:none}
+.rresmsg{margin:0}
+.gpl input{min-height:44px;padding-left:8px;padding-right:6px}
 #gsraz{grid-column:1/-1;justify-self:center;min-height:44px;background:none;border:0;box-shadow:none;color:var(--p1);font-weight:700;text-decoration:underline}
 .chip.spec{border-color:var(--p1);background:#3A2E7A}
 #gtitle{font:700 clamp(1.4rem,5vw,2rem)/1.2 var(--disp);margin:0 0 4px;overflow-wrap:anywhere}
