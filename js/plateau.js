@@ -129,6 +129,8 @@ function gpaint(own){
   /* Étiquettes : seulement sur la case d'origine de chaque joueur en lice (nom + catégorie d'origine).
      Les catégories des cases conquises disparaissent : un joueur ne peut être attaqué que sur la sienne. */
   V0.gl.textContent='';
+  // Étiquette dont le texte change en cours de partie (catégorie héritée) : fondu d'entrée de 0,4 s (correctif du 18/12).
+  const now=performance.now(),prev=GLCLE&&GLCLE.g===G?GLCLE:null,suiv={g:G,cle:new Map(),t:new Map()};GLCLE=suiv;
   const size={};G.cells.forEach((_,i)=>{size[own(i)]=(size[own(i)]||0)+1});
   // Tailles d'après la largeur de la case à l'écran (plus petites au fond) : 44 et 30 px au premier rang en 4×4 sur une TV.
   const near=V0.Wd/G.size,base=Math.min(48,near*.115);
@@ -141,11 +143,14 @@ function gpaint(own){
     let np=Math.max(13,Math.min(C.h*.26,base*k))*Math.min(1.35,1+.08*(size[o]-1));
     const full=G.players[o].name;while(np>11&&gmeasure(full,np,700)>max)np-=.5;const nm=gfit(full,np,700,max);
     const tot=np*1.15+4+cat.length*cp*1.2;let y=V0.cells[i].cy-tot/2;
+    const cle=full+'|'+cat.join('/'),t0=prev&&prev.cle.has(i)?(prev.cle.get(i)!==cle&&G.lit===true?now:prev.t.get(i)):0;suiv.cle.set(i,cle);suiv.t.set(i,t0);
     const t=sv('text',{class:'gl','stroke-width':4,'data-i':i},V0.gl);if(gdark(i))t.style.opacity='0';
+    if(t0&&now-t0<400){t.classList.add('gl-in');t.style.animationDelay=-Math.round(now-t0)+'ms'}
     sv('tspan',{x:f1(V0.cells[i].cx),y:f1(y+np*.9),class:'gn','font-size':f1(np)},t).textContent=nm;y+=np*1.15+4;
     cat.forEach(l=>{sv('tspan',{x:f1(V0.cells[i].cx),y:f1(y+cp*.95),class:'gc','font-size':f1(cp)},t).textContent=l;y+=cp*1.2});
   });
 }
+let GLCLE=null; // textes des étiquettes au rendu précédent (gpaint)
 const f1=v=>Math.round(v*10)/10;
 /* Capture : une vague de la couleur du gagnant part du bord où s'est joué le duel et recouvre les cases
    prises. Son front est organique (rayon modulé par plusieurs sinusoïdes qui ondulent pendant
@@ -330,6 +335,16 @@ function gtirage(pool,fresh,ouv){
   };
   if(cam3d)G.drawT=setTimeout(()=>{if(!alive())return;t0d=performance.now();step()},cam3d+100);else step();
 }
+/* Annonce du plateau (#gnote : catégorie héritée, case d'or gagnée) : visible 5 s, puis fondu sortant de 0,5 s
+   (correctif du 18/12) ; elle est alors retirée de G.note pour ne pas revenir au rendu suivant. */
+const NOTE={vue:5000,fondu:500};let gNoteT=null;
+function gnoteMaj(txt){
+  const el=$('gnote');if(txt===el.dataset.txt)return;
+  clearTimeout(gNoteT);gNoteT=null;el.dataset.txt=txt;el.textContent=txt;el.classList.remove('sort');if(!txt)return;
+  const g0=G,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  gNoteT=setTimeout(()=>{el.classList.add('sort');
+    gNoteT=setTimeout(()=>{gNoteT=null;if(G===g0&&G.note===txt)G.note='';if(el.dataset.txt===txt){el.dataset.txt='';el.textContent='';el.classList.remove('sort')}},reduce?0:NOTE.fondu)},NOTE.vue);
+}
 function gbtn(txt,cls,fn){const b=document.createElement('button');b.type='button';b.textContent=txt;if(cls)b.className=cls;b.onclick=fn;return b}
 function gridRender(){
   const alive=G.players.filter(p=>p.alive).length,tg=G.over||G.fin||G.draw||G.lit!==true?[]:gtargets();
@@ -339,7 +354,7 @@ function gridRender(){
   // Sons (sons.js) : adversaire choisi, case d'or mise en jeu (+5 s), quel que soit l'endroit du choix (écran ou régie).
   if(G.sel!=null&&G.sel!==G.sndSel&&!G.draw&&!G.over)snd('select');G.sndSel=G.sel;
   if(G.use.size>(G.sndUse||0))snd('bonus');G.sndUse=G.use.size;
-  $('gnote').textContent=G.over?'':G.note;
+  gnoteMaj(G.over?'':G.note);
   if(gAnimT){cancelAnimationFrame(gAnimT);gAnimT=null;G.vague=null}
   // Pendant le retour au plateau (story 7.2, G.hold), la vague attend la fin du dézoom : on garde G.anim.
   const A=G.anim;if(!G.hold)G.anim=null;

@@ -125,6 +125,8 @@ html{overflow-x:hidden}
 .gl .gn{font-weight:700}
 .gl .gc{font-weight:500;fill:#DCE5FF}
 .gl.fade{opacity:0}
+@keyframes glin{from{opacity:0}}
+.gl.gl-in{animation:glin .4s ease-out both}
 @media(prefers-reduced-motion:reduce){.gz.pick{animation:none}.gz,.ge,.go,.gl{transition-duration:.2s}}
 /* Mode allégé (TV) : pas de flou SVG (#gglow) sur le plateau, même fixe (cadre, contours des adversaires). */
 html.lite #gboard *{filter:none}
@@ -531,6 +533,8 @@ html.slc-serieux #grid::before,html.slc-serieux #grid::after{display:none}
 body:has(#grid:not([hidden])) .arbadge.on{display:none}
 #gnote{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:3;margin:0;max-width:90%;padding:.4em 1em;border-radius:999px;background:rgba(3,4,14,.88);
   font:700 clamp(1rem,1.46vw,1.75rem)/1.25 var(--disp);color:var(--p1);text-align:center}
+#gnote{transition:opacity .5s}#gnote.sort{opacity:0}
+@media(prefers-reduced-motion:reduce){#gnote{transition:none}}
 .gdet{position:fixed;right:clamp(16px,2.1vw,40px);bottom:clamp(14px,1.9vw,36px);z-index:20;display:flex;gap:.5em;align-items:center;
   font:700 clamp(1rem,1.46vw,1.75rem)/1 var(--disp);padding:.55em 1em;border-radius:999px;background:rgba(3,4,14,.85);border:3px solid rgba(255,255,255,.4);color:var(--ink);box-shadow:none}
 .gdet svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
