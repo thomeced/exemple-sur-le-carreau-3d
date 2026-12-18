@@ -574,7 +574,10 @@ export function monter(S3){
      variables --e3l, --e3t, --e3w, --e3h (style.css, html.slc3d-duel). html.slc3d-pose : la caméra est arrivée. */
   const C4=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>new THREE.Vector3(x,y,0)),pv=new THREE.Vector3();
   function majEcran(){
-    const duelV=visible&&ecranDuel();root.classList.toggle('slc3d-duel',duelV);root.classList.toggle('slc3d-pose',duelV&&enDuel()&&P&&P.vue==='duel'&&!anc);
+    const duelV=visible&&ecranDuel(),pose=duelV&&enDuel()&&P&&P.vue==='duel'&&!anc;
+    // slc3d-quitte : la caméra quitte la vue Duel, le bandeau et l'écran s'effacent en fondu (correctif du 18/12).
+    root.classList.toggle('slc3d-quitte',duelV&&!pose&&(root.classList.contains('slc3d-pose')||root.classList.contains('slc3d-quitte')));
+    root.classList.toggle('slc3d-duel',duelV);root.classList.toggle('slc3d-pose',!!pose);
     if(!duelV||!P)return;
     ecran.updateMatrixWorld();let l=1e9,t=1e9,r=-1e9,b=-1e9;
     for(const c of C4){pv.set(c.x*ECW/2,c.y*ECH/2,.06).applyMatrix4(ecran.matrixWorld).project(cam);const x=(pv.x+1)/2*innerWidth,y=(1-pv.y)/2*innerHeight;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}

@@ -431,10 +431,14 @@ html.slc3d-grid #gboard svg{opacity:0;pointer-events:none}
 html.slc3d-duel .dstage::before,html.slc3d-duel .dstage::after{display:none}
 html.slc3d-duel #game{position:relative;z-index:1}
 html.slc3d-duel .dstage{justify-content:flex-end}
-html.slc3d-duel #game .dscreen{position:fixed;left:var(--e3l);top:var(--e3t);width:var(--e3w);height:var(--e3h);flex:none;margin:0;background:none;border:0;border-radius:0;box-shadow:none;padding:2%;opacity:0;transition:opacity .45s}
+html.slc3d-duel #game .dscreen{position:fixed;left:var(--e3l);top:var(--e3t);width:var(--e3w);height:var(--e3h);flex:none;margin:0;background:none;border:0;border-radius:0;box-shadow:none;padding:2%;opacity:0}
 html.slc3d-duel #game .dlogo{visibility:hidden}
-html.slc3d-duel #game .dband{opacity:0;transition:opacity .45s}
-html.slc3d-duel.slc3d-pose #game .dscreen,html.slc3d-duel.slc3d-pose #game .dband{opacity:1}
+html.slc3d-duel #game .dband{opacity:0}
+/* Correctif du 18/12 (flashs du bandeau) : pas de transition tant que la caméra n'est pas arrivée. Sinon le bandeau, dessiné
+   une première fois sans html.slc3d-duel, repartait de 1 vers 0 au passage vers le duel. Fondu d'entrée à l'arrivée
+   (slc3d-pose), fondu de sortie au départ de la vue Duel (slc3d-quitte, posé par js/salle3d.js). */
+html.slc3d-duel.slc3d-pose #game .dscreen,html.slc3d-duel.slc3d-pose #game .dband{opacity:1;transition:opacity .45s}
+html.slc3d-duel.slc3d-quitte #game .dscreen,html.slc3d-duel.slc3d-quitte #game .dband{transition:opacity .45s}
 /* Retour au plateau en 3D : le duel s'efface pendant que la caméra revient en vue Grille. */
 html.slc3d-duel #game.dsort3{pointer-events:none}
 .slcdebug{position:fixed;left:6px;bottom:6px;z-index:99;max-width:min(70vw,900px);padding:4px 8px;font:12px/1.35 ui-monospace,monospace;background:#000;color:#9f9;border:1px solid #393;border-radius:3px;pointer-events:none;overflow-wrap:anywhere}
@@ -708,11 +712,6 @@ html.slc-finale .dtab{color:#FF6B7E}
 html.slc-finale .dtxt{color:#F1C9CF}html.slc-finale .dans.run .dtxt{color:#C98F99}
 html.slc-finale .dtab::before{background:linear-gradient(90deg,rgba(255,45,74,0),#FF2D4A 25%,#FF2D4A 75%,rgba(255,45,74,0))}
 html.slc-finale #game .side.on .nm,html.slc-finale #game .side.on .tm{box-shadow:0 0 1.75vw rgba(255,60,85,.5),var(--bo),inset 0 1px 0 rgba(255,255,255,.22)}
-/* Pastilles des manches gagnées, sous les chronos (finale seulement). */
-.dpips{display:none}
-html.slc-finale .dpips:not(:empty){display:block;position:relative;z-index:1;align-self:end;justify-self:center;margin-bottom:clamp(2px,.3vw,6px);font:400 clamp(.9rem,1.25vw,1.9rem)/1 var(--disp);letter-spacing:.25em;color:#FF4D63;pointer-events:none}
-#dp0{grid-area:2/1}#dp1{grid-area:2/5}
-@media(max-width:700px){#dp1{grid-area:2/5}}
 /* Carton de la finale sur le plateau. */
 .gfin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
 .gfinc{width:min(62vw,1180px);min-height:min(46vh,520px);box-sizing:border-box;padding:2.4% 4%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1vw,20px);text-align:center;animation:gfpop .5s ease-out}

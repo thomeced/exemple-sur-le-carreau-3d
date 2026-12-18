@@ -65,8 +65,6 @@ function render(){
     $('s'+i).classList.toggle('on',S.turn===i);
     $('s'+i).classList.toggle('low',S.t[i]<=5000);
   }
-  // Finale (story 16.1) : manches gagnées sous les chronos.
-  for(let i=0;i<2;i++){const t=S.fin?gfinPips(S.fin.sc[i]):'';if($('dp'+i).textContent!==t)$('dp'+i).textContent=t}
   $('who').textContent=S.counting?T('duel.depart',{n:S.count}):T('duel.ajouer',{nom:S.names[S.turn],niveau:S.lvl});
   dphase();bandRender();bandFit();
 }
@@ -91,7 +89,7 @@ function bandRender(){
   else if(b){k=b.k;tag=b.tag;txt=b.txt}
   else if(S.counting)txt=T('duel.depart',{n:S.count});
   else if(!S.started)txt=T('duel.prets');
-  else{k='run';txt=T('duel.niveau',{niveau:S.lvl,nom:S.names[S.turn]})}
+  else k='run'; // en cours : zone vide (correctif du 18/12, Ced : « Niveau 1 · à X de répondre » n'est pas nécessaire ; la main se voit en violet)
   const d=$('dans'),c='dans'+(k?' '+k:'');
   if(d.className!==c)d.className=c;
   if($('dtxt').textContent!==txt)$('dtxt').textContent=txt;

@@ -6,7 +6,7 @@
    jouées depuis la régie ; après deux duels, il reste deux joueurs :
    - partie 1 (1 – 1, puis manche décisive) : bascule à la fin de la vague (html.slc-finale, carton « Finale ») ; ordre
      choisi sur la régie, jamais affiché sur la TV ; manche 1 sur la catégorie choisie, le plus grand territoire
-     commence ; manche 2 sur l'autre, l'autre commence ; pastilles et score ; à 1 – 1, liste de la régie = catégories
+     commence ; manche 2 sur l'autre, l'autre commence ; score (sans pastilles sous les chronos, correctif du 18/12) ; à 1 – 1, liste de la régie = catégories
      jamais jouées (ni duels, ni finale) ; catégorie et premier joueur choisis sur la régie, pas sur la TV ; vainqueur,
      dernière vague, sacre (ambiance quittée) ;
    - partie 2 (2 – 0) : pas de troisième manche.
@@ -107,10 +107,10 @@ lancer('finale',async env=>{
   etape('manche 1 : b’s catégorie, a commence, a gagne');
   await regie.click('#rgrid [data-f="fman"]');
   await demarrer(jeu,regie);
-  let d=await jeu.evaluate(()=>({p0:S.pid[0],turn:S.turn,cat:document.getElementById('dcat').textContent,dp:[0,1].map(i=>document.getElementById('dp'+i).textContent),wb:document.getElementById('wback').hidden,t:S.t,T:G.T}));
+  let d=await jeu.evaluate(()=>({p0:S.pid[0],turn:S.turn,cat:document.getElementById('dcat').textContent,dp:document.querySelectorAll('#game .dpips').length,wb:document.getElementById('wback').hidden,t:S.t,T:G.T}));
   attendu(d.p0===F0.a&&d.turn===0,'Le plus grand territoire ne commence pas la manche 1');
   attendu(/^Manche 1 · /.test(d.cat)&&d.cat.includes(F0.lb),'Onglet de la manche 1 : « '+d.cat+' »');
-  attendu(d.dp.join('|')==='○○|○○','Pastilles de la manche 1 : '+d.dp.join('|'));
+  attendu(d.dp===0,'Pastilles sous les chronos (de la manche 1), retirées par le correctif du 18/12');
   attendu(d.wb&&await regie.isHidden('#rback'),'« Changer d’adversaire » proposé en finale');
   attendu(d.t[1]===d.T&&d.t[0]<=d.T,'Chrono au-delà du réglage (pas de +5 s en finale) : '+d.t.join(', '));
   await jouerPour(jeu,regie,F0.a);
@@ -123,9 +123,9 @@ lancer('finale',async env=>{
   await regie.waitForSelector('#rgrid [data-f="fman"]');
   await regie.click('#rgrid [data-f="fman"]');
   await demarrer(jeu,regie);
-  d=await jeu.evaluate(()=>({p0:S.pid[0],turn:S.turn,dp:[0,1].map(i=>document.getElementById('dp'+i).textContent)}));
+  d=await jeu.evaluate(()=>({p0:S.pid[0],turn:S.turn,dp:document.querySelectorAll('#game .dpips').length}));
   attendu(d.p0===F0.b&&d.turn===0,'L’autre finaliste ne commence pas la manche 2');
-  attendu(d.dp.join('|')==='○○|●○','Pastilles de la manche 2 : '+d.dp.join('|'));
+  attendu(d.dp===0,'Pastilles sous les chronos (de la manche 2), retirées par le correctif du 18/12');
   await jouerPour(jeu,regie,F0.b);
   attendu(/remporte la manche/.test(await jeu.textContent('#win')),'Fin de manche 2 inattendue');
   await auPlateau(jeu);
@@ -148,10 +148,10 @@ lancer('finale',async env=>{
   attendu(!t.includes(lk),'La catégorie choisie s’affiche sur la TV avant le lancement');
   await regie.click('#rgrid [data-f="fman"]');
   await demarrer(jeu,regie);
-  d=await jeu.evaluate(()=>({p0:S.pid[0],cat:document.getElementById('dcat').textContent,dp:[0,1].map(i=>document.getElementById('dp'+i).textContent)}));
+  d=await jeu.evaluate(()=>({p0:S.pid[0],cat:document.getElementById('dcat').textContent,dp:document.querySelectorAll('#game .dpips').length}));
   attendu(d.p0===F0.b,'Le premier joueur choisi sur la régie ne commence pas');
   attendu(/^Manche décisive · /.test(d.cat)&&d.cat.includes(lk),'Onglet de la manche décisive : « '+d.cat+' »');
-  attendu(d.dp.join('|')==='●○|●○','Pastilles de la manche décisive : '+d.dp.join('|'));
+  attendu(d.dp===0,'Pastilles sous les chronos (de la manche décisive), retirées par le correctif du 18/12');
 
   etape('a gagne la finale : dernière vague, sacre');
   await jouerPour(jeu,regie,F0.a);
