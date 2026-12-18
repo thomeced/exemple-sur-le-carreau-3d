@@ -51,6 +51,7 @@ function aideVictoire(w){AIDE.gagne={g:G,w}}
 function aideTexteGrille(){
   const B=AIDE_TXT.bandeau,nom=i=>G.players[i].name;
   if(G.over)return[B.fin,nom(G.ch)];
+  if(G.fin)return[B.finale,'']; // finale (story 16.1)
   if(G.lit===false)return[B.allumage,''];   // ouverture du plateau (story 7.1)
   if(G.lit==='attente')return[B.pret,''];
   if(G.draw)return[G.drawOpen?B.ouverture:B.tirage,''];

@@ -30,7 +30,7 @@ function animCtx(){
   };
   if(ph==='over'){const f=fin();return f?{k:'sacre',...f}:{k:'sacre'}}
   if(g){
-    if(g.over)return null;
+    if(g.over||g.fin)return null; // finale (story 16.1) : pas encore de répliques
     if(g.attente){
       const sp=(g.spec||[]).map(x=>T('anim.spec',{nom:x[0],cat:x[1]},LANGC)),spec=sp.length<2?sp.join(''):sp.slice(0,-1).join(', ')+T('et',null,LANGC)+sp[sp.length-1];
       return spec?{k:'attente',nb:g.nb?String(g.nb):'',suite:'specialistes',spec}:{k:'attente',nb:g.nb?String(g.nb):''};

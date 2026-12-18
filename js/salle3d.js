@@ -16,7 +16,7 @@
 export function monter(S3){
   const THREE=S3.THREE,R=S3.renderer,scene=S3.scene,cam=S3.camera;
   const GC0={neon:0xC07BFF};
-  const BLEU=new THREE.Color(0x3D7BFF),OR=new THREE.Color(0xFFB938);
+  const BLEU=new THREE.Color(0x3D7BFF),OR=new THREE.Color(0xFFB938),RUBIS=new THREE.Color(0xFF1E3C);
   R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.setClearColor(0x03040E,1);
   scene.background=new THREE.Color(0x03040E);scene.fog=new THREE.Fog(0x03040E,30,70);
   cam.fov=36;cam.near=.1;cam.far=200;cam.updateProjectionMatrix();
@@ -295,20 +295,22 @@ export function monter(S3){
      Elle tourne à chaque image tant que quelque chose bouge, puis à 15 images par seconde pour l'alternance lente des lumières. */
   const ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u),blanc=new THREE.Color(0xFFFFFF);
   const TRACE=1650,CASCADE=2500; // liseré fini juste avant le premier rang (LIT3D.trace = 1,8 s, js/plateau.js)
-  let tamis=1,niv=1,anc=0,orForce=0,logoD=1;
+  let tamis=1,niv=1,anc=0,orForce=0,logoD=1,rubis=0;
   const allume=ph=>Math.max(0,Math.min(1,(niv*(Math.PI*2+1.2)-(ph%(Math.PI*2)+Math.PI*2)%(Math.PI*2))/1.2));
   function couleurs(now){
     const w=now/1400,sb=(1-SB.pen*.8)*(1+SB.ecl*.6);
     // orForce (story 14.4) : la salle vire à l'or au gain de la case d'or, et brièvement à sa mise en jeu.
     // Zoom de la vue Duel (story 14.10) : projecteurs, faisceaux et mur de points s'éteignent avec le zoom (salle au noir).
     const nz=1-ZD.v;
-    for(const l of LUM){teinte(l.ph+w,l.c).lerp(OR,orForce).multiplyScalar(l.f*allume(l.ph)*tamis*(1+orForce*.35)*sb*nz)}
+    // Finale (story 16.1) : projecteurs, mur de points et liseré virent au rouge rubis, de la bascule au sacre.
+    rubis+=((typeof gfinActive==='function'&&gfinActive()?1:0)-rubis)*.08;if(rubis<.002)rubis=0;
+    for(const l of LUM){teinte(l.ph+w,l.c).lerp(RUBIS,rubis*.85).lerp(OR,orForce).multiplyScalar(l.f*allume(l.ph)*tamis*(1+orForce*.35)*sb*nz)}
     if(POINTS){const{m,cols}=POINTS,c=new THREE.Color();for(let i=0;i<m.count;i++){const x=(i%cols)/(cols-1),on=Math.max(0,Math.min(1,(niv*1.25-Math.abs(x-.5)*2)/.25));
       // Sacre : le mur de points ondule doucement, rang par rang, une fois la salle dorée.
       const ond=SB.ond?1-SB.ond*.35+SB.ond*.35*(.5+.5*Math.sin(Math.floor(i/cols)*.9-now/260)):1;
-      teinte(x*Math.PI*2+w,c).lerp(OR,orForce).multiplyScalar(1.25*on*(.4+.6*tamis)*sb*ond*nz);m.setColorAt(i,c)}m.instanceColor.needsUpdate=true}
+      teinte(x*Math.PI*2+w,c).lerp(RUBIS,rubis*.85).lerp(OR,orForce).multiplyScalar(1.25*on*(.4+.6*tamis)*sb*ond*nz);m.setColorAt(i,c)}m.instanceColor.needsUpdate=true}
     LAMPES.forEach(([l,i])=>l.intensity=i*(.15+.85*niv)*(1-SB.pen*.7));HEMI.intensity=.5*(1-SB.pen*.7);DIRL.intensity=1-SB.pen*.7;
-    if(LISERE)LISERE.color.set(GC0.neon).multiplyScalar(1.15*Math.min(1,.25+niv)*(1+SB.ecl*.8));
+    if(LISERE)LISERE.color.set(GC0.neon).lerp(RUBIS,rubis).multiplyScalar(1.15*Math.min(1,.25+niv)*(1+SB.ecl*.8));
   }
   /* Zoom de la vue Duel (story 14.10, démo validée par Ced le 18/12/2026) : une fois la caméra posée en vue Duel, quand
      l'animateur commence à sortir (début du compte à rebours), elle avance vers le grand écran jusqu'à ce qu'il remplisse

@@ -18,7 +18,7 @@ const SAC3={T0:9.0,VAGUE:3700};
 let SACRE=null;
 const sacreMusique=()=>(window.SLC_INTRO_ASSETS&&window.SLC_INTRO_ASSETS['generique.mp3'])||'assets/intro/generique.mp3';
 function gsacre(w,en3d){
-  gsacreStop();
+  gsacreStop();gfinStop(); // la salle quitte le rouge de la finale pour l'or du sacre (story 16.1)
   const g0=G,box=$('gsacre'),card=$('gsacrec'),voile=$('gsvoile'),eclair=$('gseclair');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,T0=en3d?SAC3.T0:SAC.T0,nom=G.players[w].name;
   // En 3D, le carton est sur le grand écran : celui-ci reste transparent (lu seulement par les lecteurs d'écran).

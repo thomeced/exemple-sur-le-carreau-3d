@@ -97,6 +97,7 @@ function gridView(g){
   const fid=document.activeElement&&box.contains(document.activeElement)?document.activeElement.dataset.f:null;
   RGK=k;box.textContent='';
   if(!g||g.over||g.draw)return;
+  if(g.fin){finView(box,g.fin);const f=fid&&box.querySelector('[data-f="'+fid+'"]');if(f)f.focus();return} // finale (story 16.1, js/finale.js)
   const el=(t,txt,cl)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cl)e.className=cl;return e};
   const btn=(txt,cl,f,on)=>{const b=el('button',txt,cl);b.type='button';b.dataset.f=f;b.onclick=on;return b};
   // Mini-plateau aux couleurs de la TV (story 5.4) : où sont le joueur en cours et ses adversaires possibles.
