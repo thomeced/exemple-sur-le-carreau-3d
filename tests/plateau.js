@@ -167,6 +167,24 @@ lancer('plateau',async env=>{
   attendu(c.garde&&c.joueeSortie&&!/hérite/.test(c.note),'Attaquant vainqueur : '+JSON.stringify(c));
   await pause(5000); // fin des retours au plateau et des vagues
 
+  etape('annonce de l’héritage : visible 5 s, puis fondu sortant (correctif du 18/12)');
+  await jeu.clock.pauseAt(await jeu.evaluate(()=>Date.now()+500));
+  const hn=await jeu.evaluate(()=>{const a=G.ch,d=gfoes()[0];G.sel=d;S={winP:d,loseP:a,goldUse:[]};gridAfterDuel();
+    const n=document.getElementById('gnote'),t=document.querySelector('#gboard text.gl[data-i="'+d+'"]');
+    return{txt:n.textContent,vu:getComputedStyle(n).display!=='none',fondu:!!t&&t.classList.contains('gl-in')}});
+  attendu(/hérite/.test(hn.txt)&&hn.vu,'Annonce de l’héritage affichée : '+JSON.stringify(hn));
+  attendu(hn.fondu,'Étiquette du défenseur sans fondu d’entrée après l’héritage');
+  const note=()=>jeu.evaluate(()=>{const n=document.getElementById('gnote');return{txt:n.textContent,sort:n.classList.contains('sort'),G:G.note}});
+  await jeu.clock.runFor(4800);await pause(50);
+  let nt=await note();attendu(/hérite/.test(nt.txt)&&!nt.sort,'Annonce déjà en train de partir à 4,8 s : '+JSON.stringify(nt));
+  await jeu.clock.runFor(300);await pause(50);
+  nt=await note();attendu(nt.sort&&/hérite/.test(nt.txt),'Fondu sortant pas commencé à 5,1 s : '+JSON.stringify(nt));
+  await jeu.clock.runFor(600);await pause(50);
+  nt=await note();attendu(nt.txt===''&&!nt.sort&&nt.G==='','Annonce encore là à 5,7 s : '+JSON.stringify(nt));
+  await jeu.evaluate(()=>gridRender());
+  attendu(await jeu.evaluate(()=>document.getElementById('gnote').textContent===''),"L'annonce revient au rendu suivant");
+  await jeu.clock.runFor(4000);await jeu.clock.resume();await pause(300);
+
   etape('1440×900');
   await jeu.setViewportSize({width:1440,height:900});await pause(400);
   attendu(!await jeu.evaluate(()=>document.documentElement.scrollHeight>innerHeight+1),'Le plateau déborde en 1440×900');

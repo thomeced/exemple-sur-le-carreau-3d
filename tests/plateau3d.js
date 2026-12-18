@@ -115,7 +115,10 @@ lancer('plateau3d',async env=>{
     const mi=await jeu.evaluate(a=>{const e=SLC3D.plateau.etat(),z=[...document.querySelectorAll('#gboard path.gz')];
       return{r:e.vague,svg:a.cells.every(i=>z[i].getAttribute('fill')!==G.vague.col),plat:SLC3D.plateau.dalles().every(d=>d.position.y===0)}},avant);
     attendu(mi.r>0&&mi.svg&&mi.plat,'Vague en cours sur les dalles, zones SVG encore à l’ancienne couleur, plateau plat : '+JSON.stringify(mi));
+    [avant.uuid,avant.fxT]=await jeu.evaluate(w=>{const m=SLC3D.plateau.etiquettes().get(w);return m?[m.uuid,m.userData.fxT||0]:[]},avant.w);
     for(let k=0;k<40&&(await jeu.evaluate(()=>!!G.vague));k++){await jeu.clock.runFor(150);await pause(10)}
+    // Correctif du 18/12 : le nom du gagnant passe à son nouveau centre par un fondu (0,3 s + 0,4 s), sans saut.
+    avant.fondu=await jeu.evaluate(([w,t])=>{const m=SLC3D.plateau.etiquettes().get(w);return!!m&&(m.userData.fxT||0)>t},[avant.w,avant.fxT]); // fondu lancé après la vague (son temps réel ne se rattrape pas ici)
     await jeu.clock.runFor(1000);await pause(150);
     return avant;
   };
@@ -125,6 +128,8 @@ lancer('plateau3d',async env=>{
     return{prises:a.cells.every(i=>G.cells[i].owner===a.w),perdant:m.has(a.old),vague:SLC3D.plateau.etat().vague,
       centre:!!w&&w.position.distanceTo(w.userData.cible)<1e-6&&Math.hypot(w.position.x-o.x,w.position.z-o.z)>.1,op:w&&w.material.opacity}},avant);
   attendu(apres.prises&&!apres.perdant&&apres.vague===0&&apres.centre&&apres.op===1,'Après la vague : '+JSON.stringify(apres));
+  const garde=await jeu.evaluate(w=>{const m=SLC3D.plateau.etiquettes().get(w);return m&&m.uuid},avant.w);
+  attendu(garde===avant.uuid&&avant.fondu,'Nom du gagnant recréé d’un coup au lieu d’un fondu : '+JSON.stringify({garde:garde===avant.uuid,fondu:avant.fondu}));
 
   etape('case d’or : gain, reflet doré, salle dorée, puis mise en jeu (+5 s)');
   const choisir=async()=>{const ok=await jeu.evaluate(()=>{const z=document.querySelector('#gboard path.gz.t');if(!z)return false;z.dispatchEvent(new MouseEvent('click',{bubbles:true}));return G.sel!=null});

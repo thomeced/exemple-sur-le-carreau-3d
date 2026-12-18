@@ -147,7 +147,7 @@ export function monter(S3){
   }
 
   /* ---------- Plateau : dalles, lignes, liseré, étiquettes posées au sol ---------- */
-  let P=null; // {nx, ny, dalles[], lignes[], contours[], etiq: Map, sig}
+  let P=null; // {nx, ny, dalles[], lignes[], contours[], etiq: Map, sortants: Set}
   /* Lignes, contours et focus (retouches de la 14.3, captures de Ced) : dessinés dans une image posée sur le sol, lissée
      comme une texture (mipmaps, filtrage anisotrope), au lieu de fines barres 3D qui crénelaient vues de loin. Traits de
      même épaisseur partout ; le contour du joueur en cours est à peine plus épais, avec une lueur douce. Le plateau reste plat. */
@@ -176,7 +176,7 @@ export function monter(S3){
     const X=W/2+o,Z=D/2+o,demi=sx=>{const c=new THREE.CurvePath(),q=[[0,Z],[sx*X,Z],[sx*X,-Z],[0,-Z]].map(([x,z])=>new THREE.Vector3(x,yN,z));
       for(let k=0;k<3;k++)c.add(new THREE.LineCurve3(q[k],q[k+1]));const m=new THREE.Mesh(new THREE.TubeGeometry(c,600,rt,8,false),neon);plat.add(m);return m};
     const neons=[demi(-1),demi(1)];
-    P={nx,ny,W,D,top,pos,dalles,traits,calque:{cv,tx,pad},focusI:null,sigT:'',neons,etiq:new Map(),sig:'',vue:'gradins',use:new Set(),fOld:1,gain:null,plus:null,vk:null};
+    P={nx,ny,W,D,top,pos,dalles,traits,calque:{cv,tx,pad},focusI:null,sigT:'',neons,etiq:new Map(),sortants:new Set(),vue:'gradins',use:new Set(),fOld:1,gain:null,plus:null,vk:null};
   }
   // Étiquette posée à plat sur la case, comme imprimée dans le sol.
   function etiquette(nom,lignes){
@@ -237,14 +237,22 @@ export function monter(S3){
     GV.E.forEach((e,k)=>{const t=P.traits[k];if(!t)return;const cl=e.el.getAttribute('class')||'';t.visible=/\b(fr|bd)\b/.test(cl);t.contour=e.ol.classList.contains('on');t.pale=G.lit===false&&(noire(e.a)||noire(e.b))});
     // Étiquettes : une par texte de GV.gl (case d'origine de chaque joueur en lice), masquée tant que sa case est éteinte.
     const txt=[...GV.gl.querySelectorAll('text')].map(t=>({i:+t.getAttribute('data-i'),cache:t.style.opacity==='0',nom:(t.querySelector('.gn')||{}).textContent||'',lignes:[...t.querySelectorAll('.gc')].map(s=>s.textContent)}));
-    const sig=txt.map(t=>t.i+'|'+t.nom+'|'+t.lignes.join('/')).join('§');
-    if(sig!==P.sig){P.sig=sig;P.etiq.forEach(jeter);P.etiq.clear();
-      txt.forEach(t=>{const m=etiquette(t.nom,t.lignes),c=centreNom(t.i);m.position.copy(c);m.userData={i:t.i,t:t.cache?0:now-2000,cible:c};plat.add(m);P.etiq.set(t.i,m)})}
-    // Nom centré sur le territoire de son joueur (story 14.4, méthode « loin des bords ») ; quand le territoire change,
-    // fondu sur place (choix de Ced) : il s'efface (0,3 s) puis réapparaît au nouvel endroit (0,4 s).
-    txt.forEach(t=>{const m=P.etiq.get(t.i);if(!m)return;if(t.cache)m.userData.t=0;else if(!m.userData.t)m.userData.t=now;
-      const c=centreNom(t.i);if(c.distanceToSquared(m.userData.cible)<1e-6)return;m.userData.cible=c;
-      if(G.lit!==true||!m.visible){m.position.copy(c);m.userData.fx=null}else m.userData.fx={t0:now,vers:c}});
+    /* Étiquettes gardées d'un rendu à l'autre (correctif du 18/12) : avant, tout changement de la liste (joueur éliminé,
+       catégorie héritée) les recréait toutes d'un coup à leur nouvelle place, sans fondu. Maintenant : un joueur qui sort
+       s'efface (0,3 s), un nouveau apparaît en fondu, et celui dont le texte ou le territoire change passe par le fondu
+       sur place ci-dessous. */
+    const vus=new Set(txt.map(t=>t.i)),premier=!P.etiq.size;
+    P.etiq.forEach((m,i)=>{if(!vus.has(i)){P.etiq.delete(i);if(m.visible&&G.lit===true){m.userData.sort=now;P.sortants.add(m)}else jeter(m)}});
+    txt.forEach(t=>{if(P.etiq.has(t.i))return;const m=etiquette(t.nom,t.lignes),c=centreNom(t.i);m.position.copy(c);
+      m.userData={i:t.i,cle:t.nom+'|'+t.lignes.join('/'),t:t.cache?0:premier?now-2000:now,cible:c};plat.add(m);P.etiq.set(t.i,m)});
+    // Police chargée après le premier dessin : textes redessinés sur place, sans fondu.
+    if(P.refaire){P.refaire=false;txt.forEach(t=>{const m=P.etiq.get(t.i);if(m)remplacer(m,{nom:t.nom,lignes:t.lignes}).userData.cle=t.nom+'|'+t.lignes.join('/')})}
+    // Nom centré sur le territoire de son joueur (story 14.4, méthode « loin des bords ») ; quand le territoire ou le texte
+    // change, fondu sur place (choix de Ced) : il s'efface (0,3 s) puis réapparaît au nouvel endroit (0,4 s).
+    txt.forEach(t=>{let m=P.etiq.get(t.i);if(t.cache)m.userData.t=0;else if(!m.userData.t)m.userData.t=now;
+      const c=centreNom(t.i),cle=t.nom+'|'+t.lignes.join('/'),bouge=c.distanceToSquared(m.userData.cible)>=1e-6,texte=cle!==m.userData.cle;
+      if(!bouge&&!texte)return;m.userData.cible=c;m.userData.cle=cle;const nouv=texte?{nom:t.nom,lignes:t.lignes}:null;
+      if(G.lit!==true||!m.visible){if(nouv)m=remplacer(m,nouv);m.position.copy(c);m.userData.fx=null}else{m.userData.fx={t0:now,vers:c,nouv};m.userData.fxT=now}}); // fxT : dernier fondu (tests)
     // Mise en jeu de la case d'or (+5 s) : pulsation du territoire et « +5 s » qui monte, pour chaque joueur ajouté à G.use.
     const use=new Set([...(G.use||[])].filter(q=>G.players[q]&&G.players[q].gold));
     for(const q of use)if(!P.use.has(q)&&G.lit===true)P.plus={t0:now,q};P.use=use;
@@ -256,6 +264,9 @@ export function monter(S3){
     demander();
   }
   function jeter(m){if(!m)return;m.material.map.dispose();m.geometry.dispose();plat.remove(m)}
+  // Nouveau texte pour une étiquette (catégorie héritée) : même place dans P.etiq, mêmes réglages d'animation.
+  function remplacer(m,nouv){const n=etiquette(nouv.nom,nouv.lignes);n.position.copy(m.position);n.userData=m.userData;n.visible=m.visible;n.material.opacity=m.material.opacity;
+    plat.add(n);P.etiq.set(m.userData.i,n);jeter(m);return n}
   // Territoire de chaque joueur ; pendant le retour et la vague, les cases prises comptent encore pour le perdant.
   function proprio(i){const V=G.vague||G.anim;return V&&V.cells.includes(i)?V.old:G.cells[i].owner}
   /* Centre du nom : point du territoire le plus éloigné de ses frontières (bord du plateau compris), penché vers le centre
@@ -344,9 +355,12 @@ export function monter(S3){
       d.position.y=0}
     // Noms : apparaissent en fondu (0,6 s) ; fondu sur place quand leur territoire change (story 14.4).
     if(vagueAnim(now))actif=true;
-    P.etiq.forEach(m=>{const t=m.userData.t,fx=m.userData.fx;let o=t?ease((now-t-200)/600):0;if(P.vk&&m.userData.i===P.vk.old)o*=P.fOld;
-      if(fx){const e=now-fx.t0;if(e<300)o*=1-ease(e/300);else{m.position.copy(fx.vers);o*=ease((e-300)/400);if(e>=700)m.userData.fx=null}actif=true}
+    P.etiq.forEach(m0=>{let m=m0;const t=m.userData.t,fx=m.userData.fx;let o=t?ease((now-t-200)/600):0;if(P.vk&&m.userData.i===P.vk.old)o*=P.fOld;
+      if(fx){const e=now-fx.t0;if(e<300)o*=1-ease(e/300);else{if(fx.nouv){m=remplacer(m,fx.nouv);fx.nouv=null}m.position.copy(fx.vers);o*=ease((e-300)/400);if(e>=700)m.userData.fx=null}actif=true}
       m.visible=o>0;m.material.opacity=o;if(t&&o<1)actif=true});
+    // Étiquettes des joueurs éliminés : fondu sortant de 0,3 s depuis leur opacité du moment, puis libérées.
+    P.sortants.forEach(m=>{const e=now-m.userData.sort;if(e>=300){P.sortants.delete(m);jeter(m);return}
+      if(m.userData.o0==null)m.userData.o0=m.material.opacity;m.material.opacity=m.userData.o0*(1-ease(e/300));m.visible=m.material.opacity>0;actif=true});
     if(orAnim(now))actif=true;
     if(sacreAnim(now))actif=true;
     // Liseré : tracé en 1,8 s depuis l'avant, pendant l'allumage.
@@ -597,7 +611,7 @@ export function monter(S3){
     const h=ray.intersectObjects(P.dalles,false)[0];if(!h)return;
     const z=GV&&GV.zones[h.object.userData.i];if(z&&z.classList.contains('t'))z.dispatchEvent(new MouseEvent('click',{bubbles:true}));
   });
-  document.fonts&&document.fonts.ready.then(()=>{if(P)P.sig='';plus()});
+  document.fonts&&document.fonts.ready.then(()=>{if(P)P.refaire=true;plus()});
   S3.rendre=rendre;
   S3.plateau={recopier,finVague,sacre,duel:DUEL,vers:()=>P&&visible?vers(vueVoulue()):0,
     etat:()=>({niv,tamis,zoom:ZD.v,vue:P&&P.vue,glisse:!!anc,anim:ANIM?{x:ANIM.position.x,vu:ANIM.visible}:null,trace:P&&P.neons?Math.min(1,P.neons[0].geometry.drawRange.count/P.neons[0].geometry.index.count):0,logo:logoMat.opacity,vague:VG.uR.value,sacre:SC?{t:SC.t,carton:CART.material.opacity,pen:SB.pen,or:orForce,ecran:SC.u}:null,or:orForce,gain:!!(P&&P.gain),plus:!!(P&&P.plus),perdant:P&&P.vk?P.fOld:1}),focus:()=>P&&P.focusI!=null?P.pos(P.focusI):null,dalles:()=>P?P.dalles:[],etiquettes:()=>P?P.etiq:new Map(),lignes:()=>P?P.traits:[],camera:cam,visible:()=>visible};

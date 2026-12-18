@@ -167,6 +167,7 @@ Maquette animée : https://claude.ai/artifact/2hsVVEMvgpyXCU3qswtq89. Règle com
 ### 6.2 Fin d'un duel, retour au plateau (story 7.2)
 - « NOM remporte le duel ! » reste **4 s**, avec une fine barre dorée qui se vide en bas du grand écran, puis retour **automatique** au plateau ; « Retour à la grille » sur la régie permet d'aller plus vite.
 - L'écran du duel plonge (0,9 s) vers le bord entre les deux cases du duel, pendant que le plateau apparaît zoomé (×2,2) sur ce point et se dézoome (1,3 s) ; puis la vague de capture part de la case du perdant.
+- Après la vague (correctif du 18/12) : l'étiquette du gagnant (nom et catégorie) rejoint le centre de son nouveau territoire par un fondu (elle s'efface en 0,3 s, puis réapparaît en 0,4 s), sans saut ; celle du perdant s'efface. Une étiquette dont la catégorie change (héritage) passe aussi par un fondu. L'annonce du plateau (« Léa hérite de la catégorie… », case d'or gagnée) reste 5 s, puis disparaît en fondu (0,5 s) ; en mouvement réduit, elle disparaît sans fondu.
 
 ### 6.3 Sacre et nouvelle partie (story 7.3)
 - Après la dernière vague, la fin du générique (`generique.mp3` à partir de 12,8 s) : scintillement des cases sur le roulement (13,06 à 13,8 s), pénombre (14 à 15,5 s), carton du sacre en fondu dès 14,5 s, plein sur le coup final (16,06 s) avec un éclair, puis pulsations sur les échos (toutes les demi-secondes).
