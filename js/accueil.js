@@ -293,7 +293,7 @@ function startDuel(o){
   repliquesStop();
   const bo=o.bonus||[0,0];
   S={names:o.names,t:[o.T+bo[0],o.T+bo[1]],goldUse:o.goldUse||[],gold:o.gold||'',turn:o.turn===0||o.turn===1?o.turn:Math.random()<.5?0:1,fin:o.fin||null,sc:[0,0],src:o.src,cat:o.cat,type:TYPES[o.type]?o.type:'emoji',consigne:o.consigne||'',affichage:o.affichage||'',disp:'',imgK:null,imgN:0,pid:o.pid||null,pool:null,lvl:1,last:performance.now(),lock:false,over:false,started:false,counting:false,count:0,oral:o.oral,n:0,joues:0};
-  fill();card();render();show('game');$('msg').textContent='';$('dcat').textContent=o.tab||o.cat;bandFit(); // la catégorie seule, sans son type (Ced, 28/11)
+  fill();card();render();show('game');$('msg').textContent='';bandCat(o.tab||o.cat,o.court);bandFit(); // la catégorie seule, sans son type (Ced, 28/11)
   $('dgold').textContent=S.gold;
   $('f2').hidden=$('pass').hidden=o.oral;$('wait').hidden=!o.oral;$('wback').hidden=!S.pid||!!S.fin; // finale (story 16.1) : pas de « Changer d'adversaire »
   if(!o.oral)return launch();

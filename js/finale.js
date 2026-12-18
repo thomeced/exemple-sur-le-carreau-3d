@@ -56,7 +56,7 @@ function gfinLancer(p){
   const cat=DATA[F.cat],st=F.first?F.b:F.a,au=F.first?F.a:F.b,sc=i=>F.sc[i===F.a?0:1];
   F.ph='duel';$('gfin').hidden=true;
   startDuel({names:[gfinNom(st),gfinNom(au)],pid:[st,au],turn:0,src:cat.items,cat:cat.label,type:cat.type,consigne:cat.consigne,affichage:cat.affichage,
-    T:G.T,oral:G.oral,bonus:[0,0],goldUse:[],gold:'',tab:gfinManche(F)+' · '+cat.label,fin:{sc:[sc(st),sc(au)]}});
+    T:G.T,oral:G.oral,bonus:[0,0],goldUse:[],gold:'',tab:gfinManche(F)+' · '+cat.label,court:cat.label,fin:{sc:[sc(st),sc(au)]}});
 }
 // Fin d'une manche (gridAfterDuel, minuterie de 4 s ou « Retour à la grille ») : score, puis manche suivante ou fin.
 function gfinApres(){

@@ -125,5 +125,28 @@ lancer('duel',async env=>{
     mot:[...document.querySelectorAll('#card .slcm-l,#card .slcm-p')].map(x=>x.textContent).join('')}));
   attendu(rev.r===mot.trous&&rev.h===0&&rev.mot===mot.rep.toUpperCase().replace(/\s/g,''),'Lettres révélées : '+JSON.stringify(rev)+' pour '+JSON.stringify(mot));
   verifier(e,'Passé');
+
+  /* Correctif du 18/12 (titres longs) : chaque titre du catalogue (Famille FR et EN, Pro, photos) tient entier dans l'onglet,
+     en 28 px au moins ; en finale, une version trop longue (« Manche décisive · … ») laisse la place à la catégorie seule ;
+     une police qui finit de charger après la mesure (simulée par une police étroite retirée) fait refaire la mesure. */
+  etape('titres longs dans l’onglet');
+  const tit=await jeu.evaluate(()=>{
+    const e=document.getElementById('dcat'),L=[];
+    for(const o of [CATEGORIES,CATEGORIES_PRO,CATEGORIES_EN,CATEGORIES_PHOTOS,CATEGORIES_PHOTOS_PRO,CATEGORIES_PHOTOS_EN_PROPRES])for(const k in o)L.push(o[k].label);
+    L.sort((a,b)=>b.length-a.length);
+    const mes=()=>({t:e.textContent,px:parseFloat(getComputedStyle(e).fontSize),coupe:e.scrollWidth>e.clientWidth});
+    const out={mauvais:[],n:L.length};
+    for(const t of L){bandCat(t);bandFit();const m=mes();if(m.coupe||m.px<27.5||m.t!==t)out.mauvais.push(m)}
+    bandCat('Manche décisive · '+L[0],L[0]);bandFit();out.finale=mes();out.long=L[0];
+    bandCat('Manche 1 · Le mail passif-agressif','Le mail passif-agressif');bandFit();out.finaleCourt=mes();
+    const st=document.createElement('style');st.textContent='#dcat{font-family:"Liberation Sans Narrow",sans-serif!important}';document.head.append(st);
+    bandCat(L[0]);bandFit();const etroit=mes();st.remove();
+    document.fonts.dispatchEvent(new Event('loadingdone'));out.police=[etroit,mes()];
+    return out});
+  attendu(!tit.mauvais.length,'Titres coupés ou sous 28 px : '+JSON.stringify(tit.mauvais));
+  attendu(tit.finale.t===tit.long&&!tit.finale.coupe&&tit.finale.px>=27.5,'Finale, titre trop long : la catégorie seule doit s’afficher '+JSON.stringify(tit.finale));
+  attendu(tit.finaleCourt.t==='Manche 1 · Le mail passif-agressif'&&!tit.finaleCourt.coupe,'Finale : la version longue doit rester quand elle tient '+JSON.stringify(tit.finaleCourt));
+  attendu(!tit.police[1].coupe&&tit.police[1].px>=27.5,'Police chargée après la mesure : titre coupé '+JSON.stringify(tit.police));
+  console.log('Onglet : '+tit.n+' titres entiers en 28 px au moins, version courte en finale, mesure refaite au chargement des polices');
   console.log('Duel en bandeau : attente, 3-2-1, photo, bonne réponse, fin, « Passé » révélé ('+mot.rep+')');
 },{largeur:1920,hauteur:1080});
