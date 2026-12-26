@@ -30,6 +30,7 @@ Découpage **à comportement identique** du bloc `<style>` et du bloc `<script>`
 index.html             balisage seulement + ordre de chargement
 style.css              le <style> d'origine
 js/base.js             DATA, TYPES, normItem, validation (addCats), utilitaires ($, norm, isOk, shuffle, show), LVL_*, DUEL_SEC, isArb, ARB_CODE
+js/relais.js           relais de secours MQTT (story 2.12) : mqttLien, relaisOuvrir ; utilisé par link()
 js/liaison.js          link(), LTOPICS, PeerJS / BroadcastChannel / room, linkMsg
 js/duel.js             niveaux (lvl), tirage des éléments (card), paintCard, chronos, good/skip, rendu du duel, push vers la régie
 js/accueil.js          liaison côté écran (onmsg, getLink), connexion de la régie (#pair), accueil, QR code, HOMEST, lancement, applyCfg
