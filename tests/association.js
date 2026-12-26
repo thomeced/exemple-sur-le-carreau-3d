@@ -86,7 +86,7 @@ lancer('association',async env=>{
   attendu(c.txt==='🔗 Annoncez : Association, donnez le petit de l’animal.'&&!c.mini,'Consigne avant le départ : '+JSON.stringify(c));
   // Aide à l'animation (story 1.5) : la 2e réplique reprend la consigne de la catégorie.
   const anim=await regie.textContent('#ranim');
-  attendu(/la règle est simple : donnez le petit de l’animal\. Pas le temps/.test(anim),'Réplique d’animation sans la consigne : '+anim);
+  attendu(/ : donnez le petit de l’animal\. /.test(anim),'Réplique d’animation sans la consigne : '+anim);
 
   await demarrer(jeu,regie);
   await jeu.clock.pauseAt(await jeu.evaluate(()=>Date.now()+1000));

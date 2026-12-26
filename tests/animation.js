@@ -15,6 +15,9 @@
    - anglais (story 13.8) : mêmes étapes, groupes et champs qu'en français, chaque réplique et chaque type proposés sans
      texte français ; encadré et script en anglais avec un écran en anglais, y compris sur une régie réglée en français
      (seule l'interface de la régie reste en français) ; spécialistes « Léa on “Animals” and Dad on “Acronyms” » ;
+   - répliques par catégorie (story 1.6) : chaque catégorie des trois catalogues a les siennes, dans sa langue ; proposées en
+     premier à l'adversaire choisi et à la fin du duel, après la phrase du type avant le départ ; sans rôle en finale ;
+   - finale (story 1.6) : répliques à chaque étape, et jamais « éliminé » à la fin d'une manche ;
    - boutons d'au moins 44 px.
    Le test échoue à la moindre erreur JavaScript ou console.error, dans l'un ou l'autre onglet. */
 const {ouvrirReglages,lancer,ouvrirEcranEtRegie,pause,etape,allumerEtTirer}=require('./serveur.js');
@@ -85,13 +88,46 @@ lancer('animation',async env=>{
     for(const t of Object.keys(TYPES))r['avant-'+t]=animLignes({k:'avant',a:'Léa',b:'Tom',cat:'Pays',type:t,consigne:'donnez le mot qui va avec.'}); // consigne : donnée par animCtx (story 8.1)
     return r;
   });
-  attendu(/case d’or/.test(rares.or[0])&&rares.or[1].includes('Léa'),'Case d’or gagnée : '+rares.or.join(' / '));
+  attendu(/case d’or/i.test(rares.or[0])&&rares.or[1].includes('Léa'),'Case d’or gagnée : '+rares.or.join(' / '));
   attendu(/arme secrète/.test(rares.defiOr[0])&&rares.defiOr[1].includes('Tom'),'Case d’or mise en jeu : '+rares.defiOr.join(' / '));
   attendu(/[Dd]ernier duel/.test(rares.dernier[0]),'Dernier duel : '+rares.dernier.join(' / '));
   for(const[k,l]of Object.entries(rares)){
     attendu(l.length>=1&&l.length<=2&&!/[\[\]{}]/.test(l.join()),k+' : '+JSON.stringify(l));
     if(k.startsWith('avant-'))attendu(l.length===2,k+' : pas de phrase propre au type');
   }
+
+  etape('répliques par catégorie et finale (story 1.6)');
+  const cat=await regie.evaluate(()=>{
+    const pb=[],roles={att:'Léa',def:'Tom',lose:'Tom'},sauve=GS,sr=R;
+    for(const[l,edi,la]of[['famille','famille','fr'],['pro','pro','fr'],['anglais','famille','en']]){
+      const C=TXT[la]['anim.cat'];
+      for(const k of catalogue(edi,la)){
+        if(DATA[k].perso)continue;
+        const c=C[k];if(!c){pb.push(l+' : '+k+' sans réplique');continue}
+        if(c.length!==2||c[0].length<3||c[1].length<1)pb.push(k+' : '+c.map(x=>x.length));
+        for(const m of c[0])if(animFill(m,{att:'x',def:'x'})===null||/\{lose\}/.test(m))pb.push(k+' : champ inconnu avant le duel : '+m);
+        for(const m of c[1])if(!m.includes('{lose}')||animFill(m,{lose:'x'})===null||/éliminé|knocked out/.test(m))pb.push(k+' : après le duel : '+m);
+      }
+      for(const k of Object.keys(C))if(!DATA[k])pb.push('catégorie inconnue : '+k);
+    }
+    const lab=DATA.pho_fruits.label,etapes={};
+    const lire=()=>{const c=animCtx();return c&&{k:c.k,l:animLignes(c),att:c.att,ck:c.ck}};
+    R=null;
+    for(const f of[{ph:'bascule'},{ph:'ordre'},{ph:'pret',first:'Zoé',cat:lab},{ph:'mystere'}]){GS={phase:'play',grid:{fin:{a:'Léa',b:'Zoé',sc:[0,0],...f}}};etapes[f.ph]=lire()}
+    GS={phase:'play',grid:null};
+    R={names:['Zoé','Léa'],cat:lab,type:'photo',consigne:'',t:[0,9000],over:false,md:2};etapes.avant=lire();
+    R={...R,md:1};etapes.avantGrille=lire();
+    const manches=[];R={...R,over:true,md:2};for(let n=0;n<20;n++){ANIMST.n=n;manches.push(...lire().l)}ANIMST.n=0;etapes.manche=lire();
+    R={...R,cat:'Ma catégorie perso'};etapes.perso=lire();
+    GS=sauve;R=sr;
+    return{pb,etapes,manches};
+  });
+  attendu(!cat.pb.length,'Répliques par catégorie : '+cat.pb.join(' | '));
+  const ce=cat.etapes,deux=x=>x&&x.l.length===2&&!/[{}\[\]]/.test(x.l.join());
+  attendu(ce.bascule===null&&ce.ordre.k==='finOrdre'&&ce.pret.k==='finPret'&&ce.mystere.k==='finMystere'&&ce.manche.k==='finManche','Étapes de la finale : '+JSON.stringify(ce));
+  attendu(['ordre','pret','mystere','avant','avantGrille','manche','perso'].every(k=>deux(ce[k])),'2 répliques attendues : '+JSON.stringify(ce));
+  attendu(!ce.avant.att&&ce.avantGrille.att==='Zoé'&&ce.perso.ck==='','Rôles : absents en finale, présents en grille ; catégorie perso sans clé : '+JSON.stringify(ce));
+  attendu(!/éliminé|terminé pour vous/.test(cat.manches.join()),'« Éliminé » à la fin d’une manche de la finale');
 
   etape('grille 2×2 avec des prénoms');
   await regie.selectOption('#gsize','2');
@@ -118,7 +154,9 @@ lancer('animation',async env=>{
     const[q,foe,cat]=st.foes[0];
     await regie.click('#rgrid [data-f="sel'+q+'"]');
     await regie.waitForSelector('#rgrid [data-f="duel"]');
-    await verifier(regie,'adversaire choisi',[foe]);
+    const la=await verifier(regie,'adversaire choisi',[foe]);
+    // Story 1.6 : la 2e réplique parle de la catégorie du duel.
+    attendu(await regie.evaluate(([cat,t,att,def])=>{const k=animCle(cat);return !!k&&ANIM_CAT[k][0].some(m=>animFill(m,{att,def})===t)},[cat,la[1],st.ch,foe]),'Réplique sans lien avec « '+cat+' » : '+la[1]);
     await regie.click('#rgrid [data-f="duel"]');
     await regie.waitForSelector('#rgo:not([hidden])');
     etape('avant le départ');
@@ -134,7 +172,8 @@ lancer('animation',async env=>{
     await regie.waitForSelector('#ragain:not([hidden])');
     const w=await jeu.evaluate(()=>{const i=S.t[0]>S.t[1]?0:1;return[S.names[i],S.names[1-i]]});
     etape('fin du duel ('+w[0]+')');
-    await verifier(regie,'fin du duel',w);
+    const lf=await verifier(regie,'fin du duel',w);
+    attendu(await regie.evaluate(([cat,t,lose])=>ANIM_CAT[animCle(cat)][1].some(m=>animFill(m,{lose})===t),[cat,lf[1],w[1]]),'Fin du duel sans lien avec « '+cat+' » : '+lf[1]);
     await regie.click('#ragain');
     await jeu.waitForSelector('#grid:not([hidden])');
   }
@@ -148,7 +187,7 @@ lancer('animation',async env=>{
   const pro=await regie.evaluate(()=>{
     const v={ch:'Léa',foes:'Tom et Papa',foe1:'Tom',foe:'Tom',cat:'Pays',win:'Léa',lose:'Tom',nb:'4',a:'Léa',b:'Tom',type:'trous',consigne:'donnez le mot.'};
     const toutes=ed=>{PACK=ed;const vu=new Set();let trop=0,acc=0;
-      for(const k of Object.keys(ANIM))for(let n=0;n<30;n++){ANIMST.n=n;const l=animLignes({k,...v});if(l.length>2)trop++;for(const t of l){vu.add(t);if(/[{}\[\]]/.test(t))acc++}}
+      for(const k of Object.keys(ANIM))for(let n=0;n<40;n++){ANIMST.n=n;const l=animLignes({k,...v});if(l.length>2)trop++;for(const t of l){vu.add(t);if(/[{}\[\]]/.test(t))acc++}}
       ANIMST.n=0;return{vu,trop,acc}};
     const attendues=[];for(const k of Object.keys(ANIM_PRO))for(const g of ANIM_PRO[k])for(const m of g){const t=animFill(m,v);if(t)attendues.push(t)}
     const avant=PACK,p=toutes('pro'),f=toutes('famille');PACK=avant;
@@ -180,13 +219,14 @@ lancer('animation',async env=>{
       [0,1].forEach(i=>{if(champs(f[i])!==champs(e[i]))pb.push(k+'['+i+'] : '+champs(f[i])+' / '+champs(e[i]));if((f[i]==null)!==(e[i]==null)||f[i]&&!f[i].length!==!e[i].length)pb.push(k+'['+i+'] : groupe vide ou absent')})}
     for(const k of Object.keys(E.anim))if(!F.anim[k])pb.push('étape en trop : '+k);
     for(const t of Object.keys(TYPES))if(!(E['anim.type'][t]||[]).length||champs(E['anim.type'][t])!==champs(F['anim.type'][t]))pb.push('type : '+t);
-    // Toutes les répliques proposées, à chaque étape (« Autre idée » × 30) et pour chaque type.
-    const v={ch:'Léa',foes:'Tom and Zoé',foe1:'Tom',foe:'Tom',cat:'Countries',orq:'Léa',win:'Léa',lose:'Tom',nb:'4',spec:'Léa on “Animals”',a:'Léa',b:'Tom',consigne:'give the opposite.'},vu=new Set();
+    // Toutes les répliques proposées, à chaque étape (« Autre idée » × 40) et pour chaque type.
+    const v={ch:'Léa',foes:'Tom and Zoé',foe1:'Tom',cat1:'Films',att:'Léa',def:'Tom',foe:'Tom',cat:'Countries',orq:'Léa',win:'Léa',lose:'Tom',nb:'4',spec:'Léa on “Animals”',a:'Léa',b:'Tom',consigne:'give the opposite.'},vu=new Set();
     const ctx=[...Object.keys(E.anim).filter(k=>k!=='avant').map(k=>({k,...v})),{k:'or',suite:'choix',...v},{k:'defiOr',suite:'defi',...v},{k:'attente',suite:'specialistes',...v},...Object.keys(TYPES).map(t=>({k:'avant',type:t,...v}))];
-    for(const c of ctx)for(let n=0;n<30;n++){ANIMST.n=n;const l=animLignes(c);if(!l.length||l.length>2)pb.push(c.k+' : '+l.length+' répliques');l.forEach(t=>vu.add(t))}
+    for(const ck of Object.keys(E['anim.cat']))for(const k of['defi','fin'])ctx.push({k,ck,...v});
+    for(const c of ctx)for(let n=0;n<40;n++){ANIMST.n=n;const l=animLignes(c);if(!l.length||l.length>2)pb.push(c.k+' : '+l.length+' répliques');l.forEach(t=>vu.add(t))}
     ANIMST.n=0;
     // Aucune réplique française : ni les modèles (sans leurs champs), ni l'accent typographique « », ni « Sur le carreau ! » à la française.
-    const morceaux=JSON.stringify([F.anim,F['anim.type'],F['anim.script']]).match(/[^"{}\[\],]{12,}/g).flatMap(m=>m.split(/\{\w+\}/)).map(x=>x.trim()).filter(x=>x.length>=15&&/ /.test(x)); // bouts de phrase (pas « Sur le carreau » ni « incorruptible »)
+    const morceaux=JSON.stringify([F.anim,F['anim.type'],F['anim.cat'],F['anim.script']]).match(/[^"{}\[\],]{12,}/g).flatMap(m=>m.split(/\{\w+\}/)).map(x=>x.trim()).filter(x=>x.length>=15&&/ /.test(x)); // bouts de phrase (pas « Sur le carreau » ni « incorruptible »)
     const tout=[...vu].join('\n')+'\n'+JSON.stringify(E['anim.script']);
     const fr=morceaux.filter(m=>tout.includes(m));
     if(/[«»]| [!?:;]/.test(tout))pb.push('ponctuation française : '+(tout.match(/.{0,30}([«»]| [!?:;]).{0,10}/)||[''])[0]);
@@ -194,13 +234,13 @@ lancer('animation',async env=>{
   });
   attendu(!en.pb.length,'Répliques anglaises : '+en.pb.join(' | '));
   attendu(!en.fr.length,'Répliques françaises en anglais : '+en.fr.join(' | '));
-  attendu(/golden tile/.test(en.or[0])&&/secret weapon/.test(en.defiOr[0])&&/winner of On the Tiles/.test(en.sacre[0]),'Répliques clés : '+JSON.stringify([en.or[0],en.defiOr[0],en.sacre[0]]));
-  attendu(en.assoc==='A word is about to appear, and the rule is simple: give the opposite. No time to think!','Phrase du type association : '+en.assoc);
+  attendu(/golden tile/i.test(en.or[0])&&/secret weapon/.test(en.defiOr[0])&&/winner of On the Tiles/.test(en.sacre[0]),'Répliques clés : '+JSON.stringify([en.or[0],en.defiOr[0],en.sacre[0]]));
+  attendu(/: give the opposite\. /.test(en.assoc),'Phrase du type association : '+en.assoc);
 
   etape('anglais : encadré « To say » et script, régie en anglais puis en français');
   const ecran=async(quoi,titre)=>{
     const l=await verifier(R2,quoi);
-    attendu(/Sur le carreau|welcome|Good evening|rules|question|strategy|knock|victory|superpower|Everyone|Keeping/.test(l.join(' '))&&!/[«»]/.test(l.join(' ')),quoi+' : pas en anglais : '+l.join(' / '));
+    attendu(await R2.evaluate(l=>{const m=TXT.en.anim.prep.flat();return l.every(t=>m.includes(t))},l),quoi+' : pas en anglais : '+l.join(' / '));
     await R2.click('#ranfull');await R2.waitForSelector('#rscript:not([hidden])');
     const s=await R2.evaluate(()=>({h:[...document.querySelectorAll('#rscbody h3')].map(h=>h.textContent),t:document.getElementById('rsct').textContent,corps:document.getElementById('rscbody').innerText}));
     await R2.keyboard.press('Escape');
