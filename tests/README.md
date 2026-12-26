@@ -31,6 +31,7 @@ node tests/lancement.js
 node tests/douze.js
 node tests/vingt.js
 node tests/liaison.js
+node tests/relais.js
 node tests/pack.js
 node tests/raccourcis.js
 node tests/textes.js
