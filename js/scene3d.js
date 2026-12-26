@@ -79,6 +79,8 @@ async function demarrer(){
     salle.monter(S3);
     // Intro « Allumage » en 3D (story 14.8) : construite seulement au lancement de l'intro, par intro.js.
     const intro=await import(new URL('./intro3d.js'+(v?'?v='+v:''),import.meta.url).href);
+    const carreau=await import(new URL('./carreau3d.js'+(v?'?v='+v:''),import.meta.url).href); // tête de l'animateur (story 14.11)
+    S3.monterCarreau=carreau.monterCarreau;
     intro.monter(S3);
     changer(true,'');
     taille();
