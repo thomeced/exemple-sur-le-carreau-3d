@@ -11,7 +11,7 @@
    - quantités face aux objectifs d'E4 : types texte 60 éléments (12 par niveau), photos, emojis et « Le petit de l'animal » 40 (8 par niveau) ;
      affichées seulement, sauf avec --strict ;
    - masquage du mot à trous : part de lettres cachées croissante du niveau 1 au niveau 5 (story 4.2) ;
-   - tirage équilibré (ptirer, pdraw, placesSync), sans deux catégories du même thème : en 2×2, 3×3 et 4×4, sur 300 tirages chacun, chaque domaine apparaît
+   - tirage équilibré (ptirer, pdraw, placesSync), sans deux catégories du même thème : en 2×2, 3×3, 4×4 et 5×4, sur 300 tirages chacun, chaque domaine apparaît
      autant de fois que les autres, à une près ; en anglais, seulement les tailles que le catalogue anglais remplit. */
 const {lancer,etape}=require('./serveur.js');
 const attendu=(ok,msg)=>{if(!ok)throw new Error(msg)};
@@ -81,8 +81,8 @@ lancer('contenu',async env=>{
     for(const [ed,lg] of [['famille','en'],['pro','fr'],['famille','fr']]){
     PACK=ed;LANGC=lg;doms=new Set(catalogue().map(domaineDe));for(const k in dispo)delete dispo[k];
     for(const d of doms)dispo[d]=catalogue().filter(k=>domaineDe(k)===d).length;
-    for(const t of [2,3,4]){
-      const n=t*t;if(n>catalogue().length)continue;tailles.push(lg+' '+ed+' '+t+'×'+t);
+    for(const t of [2,3,4,5]){
+      const n=t===5?20:t*t;if(n>catalogue().length)continue;tailles.push(lg+' '+ed+' '+(t===5?'5×4':t+'×'+t)); // t = 5 : grille 5×4 (story 12.2)
       for(let i=0;i<300;i++){
         const tir1=ptirer(n,[]);verif(tir1,n,ed+' '+lg+' : ptirer '+t+'×'+t);
         // Thèmes (correctif du 18/12) : pas deux catégories du même thème quand le catalogue a assez de thèmes.

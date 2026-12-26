@@ -188,7 +188,7 @@ function langueMet(l){
   document.dispatchEvent(new CustomEvent('slc:langue',{detail:l}));
   return true;
 }
-// o = {size, names, keys, spec, place} (size : valeur de #gsize, '2', '3', '4x3' ou '4', voir GTAILLES) : depuis l'écran de départ (gridFromForm) ou depuis la régie (cfg).
+// o = {size, names, keys, spec, place} (size : valeur de #gsize, '2', '3', '4x3', '4' ou '5x4', voir GTAILLES) : depuis l'écran de départ (gridFromForm) ou depuis la régie (cfg).
 function startGrid(o){
   if(S){clearInterval(S.h);clearInterval(S.cd)}
   repliquesStop();
