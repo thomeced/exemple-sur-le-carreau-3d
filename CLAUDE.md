@@ -44,6 +44,7 @@ Jeu web de salon inspiré de The Floor : duels de catégories sur une grille de 
 - Famille FR : 53 catégories ; Pro : 18 ; Famille EN : 53. **Toutes à l'objectif** (`node tests/contenu.js --strict`) : 60 éléments (12 par niveau) pour le texte, 40 (8 par niveau) pour photos et emojis.
 - Types : `trous`, `photo`, `emoji`, `indices`, `melange`, `envers`, `assoc` (avec consigne par catégorie), `silhouette`.
 - 11 domaines, tirage équilibré par domaine.
+- Répliques de l'animateur (story 1.6, en revue) : `anim` (par étape), `anim.type` (par type) et `anim.cat` (par catégorie : 3 avant le duel, 1 pour le perdant) de `js/textes.js`, dans les deux langues, ordre mélangé à chaque soirée. **Toute nouvelle catégorie doit avoir les siennes** (`tests/animation.js`). Ton : on chambre gentiment, en famille ; anglais écrit pour un animateur britannique, pas traduit.
 
 ## Conventions (décisions de Ced)
 - Pas de visuel ni de musique protégés. Pas de marque ni de personne vivante dans les catégories, sauf dans une réponse texte factuelle (« Qui a écrit… ? ») ; jamais de personne vivante en photo ni décrite par des indices. Marques autorisées dans le pack Pro. Exception (17/12/2026) : noms d'animateurs connus, vivants compris, admis en texte dans les répliques d'attente (hommage, story 15.1).
@@ -61,7 +62,7 @@ Jeu web de salon inspiré de The Floor : duels de catégories sur une grille de 
 - Limites connues : pas de sauvegarde de partie (un rechargement la perd) ; codes à 4 caractères devinables ; PeerJS, relais TURN et relais MQTT publics sans garantie.
 - **Relais de secours** (story 2.12, `js/relais.js`, en revue) : si la connexion directe se tait 5 s, les messages passent par trois relais MQTT publics (chiffrés, clé tirée du code) ; devrait aussi couvrir 4G + wifi. À tester en vrai : les relais publics n'ont pas pu être joints depuis l'environnement de Claude.
 
-- **Epic E16, finale** (`plans/epic-16-finale.md`) : story 16.1 faite, en revue. Pas encore de répliques d'animateur pour la finale ; rendu 3D (salle rouge) vérifié seulement par les tests, pas à l'œil.
+- **Epic E16, finale** (`plans/epic-16-finale.md`) : story 16.1 faite, en revue. Répliques d'animateur de la finale ajoutées en story 1.6 ; rendu 3D (salle rouge) vérifié seulement par les tests, pas à l'œil.
 
 ## Pistes (non priorisées)
 Types QCM, Devinette, Gros plan (spec prête, reportés) ; catégories perso sur le téléphone ou en anglais ; mode solo ; extras arbitre (mauvaise réponse, pause) ; image floue qui se précise ; indices révélés un à un.

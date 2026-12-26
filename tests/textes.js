@@ -58,7 +58,8 @@ lancer('textes',async env=>{
   attendu(!sansEn.length,'Textes absents de TXT.en : '+sansEn.join(', '));
   const enTrop=Object.keys(EN).filter(k=>!(k in FR));
   attendu(!enTrop.length,'Textes de TXT.en sans équivalent français : '+enTrop.join(', '));
-  const parDiff=Object.keys(EN).filter(k=>params(FR[k])!==params(EN[k]));
+  // Répliques de l'animateur : adaptées, pas traduites, donc pas ligne à ligne ; tests/animation.js compare les champs par étape.
+  const parDiff=Object.keys(EN).filter(k=>k!=='anim'&&k!=='anim.cat'&&params(FR[k])!==params(EN[k]));
   attendu(!parDiff.length,'Paramètres différents en anglais : '+parDiff.join(', '));
 
   const {jeu,regie}=await ouvrirEcranEtRegie(env,{});
