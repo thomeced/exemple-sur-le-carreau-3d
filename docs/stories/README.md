@@ -147,6 +147,7 @@ Demande de Ced du 13 décembre 2026 : jouer à 12. Grille 4 colonnes × 3 rangs,
 | Story | Titre | Dépend de | Statut |
 |---|---|---|---|
 | [12.1](12.1-grille-12-joueurs.md) | Grille 4×3 (12 joueurs) : configuration, plateau, régie | — | Faite |
+| [12.2](12.2-grille-20-joueurs.md) | Grille 5×4 (20 joueurs) | 12.1 | En revue |
 
 ## E13 Édition anglaise
 Idée de Ced du 9 décembre 2026, cadrée le 14/12 (plan `plans/epic-13-edition-anglaise.md` du projet claude.ai) : jouer une soirée entière en anglais avec la famille anglaise. Décisions de Ced (13.1, 14/12) : interface et contenu traduits, langue de la régie distincte de celle de l'écran, anglais britannique (orthographe américaine en variante), nom « Sur le carreau » gardé en v1, Pro et catégories perso hors périmètre, lot 1 de 20 catégories, relecture par Ced. Ordre : 13.2 → 13.3 → 13.4, puis contenu (13.5, 13.6), lot 2 (13.7), finitions (13.8, 13.9). Test réel avec la famille anglaise (13.10) abandonné par Ced le 14/12 : on avance sans, les niveaux se recaleront à l'usage.

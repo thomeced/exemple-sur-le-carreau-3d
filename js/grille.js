@@ -13,9 +13,9 @@ const GOLD_STREAK=3,GOLD_SEC=5;
 // Le gagnant de ce duel obtiendrait-il la case d'or ? (Pas lors du dernier duel : la partie est finie ; ni lors de celui qui mène à la finale, où le bonus est interdit.)
 function goldEarns(w){if(!G||w==null)return false;const p=G.players[w],spent=S&&S.goldUse&&S.goldUse.includes(w);return(!p.gold||spent)&&(p.streak||0)+1>=GOLD_STREAK&&G.players.filter(q=>q.alive).length>(FINALE?3:2)} // ni avant la finale (story 16.1)
 /* Tailles de grille : valeur de #gsize → [colonnes, rangs]. 4×3 = 12 joueurs (4 colonnes, 3 rangs, plus large que
-   profonde : elle remplit mieux un écran 16:9). G.size = nombre de colonnes (longueur d'un rang), G.rows = nombre de rangs ;
+   profonde : elle remplit mieux un écran 16:9) ; 5×4 = 20 joueurs. G.size = nombre de colonnes (longueur d'un rang), G.rows = nombre de rangs ;
    la case i est au rang floor(i / G.size), colonne i % G.size. */
-const GTAILLES={'2':[2,2],'3':[3,3],'4x3':[4,3],'4':[4,4]},GORDRE=['2','3','4x3','4']; // ordre d'affichage (les clés numériques passent sinon en tête)
+const GTAILLES={'2':[2,2],'3':[3,3],'4x3':[4,3],'4':[4,4],'5x4':[5,4]},GORDRE=['2','3','4x3','4','5x4']; // ordre d'affichage (les clés numériques passent sinon en tête)
 const gdim=v=>GTAILLES[String(v)]||null;
 const gdimNom=v=>{const d=gdim(v)||[2,2];return d[0]+'×'+d[1]};
 const gadj=(size,a,b)=>Math.abs(Math.floor(a/size)-Math.floor(b/size))+Math.abs(a%size-b%size)===1;
@@ -25,10 +25,10 @@ function gfoes(){const f=new Set();G.cells.forEach((c,i)=>{if(c.owner!==G.ch&&G.
 function gtargets(){const f=gfoes();return G.cells.map((_,i)=>i).filter(i=>f.includes(G.cells[i].owner))}
 /* ---------- Joueurs et spécialités (story 9.1) ----------
    Sous chaque nom, une catégorie attribuée (« spécialiste » de sa case) ou « Au hasard ». Noms et spécialités des
-   16 places sont retenus sur l'appareil qui configure (localStorage slc-joueurs) ; une grille réduite cache les
+   20 places sont retenus sur l'appareil qui configure (localStorage slc-joueurs) ; une grille réduite cache les
    joueurs du bout sans les oublier. Une spécialité inconnue sur cet appareil ou hors de l'édition en cours (catégorie perso pas encore arrivée,
    ou supprimée) est ignorée sans être effacée. Le lien avec PICK est dans js/choix-categories.js (pspecMet…). */
-const GMAX=16;
+const GMAX=20;
 /* Spécialités par édition (story 11.2) et par langue (story 13.3) : SPECS = {famille: {fr, en}, pro: {fr}}, SPEC =
    celles de l'édition et de la langue du contenu en cours (PACK, LANGC). Les noms sont communs à tout.
    Anciens formats repris en français : spec en liste (avant 11.2) = Famille ; {famille: [...], pro: [...]} (11.2). */

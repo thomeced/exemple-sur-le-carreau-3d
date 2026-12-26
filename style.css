@@ -605,7 +605,7 @@ body:has(#grid:not([hidden])) .arbadge.on{display:none}
 html.slc-arb #sh1{font:800 1.6rem/1.15 var(--disp);margin:0 0 12px;text-align:left}
 html.slc-arb #form{display:grid;gap:12px}
 .segw{display:flex;width:100%;box-sizing:border-box;border-radius:14px;margin-top:6px}
-.segw button{flex:1 1 0;border-radius:10px;min-height:48px;font-size:.95rem}
+.segw button{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;border-radius:10px;min-height:48px;font-size:.95rem}
 .segw button:disabled{opacity:.4}
 html.slc-arb .chips{display:grid;gap:6px}
 html.slc-arb .chip{display:flex;min-height:48px;padding:0 4px 0 12px;border-radius:10px;background:#0B1550;border-color:rgba(255,255,255,.18)}

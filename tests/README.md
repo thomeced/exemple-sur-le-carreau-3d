@@ -29,6 +29,7 @@ node tests/silhouette.js
 node tests/specialistes.js
 node tests/lancement.js
 node tests/douze.js
+node tests/vingt.js
 node tests/liaison.js
 node tests/pack.js
 node tests/raccourcis.js
