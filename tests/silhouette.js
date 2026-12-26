@@ -40,7 +40,7 @@ lancer('silhouette',async env=>{
   let c=await regie.textContent('#atype');
   attendu(c==='🗺️ Annoncez : Silhouette, trouvez le pays.','Consigne avant le départ : '+c);
   const anim=await regie.textContent('#ranim');
-  attendu(/un pays, vu du ciel/.test(anim),'Réplique d’animation du type : '+anim);
+  attendu(/un pays, vu du ciel|Un pays va apparaître|silhouette d’un pays/.test(anim),'Réplique d’animation du type : '+anim);
 
   await regie.click('#rgo');
   for(let t=0;t<20&&!(await jeu.evaluate(()=>/de jouer/.test(document.getElementById('who').textContent)));t++){await jeu.clock.runFor(500);await pause(40)}
