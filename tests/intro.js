@@ -3,11 +3,11 @@
    (Playwright vient de l'environnement ; rien à installer dans le dépôt. Voir tests/README.md.)
 
    Vérifie, en suivant le temps de l'intro (SLC_INTRO.t) :
-   - les 50 calques se chargent (plateau, logo ; pour les 12 candidats et les 4 poses de l'animateur : allumé,
+   - les 53 calques se chargent (plateau, logo ; pour les 12 candidats et les 5 poses de l'animateur : allumé,
      silhouette, reflet) ; le plateau est opaque et n'est jamais rendu transparent (la pénombre vient du voile) ;
    - à 6 s (tous les rangs allumés : le dernier à 5,43 s), les candidats encore dans le champ sont allumés, l'animateur est en silhouette, main au menton ;
    - à 9,5 s, l'animateur est allumé (main au menton) ; à 11 s, il pointe le public, cadré à la taille ;
-     à 12 s, il présente l'écran ; une seule pose visible à la fois ;
+     à 12 s, il présente l'écran ; à 13 s, même pose, tête au carré fissurée (story 14.11) ; une seule pose visible à la fois ;
    - à 14 s, l'animateur n'est plus à l'image et le logo est éteint ; à 15,4 s, le logo apparaît en fondu ;
    - à 17,1 s, le logo est allumé, centré et entier, et il rebondit sur l'écho de 17,06 s (plus grand qu'à 17,45 s) ;
    - si la musique joue, l'image la suit (écart de moins de 0,1 s) ;
@@ -23,15 +23,15 @@ lancer('intro',async env=>{
   const imgs=await p.evaluate(()=>[...document.querySelectorAll('.slci img')].map(i=>({src:i.getAttribute('src').split('?')[0].split('/').pop(),ok:i.complete&&i.naturalWidth>0})));
   const noms=imgs.map(i=>i.src);
   const attendus=['decor.webp','logo.webp'];
-  for(const n of [1,2,3,4].map(k=>'host-'+k).concat([1,2,3,4,5,6,7,8,9,10,11,12].map(k=>'cand-'+(k<10?'0':'')+k)))attendus.push(n+'.webp',n+'-nuit.webp',n+'-ref.webp');
-  attendu(noms.length===50&&attendus.every(n=>noms.includes(n)),'Calques de l’intro ('+noms.length+') : '+noms.join(', '));
+  for(const n of [1,2,3,4,5].map(k=>'host-'+k).concat([1,2,3,4,5,6,7,8,9,10,11,12].map(k=>'cand-'+(k<10?'0':'')+k)))attendus.push(n+'.webp',n+'-nuit.webp',n+'-ref.webp');
+  attendu(noms.length===53&&attendus.every(n=>noms.includes(n)),'Calques de l’intro ('+noms.length+') : '+noms.join(', '));
   attendu(imgs.every(i=>i.ok),'Image non chargée : '+JSON.stringify(imgs.filter(i=>!i.ok)));
 
   const quand=s=>p.waitForFunction(s=>SLC_INTRO.t>=s,s,{timeout:(s+8)*1000,polling:'raf'});
   const etat=()=>p.evaluate(()=>{
     const op=e=>+getComputedStyle(e).opacity,b=e=>{const r=e.getBoundingClientRect();return{top:r.top,bot:r.bottom,h:r.height,cx:r.left+r.width/2,l:r.left,r:r.right,w:r.width}};
     const o=[...document.querySelectorAll('.slci img')],nom=i=>i.getAttribute('src').split('?')[0].split('/').pop(),un=n=>o.find(i=>nom(i)===n);
-    const poses=[1,2,3,4].map(k=>({a:op(un('host-'+k+'.webp')),nuit:op(un('host-'+k+'-nuit.webp')),b:b(un('host-'+k+'.webp'))}));
+    const poses=[1,2,3,4,5].map(k=>({a:op(un('host-'+k+'.webp')),nuit:op(un('host-'+k+'-nuit.webp')),b:b(un('host-'+k+'.webp'))}));
     const vu=x=>x.r>0&&x.l<innerWidth&&x.top<innerHeight&&x.bot>0;
     const cands=o.filter(i=>/^cand-\d\d\.webp$/.test(nom(i))).map(i=>({op:op(i),b:b(i)}));
     return{t:SLC_INTRO.t,musique:SLC_INTRO.musique,W:innerWidth,H:innerHeight,poses,
@@ -57,6 +57,7 @@ lancer('intro',async env=>{
   attendu(hb.top>0&&hb.top<e.H*.5&&hb.bot>e.H,'À 11 s, l’animateur n’est pas cadré à la taille : '+JSON.stringify(hb)+' (écran '+e.H+' px)');
   synchro(e,'À 11 s');
   await quand(12);e=await etat();pose(e,3,'À 12 s');
+  await quand(13);e=await etat();pose(e,5,'À 13 s');
 
   await quand(14);e=await etat();
   attendu(!e.hoteVisible,'À 14 s, l’animateur est encore à l’image');

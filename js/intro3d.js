@@ -2,7 +2,7 @@
 /* Importé par js/scene3d.js une fois la scène prête (jamais en mode allégé, avec prefers-reduced-motion ni sur la régie :
    l'intro v1 d'intro.js reste alors en place, à l'identique). intro.js garde tout le reste : boutons « Son » et
    « Passer l'intro », musique, synchro de l'image sur la musique, fin. Il appelle SLC3D.intro :
-   - charger({perso, hote, logo}) : construit la scène et charge les photos ; promesse rejetée si une image manque
+   - charger({perso, hote, main, logo}) : construit la scène et charge les photos ; promesse rejetée si une image manque
      (intro.js passe alors à l'intro v1) ;
    - debut() : affiche le canvas par-dessus le jeu (html.slc3d-intro) et met en pause le rendu du plateau ;
    - image(t) : dessine l'intro au temps t du générique (tout se calcule à partir de t) ;
@@ -14,7 +14,8 @@
    le bord violet et le 1er rang s'allument sur le coup d'entrée (1,56 s), les autres rangs sur les coups de 2, 3, 4 et
    5 s, relance à 5,43 s. La caméra serpente dans le couloir jusqu'à l'animateur (photo, une par pose, sans halo),
    allumé à 9,06 s, qui change de pose sur les coups ; elle passe à côté de lui (12,1 à 15,9 s) et arrive face au
-   grand écran ; logo en fondu dès 14,5 s, plein sur le coup final (16,06 s), puis rebonds sur les échos. */
+   grand écran ; logo en fondu dès 14,5 s, plein sur le coup final (16,06 s), puis rebonds sur les échos.
+   Story 14.11 : l'animateur a pour tête un carreau du plateau (js/carreau3d.js), qui se fissure à partir de 12,15 s. */
 export function monter(S3){
   const THREE=S3.THREE,R=S3.renderer,root=document.documentElement;
   // Repères du générique (generique.mp3, mêmes valeurs qu'intro.js).
@@ -129,10 +130,13 @@ export function monter(S3){
         const col=new THREE.Color(0,0,0);cone(new THREE.Vector3(x*.92,6.5,z-.5),new THREE.Vector3(x,top,z),.6,col);p.coneCol=col;CAND.push(p)}
     }
     const HOST=carte(1.8);HOST.g.position.set(0,hD,zHost);
+    // Tête au carré (story 14.11), et main de la pose « menton » redessinée par-dessus le carreau.
+    const TETE=S3.monterCarreau(THREE,HOST.g),MAIN=new THREE.Mesh(gCarte,HOST.m.material.clone());
+    MAIN.material.uniforms.uAmb.value=HOST.u.uAmb.value;MAIN.material.depthTest=false;MAIN.renderOrder=6;MAIN.visible=false;HOST.g.add(MAIN);
     const hostCol=new THREE.Color(0,0,0);cone(new THREE.Vector3(0,7.5,zHost+.6),new THREE.Vector3(0,hD,zHost),.95,hostCol);
     const tourner=(p,lim)=>{const g=p.g.position;p.g.rotation.y=Math.max(-lim,Math.min(lim,Math.atan2(cam.position.x-g.x,cam.position.z-g.z)))};
-    const pret=Promise.all([Promise.all(CAND.map(p=>tex(p.url))),Promise.all([1,2,3,4].map(i=>tex(src.hote(i)))),tex(src.logo)])
-      .then(([cands,poses,lg])=>{CAND.forEach((p,i)=>habiller(p,cands[i]));HOST.tx=poses;ECRAN.logoMat.map=lg;ECRAN.logoMat.needsUpdate=true});
+    const pret=Promise.all([Promise.all(CAND.map(p=>tex(p.url))),Promise.all([1,2,3,4].map(i=>tex(src.hote(i)))),tex(src.logo),tex(src.main)])
+      .then(([cands,poses,lg,mn])=>{MAIN.material.uniforms.map.value=mn;CAND.forEach((p,i)=>habiller(p,cands[i]));HOST.tx=poses;ECRAN.logoMat.map=lg;ECRAN.logoMat.needsUpdate=true});
 
     /* ---------- Caméra : traversée du couloir, arrêt sur l'animateur, passage sur son côté, face à l'écran ---------- */
     const CIBLE=new THREE.Vector3(),tmp=new THREE.Vector3();
@@ -191,7 +195,10 @@ export function monter(S3){
       // Animateur : allumé à 9,06 s, une photo par pose, changée sur les coups ; pas de halo.
       {const v=hote*(1-.5*pen);HOST.u.uLight.value=v*1.1*(1+poseP*.4);HOST.u.uFlash.value=poseP*.25;
        hostCol.setRGB(1,.85,.6).multiplyScalar(.05*v);HOST.o.material.opacity=.8*hote;
-       let n=0;T.POSES.forEach(([b],i)=>{if(t>=b)n=i});const q=T.POSES[n][1];if(HOST.tx&&HOST.cap!==q){HOST.cap=q;habiller(HOST,HOST.tx[q-1])}tourner(HOST,.5)}
+       let n=0;T.POSES.forEach(([b],i)=>{if(t>=b)n=i});const q=T.POSES[n][1];if(HOST.tx&&HOST.cap!==q){HOST.cap=q;habiller(HOST,HOST.tx[q-1])}tourner(HOST,.5);
+       TETE.image(t,HOST.cap,HOST.u.uLight.value,poseP);
+       MAIN.visible=HOST.cap===1&&t>=T.HOST; // pas avant l'allumage : sans test de profondeur, elle passerait devant les candidats
+       MAIN.scale.copy(HOST.m.scale);MAIN.material.uniforms.uLight.value=HOST.u.uLight.value;MAIN.material.uniforms.uFlash.value=HOST.u.uFlash.value}
       // Grand écran : fond qui s'éclaire avec la salle, logo en fondu dès 14,5 s, plein sur le coup final, rebonds.
       ECRAN.fondMat.color.setScalar(.1+.55*Math.max(sal,hote*.8));
       ECRAN.logoMat.opacity=ECRAN.logoMat.map?on(t,T.LOGO,1.5)*.55+on(t,T.HIT,.08)*.45:0;
@@ -201,14 +208,14 @@ export function monter(S3){
       camera(t);comp.render();
     }
     const taille=()=>{const w=innerWidth,h=innerHeight;comp.setSize(w,h);bloom.setSize(w,h)};
-    return{scene,comp,image,taille,pret,TEX,etat:()=>({cam:cam.position.toArray(),logo:ECRAN.logoMat.opacity,pose:HOST.cap,
+    return{scene,comp,image,taille,pret,TEX,liberer:TETE.liberer,etat:()=>({tete:TETE.etat(),cam:cam.position.toArray(),logo:ECRAN.logoMat.opacity,pose:HOST.cap,
       lum:CAND.map(p=>p.u.uLight.value),cartes:CAND.length})};
   }
 
   function liberer(){
     if(!I)return;removeEventListener('resize',I.taille);
-    I.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m){if(m.map)m.map.dispose();m.dispose()}});
-    I.TEX.forEach(t=>t.dispose());if(I.scene.environment)I.scene.environment.dispose();I.comp.dispose();I=null;
+    I.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();for(const m of[].concat(o.material||[])){if(m.map)m.map.dispose();m.dispose()}});
+    I.TEX.forEach(t=>t.dispose());I.liberer();if(I.scene.environment)I.scene.environment.dispose();I.comp.dispose();I=null;
   }
   S3.intro={
     charger(src){liberer();try{I=construire(src)}catch(e){I=null;return Promise.reject(e)}return I.pret.catch(e=>{liberer();throw e})},

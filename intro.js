@@ -127,7 +127,7 @@
      roulement de 13,06 à 13,8 s, pause de 14 à 15,5 s, relance à 15,56 s, coup final à 16,06 s, puis échos toutes les
      demi-secondes jusqu'à 19,5 s. */
   const ROWS=[1.56,2.05,3.05,4.05,5.06,5.43],HOST_T=9.06,HOST_UP=10.05,HIT=16.06,HOLD=12.1,LOGO_T=14.5;
-  const POSES=[[0,1],[10.05,2],[10.81,4],[11.81,3]]; // pose de l'animateur : 1 menton, 2 bras ouvert, 3 présente, 4 pointe
+  const POSES=[[0,1],[10.05,2],[10.81,4],[11.81,3],[12.55,5]]; // pose de l'animateur : 1 menton, 2 bras ouvert, 3 présente, 4 pointe, 5 comme 3 mais carreau fissuré (story 14.11)
   const ROLL=[13.06,13.31,13.56,13.8];
   // Pulsations : [temps, force] ; chaque coup entendu jusqu'au roulement, puis le coup final et ses échos.
   const PULS=[[2.05,1],[3.05,.62],[4.05,.62],[5.06,.71],[5.43,1],[6.06,.68],[6.44,.28],[7.06,.71],[8.06,.73],[9.06,.94],
@@ -158,7 +158,7 @@
   let S=null; // éléments de la scène (logo : « On the Tiles » si le contenu est en anglais, story 13.9)
   function scene(){
     const q=s=>box.querySelector(s),ppl=CANDS.map((c,i)=>({X:c[0],Z:c[1],h:c[2],n:'cand-'+(i<9?'0':'')+(i+1),lt:ROWS[c[1]-2]}));
-    ppl.push({X:0,Z:HOST_Z,h:1.78,n:'host-1',lt:HOST_T,host:1});
+    ppl.push({X:0,Z:HOST_Z,h:1.78*1470/1400,n:'host-1',lt:HOST_T,host:1});
     const objs=q('.slci-objs'),mk=(tag,cls,s)=>{const e=document.createElement(tag);e.className=cls;if(s){e.src=s;e.alt=''}objs.appendChild(e);return e};
     S={decor:mk('img','slci-o',src('decor.webp')),voile:mk('div','slci-voile'),logo:mk('img','slci-o slci-logo',src(typeof LANGC!=='undefined'&&LANGC==='en'?'logo-en.webp':'logo.webp')),flash:mk('div','slci-flash'),
        cam:q('.slci-cam'),solg:q('.slci-solg'),base:q('.slci-fbase'),lines:q('.slci-lines'),glow:q('.slci-glow'),rim:q('.slci-rim'),pool:q('.slci-pool'),
@@ -169,9 +169,9 @@
       o.ref=mk('img','slci-o',src(o.n+'-ref.webp'));o.ref.style.zIndex=4;
       o.nt=mk('img','slci-o',src(o.n+'-nuit.webp'));o.a=mk('img','slci-o',src(o.n+'.webp'));
       const z=100+2*Math.round((20-o.Z)*10);o.nt.style.zIndex=z;o.a.style.zIndex=z+1; // allumé par-dessus la silhouette
-      if(o.host){ // les 4 poses : mêmes réglages, une seule visible à la fois (fondu de 80 ms aux changements)
+      if(o.host){ // les 5 poses : mêmes réglages, une seule visible à la fois (fondu de 80 ms aux changements)
         o.P=[{a:o.a,nt:o.nt,ref:o.ref}];
-        for(let k=2;k<=4;k++){const r=mk('img','slci-o',src('host-'+k+'-ref.webp')),nt=mk('img','slci-o',src('host-'+k+'-nuit.webp')),a=mk('img','slci-o',src('host-'+k+'.webp'));
+        for(let k=2;k<=5;k++){const r=mk('img','slci-o',src('host-'+k+'-ref.webp')),nt=mk('img','slci-o',src('host-'+k+'-nuit.webp')),a=mk('img','slci-o',src('host-'+k+'.webp'));
           r.style.zIndex=4;nt.style.zIndex=z;a.style.zIndex=z+1;o.P.push({a,nt,ref:r})}
       }
     }
@@ -236,7 +236,7 @@
           q.ref.style.opacity=(w*(.25+.75*lit)*(1-gone)).toFixed(3)};
         if(o.host){ // pose en cours, et fondu de 80 ms depuis la précédente
           let i=0;while(i<POSES.length-1&&t>=POSES[i+1][0])i++;
-          const g=i&&!reduce?cl((t-POSES[i][0])/.08):1,w=[0,0,0,0];w[POSES[i][1]-1]+=g;if(i)w[POSES[i-1][1]-1]+=1-g;
+          const g=i&&!reduce?cl((t-POSES[i][0])/.08):1,w=[0,0,0,0,0];w[POSES[i][1]-1]+=g;if(i)w[POSES[i-1][1]-1]+=1-g;
           o.P.forEach((q,n)=>set(q,w[n]));
         }else set(o,1);
         const sa=P3(o.X,0,o.Z-.32),sb=P3(o.X,0,o.Z+.32),sw2=.95*F/f[2],sh2=Math.max(2,sa[1]-sb[1]);
@@ -304,7 +304,7 @@
     if(s3&&s3.pret&&s3.intro){
       essai3d=true;box.classList.add('slci-3d');
       const lg=typeof LANGC!=='undefined'&&LANGC==='en'?'logo-en.webp':'logo.webp';
-      pret=Promise.all([cssReady,s3.intro.charger({perso:n=>base+'assets/intro3d/'+n+'.webp'+VQ,hote:i=>src('host-'+i+'.webp'),logo:src(lg)})])
+      pret=Promise.all([cssReady,s3.intro.charger({perso:n=>base+'assets/intro3d/'+n+'.webp'+VQ,hote:i=>base+'assets/intro3d/hote-'+i+'.webp'+VQ,main:base+'assets/intro3d/hote-1-main.webp'+VQ,logo:src(lg)})])
         .then(()=>{M3=true},()=>{essai3d=false;box.classList.remove('slci-3d');if(window.SLC3D&&SLC3D.intro)SLC3D.intro.fin();return v1()});
     }else pret=v1();
     pret.then(()=>{
