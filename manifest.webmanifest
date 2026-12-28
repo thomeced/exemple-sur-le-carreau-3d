@@ -1,0 +1,18 @@
+{
+  "id": "./index.html",
+  "name": "Sur le carreau",
+  "short_name": "Sur le carreau",
+  "description": "Duels de catégories entre amis et en famille, sur une grille de territoires.",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {"src": "assets/icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "assets/icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "assets/icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

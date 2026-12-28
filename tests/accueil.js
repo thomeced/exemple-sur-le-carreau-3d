@@ -38,7 +38,7 @@ lancer('accueil',async env=>{
 
   etape('accueil noir en 1920×1080 (story 15.1)');
   const noir=await p.evaluate(()=>{
-    const vus=[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).opacity!=='0'&&!e.closest('.slc-snd-btn,.slc-snd-lock,.sr')&&![...e.children].length&&e.tagName!=='path'&&e.tagName!=='rect'}).map(e=>e.id||e.className||e.tagName);
+    const vus=[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).opacity!=='0'&&!e.closest('.slc-snd-btn,.slc-fs-btn,.slc-snd-lock,.sr')&&![...e.children].length&&e.tagName!=='path'&&e.tagName!=='rect'}).map(e=>e.id||e.className||e.tagName);
     const q=document.getElementById('hnqr').getBoundingClientRect();
     return{vus,fond:getComputedStyle(document.getElementById('hnoir')).backgroundColor,qr:Math.round(q.width),code:document.getElementById('hncode').textContent,
       gris:getComputedStyle(document.getElementById('hncode')).color,more:document.getElementById('hmore').textContent};
