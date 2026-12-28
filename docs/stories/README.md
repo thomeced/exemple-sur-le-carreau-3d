@@ -197,6 +197,7 @@ Cadrage du 18 décembre 2026 avec Ced, d'après la finale de l'émission : deux 
 | Story | Titre | Dépend de | Statut |
 |---|---|---|---|
 | [16.1](16.1-finale.md) | Finale à deux manches gagnantes : bascule après la vague, ordre et manche décisive choisis sur la régie (catégories jamais jouées), ambiance Rubis, score sur la TV | — | En revue |
+| [16.2](16.2-bascule-noir.md) | Bascule en finale « Le noir complet », sans pop-up : sol qui s'éteint, noir, projecteurs rouges, message sur le grand écran du décor, score dans le sol | 16.1 | En revue |
 
 ## E17 Retours des tests de Noël 2026
 Plans `plans/retours-tests-noel-2026.md` et `plans/nouvelles-categories-lot-2.md` du projet claude.ai.
