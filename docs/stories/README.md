@@ -207,6 +207,7 @@ Plans `plans/retours-tests-noel-2026.md` et `plans/nouvelles-categories-lot-2.md
 | [17.2](17.2-categories-texte.md) | Neuf catégories texte : littérature française et anglaise, politiques, champions olympiques, jeux vidéo, fleuves, acteurs français et internationaux, « Qui chante… ? » | — | Faite (PR #28) |
 | [17.3](17.3-musique-cinema-tele.md) | Huit catégories : chansons et lieux, tubes, groupes, comédies musicales, répliques et personnages de films, science-fiction, télé des années 80 | — | Faite (PR #29) |
 | [17.4](17.4-slogans-acolytes.md) | Cinq catégories : slogans, fidèles acolytes, fast-foods et restaurants, livres pour enfants, loisirs en emojis | 17.3 | Faite (PR #30) |
+| [17.5](17.5-mobile-paysage.md) | Écran du jeu sur un téléphone en paysage : plateau, duel, finale et sacre sans défiler, avec et sans 3D | — | En revue |
 
 ## Correctifs
 | Correctif | Titre | Statut |

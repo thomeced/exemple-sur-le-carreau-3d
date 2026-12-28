@@ -54,13 +54,15 @@ function gwrap(t,px,w,max,lines){
 }
 /* Dessin complet du plateau. own(i) donne le propriétaire affiché de la case i (pendant une capture,
    les cases prises gardent l'ancien propriétaire jusqu'au passage de la vague). */
+// Téléphone en paysage (story 17.5, même condition que style.css) : plateau large, jamais la forme haute des écrans étroits.
+const PAYSAGE=matchMedia('(orientation:landscape) and (max-height:500px)');
 function gboardBuild(tg){
   const box=$('gboard'),n=G.size,ny=G.rows||n,{P,H,V}=gshape();
   /* Grille moins profonde que large (4×3) : plateau moins haut qu'en 4×4 (rapport (ny/n)^0,3, cases un peu plus profondes
      pour remplir l'écran 16:9) ; --gr (style.css) règle sa largeur maximale d'après sa hauteur. */
   const prof=Math.pow(ny/n,.3);
   box.style.setProperty('--gr',(.04+.5*prof).toFixed(3));
-  const Wd=Math.max(260,Math.round(box.clientWidth||700)),narrow=Wd<560,Ht=Math.round(Wd*(narrow?.85:.5)*prof);
+  const Wd=Math.max(260,Math.round(box.clientWidth||700)),narrow=Wd<560&&!PAYSAGE.matches,Ht=Math.round(Wd*(narrow?.85:.5)*prof);
   const sx=Wd/n,sy=Ht/ny,pt=gproj(n,ny,Wd,Ht,narrow?.35:.6),f=v=>Math.round(v*10)/10;
   // Un bord : de A à B, deux points de contrôle décalés perpendiculairement (forme en S).
   const edge=(A,B,o)=>{const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1,px=-dy/L,py=dx/L;

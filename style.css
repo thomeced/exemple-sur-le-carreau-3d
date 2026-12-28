@@ -732,3 +732,52 @@ html.slc3d-grid .gfin .gfinc{background:radial-gradient(ellipse at 50% 30%,rgba(
 .rfirst button[aria-pressed=true]{background:#D7263D;color:#fff;outline:3px solid #fff;outline-offset:-3px}
 #gpanel .rfoes button,#gpanel .rfcat select{min-height:48px}
 html.slc3d-grid .fbeams{display:none!important} /* en 3D, les projecteurs de la salle virent au rouge (js/salle3d.js) */
+
+/* ---------- Téléphone en paysage (story 17.5) ----------
+   Écran du jeu sur un écran large et peu haut (téléphone, souvent recopié sur la TV) : tout tient sans défiler. Ne touche
+   ni la TV ni l'ordinateur (plus de 500 px de haut), ni la régie. --hu : hauteur utile (barre du navigateur et encoches
+   déduites). Même condition dans js/plateau.js (PAYSAGE). */
+@media(orientation:landscape) and (max-height:500px){
+  html:not(.slc-arb){--hu:calc(100vh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+    --bord:max(8px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+  html:not(.slc-arb) main{padding-top:8px;padding-bottom:8px}
+  html.slc-badge:not(.slc-arb) #game,html.slc-badge:not(.slc-arb) #grid{padding-top:0}
+  /* Plateau : toute la hauteur ; « Détails » en haut à droite, là où la perspective laisse de la place. */
+  html:not(.slc-arb) #grid{min-height:var(--hu)}
+  html:not(.slc-arb) .gboard{width:min(100%,calc((var(--hu) - 8px)/var(--gr,.54)));margin-top:4px}
+  html:not(.slc-arb) .gdet{top:calc(58px + env(safe-area-inset-top,0px));bottom:auto;right:var(--bord);min-height:44px;padding:0 .9em;border-width:2px;font-size:.85rem}
+  html:not(.slc-arb) .gdet svg{transform:rotate(180deg)}
+  html:not(.slc-arb) .gdet.on svg{transform:none}
+  html:not(.slc-arb) .gdetails{left:var(--bord);right:calc(var(--bord) + 116px);top:auto;bottom:8px;max-height:calc(var(--hu) - 8px);overflow:auto;border-width:2px;border-radius:14px;padding:12px 16px;gap:14px;font-size:.9rem}
+  html:not(.slc-arb) .gdetails button{font-size:.9rem;min-height:44px}
+  /* Duel : bandeau plus bas, le grand écran prend le reste. */
+  html:not(.slc-arb) .dstage{height:var(--hu);min-height:0;gap:8px}
+  html:not(.slc-arb) .dband{width:min(100%,92vw,calc(100vw - 2*var(--bord)));grid-template-rows:26px 46px;gap:5px;margin-bottom:0}
+  html:not(.slc-arb) #game .nm,html:not(.slc-arb) .dtab{line-height:26px}
+  html:not(.slc-arb) .dtab{padding:0 .4em}
+  html:not(.slc-arb) #game .tm{font-size:2.1rem}
+  html:not(.slc-arb) .dans .dtxt{font-size:1rem}
+  html:not(.slc-arb) .dans.good .dtxt,html:not(.slc-arb) .dans.pass .dtxt,html:not(.slc-arb) .dans.end .dtxt{font-size:1.2rem}
+  html:not(.slc-arb) .dscreen{padding:8px}
+  html:not(.slc-arb) .dcdn{font-size:min(8rem,34vh)}
+  html:not(.slc-arb) .dcdw{font-size:1.2rem}
+  html:not(.slc-arb) .dend{gap:6px}
+  html:not(.slc-arb) .dend .dcup{width:min(70px,16vh)}
+  html:not(.slc-arb) #win{font-size:min(2.6rem,11vh)}
+  /* Cartons de la finale et du sacre. */
+  html:not(.slc-arb) .gfinc{min-height:0;padding:12px 24px;gap:6px}
+  html:not(.slc-arb) .gfbig{font-size:min(2.4rem,11vh)}
+  html:not(.slc-arb) .gfmid{font-size:min(1.4rem,6.5vh)}
+  html:not(.slc-arb) .gsacrec{height:min(84vh,420px);padding:8px 4%;gap:2px}
+  html:not(.slc-arb) .gsacrec .gslogo{width:min(19.2vw,38vh)}
+  html:not(.slc-arb) .gsacrec .dcup{width:min(56px,13vh)}
+  html:not(.slc-arb) .gsn{font-size:min(8.9vw,19vh)}
+  html:not(.slc-arb) .gsl{font-size:min(1.6rem,7vh)}
+}
+@media(orientation:landscape) and (max-height:500px) and (max-width:700px){
+  html:not(.slc-arb) .dband{grid-template-columns:minmax(0,1fr) 0 minmax(0,2fr) 0 minmax(0,1fr)}
+}
+/* Barre du navigateur : hauteur visible réelle quand le navigateur la connaît. */
+@supports(height:1dvh){@media(orientation:landscape) and (max-height:500px){
+  html:not(.slc-arb){--hu:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+}}

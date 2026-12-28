@@ -59,7 +59,7 @@ function bandFit1(e,min){
   return e.scrollWidth<=e.clientWidth;
 }
 function bandFit(){
-  const min=Math.max(16,innerWidth*.0146);
+  const min=PAYSAGE.matches?11:Math.max(16,innerWidth*.0146); // téléphone en paysage (story 17.5) : plancher plus bas
   for(const id of ['nm0','nm1','dcat']){
     const e=$(id),long=id==='dcat'&&e.dataset.long?e.dataset.long:'',k=(long||e.textContent)+'|'+innerWidth;if(e.dataset.fit===k)continue;
     if(long&&e.textContent!==long)e.textContent=long;
@@ -71,6 +71,9 @@ function bandFit(){
 function bandRefit(){for(const id of ['nm0','nm1','dcat'])if($(id))$(id).dataset.fit='';if(typeof S!=='undefined'&&S&&!$('game').hidden)bandFit()}
 if(document.fonts){document.fonts.ready.then(bandRefit);if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',bandRefit)}
 addEventListener('resize',bandRefit);
+// Story 17.5 : téléphone tourné ou barre du navigateur repliée pendant le duel : l'élément est redessiné à la nouvelle taille.
+{let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{
+  if(typeof S!=='undefined'&&S&&S.started&&!S.over&&S.cur&&S.type!=='photo'&&!$('game').hidden)paintCard($('card'),S.type,S.disp,null,S.consigne||TYPES[S.type].consigne,S.affichage)},150)})}
 function render(){
   for(let i=0;i<2;i++){
     $('nm'+i).textContent=S.names[i];
