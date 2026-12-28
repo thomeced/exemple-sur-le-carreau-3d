@@ -79,6 +79,7 @@
     // Vise deux lignes au plus pour les titres longs, sans dépasser 52 px.
     q.style.fontSize=Math.max(18,Math.min(52*K,Math.floor(W*.9*2/(L*.58)),Math.floor(W/9)))+'px';
     el.appendChild(q);
+    tenir(el,q,[q]);
   }
   /* Association (story 8.1) : le mot affiché en grand, sans guillemets, et la consigne de la catégorie rappelée
      au-dessus en plus petit (« Donnez le petit de l'animal »). */
@@ -95,6 +96,13 @@
     p.setAttribute('d',f.d);p.setAttribute('fill-rule','evenodd');
     svg.appendChild(p);el.appendChild(svg);
   }
+  /* Story 17.5 (téléphone en paysage) : un texte plus haut que sa carte rapetisse jusqu'à tenir. Ne fait rien s'il tient
+     déjà (TV, ordinateur), ni sur la petite vignette de la régie. */
+  function tenir(el,box,textes){
+    if((el.clientWidth||0)<240)return;
+    const cs=getComputedStyle(el),H=el.clientHeight-parseFloat(cs.paddingTop||0)-parseFloat(cs.paddingBottom||0);
+    for(let n=0;n<20&&H>0&&box.offsetHeight>H;n++)for(const x of textes)x.style.fontSize=Math.max(12,Math.floor(parseFloat(x.style.fontSize)*.92))+'px';
+  }
   function renderAso(el,disp,cons){
     el.textContent='';
     const W=el.clientWidth||320,K=+(el.dataset.big||1),t=String(disp).trim(),box=document.createElement('div');
@@ -106,6 +114,7 @@
     const mots=t.split(/\s+/),L=Math.max(4,...mots.map(w=>[...w].length)),T=[...t].length;
     q.style.fontSize=Math.max(10,Math.min(64*K,Math.floor(W*.9/(L*.62)),Math.floor(W*.9*2/(T*.62)),Math.floor(W/6)))+'px';
     box.appendChild(q);
+    tenir(el,box,[...box.children]);
   }
   /* Raccourci clavier en touches (story 11.4, catégories en `affichage: "touches"`, comme « Raccourcis clavier » du pack
      Pro). Le texte reste celui de la catégorie : « Ctrl (⌘) + Maj + T » (équivalent Mac d'une touche entre parenthèses,
@@ -142,6 +151,7 @@
     const l1=ligne(r.win,'slck-l');l1.style.fontSize=fs+'px';box.appendChild(l1);
     if(r.mac){const l2=ligne(r.mac,'slck-l slck-mac');l2.style.fontSize=Math.max(9,Math.min(Math.round(fs*.62),Math.floor(W*.86/((len(r.mac)+2)*.66))))+'px';
       l2.prepend('(');l2.append(')');box.appendChild(l2)}
+    tenir(el,box,[...box.children]);
     box.setAttribute('aria-label',String(disp));
   }
   // Affiche un mot masqué en tuiles, à une taille qui tient dans la largeur de l'élément.
@@ -164,6 +174,7 @@
     });
     box.setAttribute('aria-label',disp.replace(/_/g,T('trous.trou')).replace(/\s+/g,' '));
     el.appendChild(box);
+    tenir(el,box,[box]);
   }
   // Affiche les indices (une ligne par indice dans « disp », séparées par des retours à la ligne).
   function renderInd(el,disp){
