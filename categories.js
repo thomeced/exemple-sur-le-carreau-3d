@@ -3892,7 +3892,7 @@ const DOM_CAT = {
   aso_petits: "animaux", vrac_animaux: "animaux", pho_animaux: "animaux", pho_insectes: "animaux",
   // Cuisine
   ind_restos: "cuisine",
-  fromages: "cuisine", desserts: "cuisine", vrac_cuisine: "cuisine", pho_fruits: "cuisine", pho_plats: "cuisine",
+  fromages: "cuisine", pho_fromages: "cuisine", desserts: "cuisine", vrac_cuisine: "cuisine", pho_fruits: "cuisine", pho_plats: "cuisine",
   // Arts et lettres
   aso_acolytes: "arts", ind_jeunesse: "arts",
   mythologie: "arts", peintres: "arts", envers_livres: "arts", aso_auteurs: "arts", ind_personnages: "arts",
@@ -3920,6 +3920,7 @@ const THEME_CAT = {
   films: "films", ind_films: "films", envers_films: "films",
   corps: "corps", anatomie: "corps",
   musique: "musique", pho_musique: "musique",
+  fromages: "fromages", pho_fromages: "fromages",
   desserts: "plats", pho_plats: "plats", vrac_cuisine: "plats",
   vrac_sports: "sports", pho_sports: "sports",
   histoire: "histoire", pho_histoire: "histoire",
