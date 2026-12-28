@@ -248,7 +248,7 @@ function gsSend(force){
   const d={phase:gphase(),code:LCODE,info:ginfo(),win:/Windows/.test(navigator.userAgent),perso:persoList(),
     duel:!!(S&&!S.over&&!$('game').hidden),wait:!!(S&&S.oral&&S.link&&!S.started&&!S.counting&&!S.over&&!$('game').hidden),
     grid:gridState(),back:!!(S&&S.pid&&!S.fin&&!S.started&&!S.counting&&!S.over&&!$('game').hidden),again:!!(S&&S.pid&&S.over&&!$('end').hidden&&S.winP!=null&&!S.retourFait),
-    mode:lmode(),pack:PACK, // édition de l'écran (story 11.2) : la régie s'y cale
+    mode:lmode(),temps:TEMPS,pack:PACK, // édition de l'écran (story 11.2) : la régie s'y cale
     langue:LANGC, // langue du contenu (story 13.3) : la régie s'y cale
     son:window.SLC_SND?{on:SLC_SND.enabled(),ok:SLC_SND.unlocked()}:null}; // son bloqué sur l'écran du jeu : la régie le signale (story 2.9)
   const k=JSON.stringify(d);
@@ -292,7 +292,8 @@ function startDuel(o){
   if(S){clearInterval(S.h);clearInterval(S.cd)}
   repliquesStop();
   const bo=o.bonus||[0,0];
-  S={names:o.names,t:[o.T+bo[0],o.T+bo[1]],goldUse:o.goldUse||[],gold:o.gold||'',turn:o.turn===0||o.turn===1?o.turn:Math.random()<.5?0:1,fin:o.fin||null,sc:[0,0],src:o.src,cat:o.cat,type:TYPES[o.type]?o.type:'emoji',consigne:o.consigne||'',affichage:o.affichage||'',disp:'',imgK:null,imgN:0,pid:o.pid||null,pool:null,lvl:1,last:performance.now(),lock:false,over:false,started:false,counting:false,count:0,oral:o.oral,n:0,joues:0};
+  VUS.n++; // nouveau duel, pour l'ordre des éléments déjà vus (story 17.1)
+  S={names:o.names,vk:vuCle(o.src),t:[o.T+bo[0],o.T+bo[1]],goldUse:o.goldUse||[],gold:o.gold||'',turn:o.turn===0||o.turn===1?o.turn:Math.random()<.5?0:1,fin:o.fin||null,sc:[0,0],src:o.src,cat:o.cat,type:TYPES[o.type]?o.type:'emoji',consigne:o.consigne||'',affichage:o.affichage||'',disp:'',imgK:null,imgN:0,pid:o.pid||null,pool:null,lvl:1,last:performance.now(),lock:false,over:false,started:false,counting:false,count:0,oral:o.oral,n:0,joues:0};
   fill();card();render();show('game');$('msg').textContent='';bandCat(o.tab||o.cat,o.court);bandFit(); // la catégorie seule, sans son type (Ced, 28/11)
   $('dgold').textContent=S.gold;
   $('f2').hidden=$('pass').hidden=o.oral;$('wait').hidden=!o.oral;$('wback').hidden=!S.pid||!!S.fin; // finale (story 16.1) : pas de « Changer d'adversaire »
@@ -303,12 +304,14 @@ function startDuel(o){
 }
 // Configuration lue sur le formulaire de départ (le même sur l'écran du jeu et sur la régie).
 function formCfg(){
-  if($('gmode').value==='grid')return{mode:'grid',pack:PACK,langue:LANGC,size:$('gsize').value,names:[...$('gnames').querySelectorAll('.gpl input')].map(x=>x.value.trim()),keys:PICK.slice(),spec:specs(),place:places().slice(0,pneed())};
-  return{mode:'duel',pack:PACK,langue:LANGC,names:[$('n0').value.trim(),$('n1').value.trim()],cat:$('cat').value};
+  if($('gmode').value==='grid')return{mode:'grid',temps:TEMPS,pack:PACK,langue:LANGC,size:$('gsize').value,names:[...$('gnames').querySelectorAll('.gpl input')].map(x=>x.value.trim()),keys:PICK.slice(),spec:specs(),place:places().slice(0,pneed())};
+  return{mode:'duel',temps:TEMPS,pack:PACK,langue:LANGC,names:[$('n0').value.trim(),$('n1').value.trim()],cat:$('cat').value};
 }
 // Vérifie une configuration et lance la partie. Renvoie un message d'erreur, ou '' si tout va bien.
 function applyCfg(c){
   if(!c||typeof c!=='object')return T('cfg.illisible');
+  const temps=c.temps===undefined?DUEL_SEC:c.temps; // ancienne régie en cache : 40 s
+  if(!TEMPS_CHOIX.includes(temps))return T('cfg.illisible');
   // Édition (story 11.2) : la régie doit être sur celle de l'écran (elle s'y cale dès qu'elle reçoit gs.pack).
   if(c.pack!==undefined&&c.pack!==PACK)return T('cfg.edition',{ed:PACKS[PACK]});
   // Langue du contenu (story 13.3) : même règle. Une catégorie d'une autre langue est refusée avec son propre message.
@@ -335,13 +338,15 @@ function applyCfg(c){
     // Places (correctif du 18/12) : catégorie de chaque case, dans l'ordre des joueurs ; ignorée si elle ne reprend pas
     // exactement les catégories et les spécialités (ancienne régie : elles sont alors réparties au hasard, comme avant).
     const place=Array.isArray(c.place)&&c.place.length===nb&&new Set(c.place).size===nb&&c.place.every(k=>keys.includes(k))&&spec.every((k,i)=>!k||c.place[i]===k)?c.place.slice():null;
+    tempsMet(temps);
     avecIntro(()=>startGrid({size,names:nm(c.names,nb),keys,spec,place}));return'';
   }
   if(c.mode==='duel'){
     const d=hasCat(c.cat)&&DATA[c.cat];if(!d)return T('cfg.inconnue');
     if(horsLg([c.cat]).length)return T('cfg.horslangue',{langue:LANGUES[LANGC],cats:d.label});
     if(horsEd([c.cat]).length)return T('cfg.horsedition',{ed:PACKS[PACK],cats:d.label});
-    avecIntro(()=>startDuel({names:nm(c.names,2),src:d.items,cat:d.label,type:d.type,consigne:d.consigne,affichage:d.affichage,T:DUEL_SEC*1000,oral:true}));return'';
+    tempsMet(temps);
+    avecIntro(()=>startDuel({names:nm(c.names,2),src:d.items,cat:d.label,type:d.type,consigne:d.consigne,affichage:d.affichage,T:TEMPS*1000,oral:true}));return'';
   }
   return T('cfg.mode');
 }
@@ -377,6 +382,7 @@ function packChoisir(p){
   try{localStorage.setItem('slc-pack',p)}catch(e){}
   packMet(p);packRender();gsSend(true);return true;
 }
+document.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>tempsMet(+b.dataset.tp));tempsMet();
 if(!isArb)document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>packChoisir(b.dataset.pk)); // premier affichage : js/main.js
 
 /* ---------- Langue (story 13.3, epic E13) ----------

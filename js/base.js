@@ -148,6 +148,37 @@ function show(id){['home','setup','game','grid','end','arb'].forEach(x=>$(x).hid
 
 // Temps de chaque joueur pour un duel (secondes). Le détenteur de la case d'or peut y ajouter GOLD_SEC.
 const DUEL_SEC=40;
+/* Temps par joueur au choix (story 17.1) : TEMPS secondes, réglées dans « Préparez la partie » (régie ou écran) et
+   retenues sur l'appareil (slc-temps). La configuration l'envoie (cfg.temps) ; l'écran l'applique à toute la partie. */
+const TEMPS_CHOIX=[DUEL_SEC,45,50];
+let TEMPS=DUEL_SEC;
+try{const v=+localStorage.getItem('slc-temps');if(TEMPS_CHOIX.includes(v))TEMPS=v}catch(e){}
+function tempsMet(v){
+  if(TEMPS_CHOIX.includes(v)){TEMPS=v;try{localStorage.setItem('slc-temps',String(v))}catch(e){}}
+  document.querySelectorAll('[data-tp]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.tp===TEMPS)));
+}
+// Les répliques de l'animateur parlent de « quarante secondes » : même phrase avec le temps de la partie.
+// [temps, temps avec les 5 s de la case d'or].
+const TEMPS_MOTS={45:{quarante:['quarante-cinq','cinquante'],forty:['forty-five','fifty']},50:{quarante:['cinquante','cinquante-cinq'],forty:['fifty','fifty-five']}};
+function tempsTxt(s,sec){
+  const m=TEMPS_MOTS[sec];if(!m||typeof s!=='string')return s;
+  const mot=(w,or)=>{const r=m[w.toLowerCase()][or?1:0];return w[0]===w[0].toLowerCase()?r:r[0].toUpperCase()+r.slice(1)};
+  return s.replace(/(au lieu de |instead of )(quarante|forty)(?!-)|(quarante|forty)(-cinq|-five)?(?= sec)/gi,(_,av,w,v,or)=>av?av+mot(w):mot(v,or)).replace(/\b40(?= sec)/g,String(sec));
+}
+/* Éléments déjà vus (story 17.1) : par catégorie, le numéro du dernier duel où chaque élément est passé à l'écran.
+   Retenu sur l'écran du jeu (slc-vus), d'une partie et d'une soirée à l'autre. vusTrier() range une réserve pour card(),
+   qui prend le dernier : les jamais vus d'abord, puis les plus anciens, au hasard entre éléments du même duel. */
+const VUS={n:0,c:{}};
+try{const v=JSON.parse(localStorage.getItem('slc-vus'));if(v&&v.n>0&&v.c&&typeof v.c==='object'){VUS.n=v.n;VUS.c=v.c}}catch(e){}
+const vuCle=src=>Object.keys(DATA).find(k=>DATA[k].items===src)||'';
+const vuDe=(k,it)=>k&&own(VUS.c,k)&&VUS.c[k][it[0]]||0;
+const vusTrier=(k,l)=>shuffle(l).sort((a,b)=>vuDe(k,b)-vuDe(k,a));
+function vuMarque(k,it){
+  if(!k||!it||vuDe(k,it)===VUS.n)return;
+  if(!own(VUS.c,k))VUS.c[k]={};
+  VUS.c[k][it[0]]=VUS.n;
+  try{localStorage.setItem('slc-vus',JSON.stringify(VUS))}catch(e){}
+}
 let S,flashT;
 const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',isArb=location.hash.startsWith('#arbitre');
 // Lien du QR code : #arbitre=CODE ouvre la page arbitre et rejoint le duel directement.

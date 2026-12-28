@@ -198,6 +198,13 @@ Cadrage du 18 décembre 2026 avec Ced, d'après la finale de l'émission : deux 
 |---|---|---|---|
 | [16.1](16.1-finale.md) | Finale à deux manches gagnantes : bascule après la vague, ordre et manche décisive choisis sur la régie (catégories jamais jouées), ambiance Rubis, score sur la TV | — | En revue |
 
+## E17 Retours des tests de Noël 2026
+Plans `plans/retours-tests-noel-2026.md` et `plans/nouvelles-categories-lot-2.md` du projet claude.ai.
+
+| Story | Titre | Dépend de | Statut |
+|---|---|---|---|
+| [17.1](17.1-temps-memoire-trous.md) | Temps par joueur au choix (40, 45 ou 50 s), éléments jamais vus d'abord, mots à trous plus faciles | — | En revue |
+
 ## Correctifs
 | Correctif | Titre | Statut |
 |---|---|---|

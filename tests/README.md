@@ -30,6 +30,7 @@ node tests/specialistes.js
 node tests/lancement.js
 node tests/douze.js
 node tests/vingt.js
+node tests/temps-vus.js
 node tests/liaison.js
 node tests/relais.js
 node tests/pack.js
