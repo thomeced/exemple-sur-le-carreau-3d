@@ -1,29 +1,27 @@
-pho_fromages/camembert | Camembert fromage
 pho_fromages/parmesan | Parmigiano Reggiano cheese
 pho_fromages/feta | Feta cheese
 pho_fromages/raclette | Raclette cheese
-pho_fromages/raclette2 | Wikicheese raclette
-pho_fromages/brie | Brie de Meaux
 pho_fromages/comte | Comté fromage Wikicheese
-pho_fromages/gouda | Gouda cheese
+pho_fromages/gouda | Gouda cheese wheel wedge
 pho_fromages/gorgonzola | Gorgonzola cheese
 pho_fromages/munster | Munster fromage
 pho_fromages/cheddar | Cheddar cheese
 pho_fromages/burrata | Burrata
 pho_fromages/ricotta | Ricotta cheese
-pho_fromages/edam | Edam cheese red
-pho_fromages/beaufort | Beaufort fromage
+pho_fromages/edam | Edam cheese
 pho_fromages/crottin | Crottin de Chavignol
 pho_fromages/livarot | Livarot fromage
 pho_fromages/valencay | Valençay fromage
 pho_fromages/langres | Langres fromage
 pho_fromages/neufchatel | Neufchâtel fromage coeur
-pho_fromages/rocamadour | Rocamadour fromage
 pho_fromages/boulette-d-avesnes | Boulette d'Avesnes
 pho_fromages/chaource | Chaource fromage
-pho_fromages/cancoillotte | Cancoillotte
 pho_fromages/caciocavallo | Caciocavallo
 pho_fromages/bleu-d-auvergne | Bleu d'Auvergne fromage
 pho_fromages/cottage-cheese | Cottage cheese
 pho_fromages/tetilla | Queso Tetilla
-pho_fromages/fourme2 | Wikicheese Fourme d'Ambert
+pho_fromages/edam2 | Edammer Käse
+pho_fromages/gouda2 | Goudse kaas
+pho_fromages/gruyere2 | Gruyère fromage Wikicheese
+pho_fromages/camembert2 | Wikicheese camembert
+pho_fromages/babybel | Käse roter Wachs Edamer

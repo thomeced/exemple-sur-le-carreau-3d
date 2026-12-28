@@ -39,7 +39,15 @@ def api(url, **p):
         code = (tete.split() + [b'', b''])[1].decode(errors='replace')
         if r.returncode == 0 and code == '200':
             time.sleep(1)
-            return json.loads(corps)
+            d = json.loads(corps)
+            if 'error' not in d:
+                return d
+            # Erreur rendue avec un code 200, surtout « Search is currently too busy » : réessayer.
+            err = d['error'].get('code', '') + ' : ' + d['error'].get('info', '')[:120]
+            if not re.search('busy|ratelimited|maxlag|timeout', err):
+                break
+            time.sleep(8)
+            continue
         if code == '429':
             err = 'trop de requêtes (429)'
             m = re.search(rb'(?im)^retry-after:\s*(\d+)', tete)
