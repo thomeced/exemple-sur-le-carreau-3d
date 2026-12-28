@@ -41,7 +41,7 @@ Jeu web de salon inspiré de The Floor : duels de catégories sur une grille de 
 - Mode de lancement Funky (intro et sons) ou Sérieux.
 
 ## Contenu
-- Famille FR : 70 catégories ; Pro : 18 ; Famille EN : 53. **Toutes à l'objectif** (`node tests/contenu.js --strict`) : 60 éléments (12 par niveau) pour le texte, 40 (8 par niveau) pour photos et emojis.
+- Famille FR : 75 catégories ; Pro : 18 ; Famille EN : 53. **Toutes à l'objectif** (`node tests/contenu.js --strict`) : 60 éléments (12 par niveau) pour le texte, 40 (8 par niveau) pour photos et emojis.
 - Types : `trous`, `photo`, `emoji`, `indices`, `melange`, `envers`, `assoc` (avec consigne par catégorie), `silhouette`.
 - 11 domaines, tirage équilibré par domaine.
 - Répliques de l'animateur (story 1.6, en revue) : `anim` (par étape), `anim.type` (par type) et `anim.cat` (par catégorie : 3 avant le duel, 1 pour le perdant) de `js/textes.js`, dans les deux langues, ordre mélangé à chaque soirée. **Toute nouvelle catégorie doit avoir les siennes** (`tests/animation.js`). Ton : on chambre gentiment, en famille ; anglais écrit pour un animateur britannique, pas traduit.
@@ -62,7 +62,7 @@ Jeu web de salon inspiré de The Floor : duels de catégories sur une grille de 
 - Limites connues : pas de sauvegarde de partie (un rechargement la perd) ; codes à 4 caractères devinables ; PeerJS, relais TURN et relais MQTT publics sans garantie.
 - **Relais de secours** (story 2.12, `js/relais.js`, en revue) : si la connexion directe se tait 5 s, les messages passent par trois relais MQTT publics (chiffrés, clé tirée du code) ; devrait aussi couvrir 4G + wifi. À tester en vrai : les relais publics n'ont pas pu être joints depuis l'environnement de Claude.
 
-- **Epic E17, retours des tests de Noël** (`plans/retours-tests-noel-2026.md`, `plans/nouvelles-categories-lot-2.md`) : story 17.1 (temps réglable, mémoire des questions, mots à trous plus faciles) faite ; story 17.2 (9 catégories texte, français seulement) faite ; story 17.3 (8 catégories musique, cinéma et télé) en revue ; niveaux à valider en vrai ; restent le mobile en paysage, le joueur enfant, puis les photos dans des stories à part (téléchargement sur le Mac de Ced).
+- **Epic E17, retours des tests de Noël** (`plans/retours-tests-noel-2026.md`, `plans/nouvelles-categories-lot-2.md`) : story 17.1 (temps réglable, mémoire des questions, mots à trous plus faciles) faite ; story 17.2 (9 catégories texte, français seulement) faite ; stories 17.3 (8 catégories musique, cinéma et télé) et 17.4 (slogans, acolytes, restaurants, livres pour enfants, loisirs) en revue ; niveaux à valider en vrai ; restent le mobile en paysage, le joueur enfant, puis les photos dans des stories à part (téléchargement sur le Mac de Ced).
 - **Epic E16, finale** (`plans/epic-16-finale.md`) : story 16.1 faite, en revue. Répliques d'animateur de la finale ajoutées en story 1.6 ; rendu 3D (salle rouge) vérifié seulement par les tests, pas à l'œil.
 
 ## Pistes (non priorisées)
