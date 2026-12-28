@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Recherche et téléchargement des vignettes
         env:
-          MAXCAND: '5'
+          MAXCAND: '6'
         run: |
           mkdir /tmp/chaine
           cp tools/photos-commons/photos-commons.py tools/photos-commons/candidats.txt /tmp/chaine/

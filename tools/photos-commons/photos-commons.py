@@ -275,13 +275,20 @@ def candidats():
         d = os.path.join(HERE, 'candidats', ref.replace('/', '__'))
         os.makedirs(d, exist_ok=True)
         try:
-            r = api(CO, action='query', generator='search', gsrnamespace='6', gsrlimit='24',
-                    gsrsearch=terms + ' filetype:bitmap', prop='imageinfo', iiprop='url|size|mime|extmetadata',
-                    iiurlwidth='400', iiextmetadatafilter='LicenseShortName|Artist')
+            pages, suite = {}, {}
+            for _ in range(8):  # les détails des images arrivent en plusieurs morceaux (« continue »)
+                r = api(CO, action='query', generator='search', gsrnamespace='6', gsrlimit='24',
+                        gsrsearch=terms + ' filetype:bitmap', prop='imageinfo', iiprop='url|size|mime|extmetadata',
+                        iiurlwidth='400', iiextmetadatafilter='LicenseShortName|Artist', **suite)
+                for x in (r.get('query') or {}).get('pages') or []:
+                    pages.setdefault(x.get('title'), {}).update(x)
+                suite = {k: v for k, v in (r.get('continue') or {}).items() if k != 'continue'}
+                if not suite or 'gsroffset' in suite:
+                    break
         except Exception as e:
             print('  [%d/%d] ✗ %s : %s' % (n, len(lines), ref, e))
             continue
-        pages = sorted((r.get('query') or {}).get('pages') or [], key=lambda p: p.get('index', 99))
+        pages = sorted(pages.values(), key=lambda p: p.get('index', 99))
         out = []
         for p in pages:
             ii = (p.get('imageinfo') or [{}])[0]

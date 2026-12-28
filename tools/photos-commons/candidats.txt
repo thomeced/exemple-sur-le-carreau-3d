@@ -1,61 +1,29 @@
-pho_fromages/camembert | Camembert de Normandie fromage
-pho_fromages/emmental | Emmental cheese
-pho_fromages/roquefort | Roquefort cheese
-pho_fromages/mozzarella | Mozzarella di bufala cheese
+pho_fromages/camembert | Camembert fromage
 pho_fromages/parmesan | Parmigiano Reggiano cheese
 pho_fromages/feta | Feta cheese
 pho_fromages/raclette | Raclette cheese
-pho_fromages/brie | Brie de Meaux cheese
-pho_fromages/comte | Comté fromage
-pho_fromages/mimolette | Mimolette cheese
-pho_fromages/gouda | Gouda cheese wheel
-pho_fromages/buche-de-chevre | Bûche de chèvre fromage
-pho_fromages/reblochon | Reblochon fromage
+pho_fromages/raclette2 | Wikicheese raclette
+pho_fromages/brie | Brie de Meaux
+pho_fromages/comte | Comté fromage Wikicheese
+pho_fromages/gouda | Gouda cheese
 pho_fromages/gorgonzola | Gorgonzola cheese
 pho_fromages/munster | Munster fromage
 pho_fromages/cheddar | Cheddar cheese
-pho_fromages/mont-d-or | Vacherin Mont d'Or fromage
-pho_fromages/morbier | Morbier cheese
-pho_fromages/burrata | Burrata cheese
-pho_fromages/halloumi | Halloumi cheese
-pho_fromages/maroilles | Maroilles fromage
-pho_fromages/saint-nectaire | Saint-Nectaire fromage
-pho_fromages/tomme-de-savoie | Tomme de Savoie fromage
+pho_fromages/burrata | Burrata
 pho_fromages/ricotta | Ricotta cheese
-pho_fromages/mascarpone | Mascarpone cheese
-pho_fromages/edam | Edam cheese
+pho_fromages/edam | Edam cheese red
 pho_fromages/beaufort | Beaufort fromage
 pho_fromages/crottin | Crottin de Chavignol
-pho_fromages/epoisses | Époisses fromage
 pho_fromages/livarot | Livarot fromage
 pho_fromages/valencay | Valençay fromage
 pho_fromages/langres | Langres fromage
 pho_fromages/neufchatel | Neufchâtel fromage coeur
-pho_fromages/tete-de-moine | Tête de Moine cheese
-pho_fromages/stilton | Stilton cheese
-pho_fromages/ossau-iraty | Ossau-Iraty fromage
-pho_fromages/sainte-maure | Sainte-Maure de Touraine fromage
-pho_fromages/selles-sur-cher | Selles-sur-Cher fromage
 pho_fromages/rocamadour | Rocamadour fromage
-pho_fromages/brillat-savarin | Brillat-Savarin fromage
-pho_fromages/manchego | Queso manchego
-pho_fromages/provolone | Provolone cheese
-pho_fromages/pont-l-eveque | Pont-l'Évêque fromage
 pho_fromages/boulette-d-avesnes | Boulette d'Avesnes
 pho_fromages/chaource | Chaource fromage
 pho_fromages/cancoillotte | Cancoillotte
-pho_fromages/saint-marcellin | Saint-Marcellin fromage
-pho_fromages/pouligny | Pouligny-Saint-Pierre fromage
-pho_fromages/gaperon | Gaperon fromage
-pho_fromages/brunost | Brunost
-pho_fromages/caciocavallo | Caciocavallo cheese
+pho_fromages/caciocavallo | Caciocavallo
 pho_fromages/bleu-d-auvergne | Bleu d'Auvergne fromage
-pho_fromages/fourme-d-ambert | Fourme d'Ambert fromage
-pho_fromages/cantal | Cantal fromage
-pho_fromages/gruyere | Gruyère cheese
-pho_fromages/oscypek | Oscypek
 pho_fromages/cottage-cheese | Cottage cheese
 pho_fromages/tetilla | Queso Tetilla
-pho_fromages/string-cheese | String cheese
-pho_fromages/banon | Banon fromage
-pho_fromages/pecorino | Pecorino romano cheese
+pho_fromages/fourme2 | Wikicheese Fourme d'Ambert
