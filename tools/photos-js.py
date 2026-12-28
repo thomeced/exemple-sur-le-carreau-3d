@@ -12,8 +12,8 @@ Sortie, à la racine du dépôt :
     dont la clé commence par « pro_ » : édition Pro, story 11.5, jamais mélangées à la Famille) et PHOTO_CREDITS
     (auteur, licence, lien de chaque photo), lu par le jeu et par credits.html ; CATEGORIES_PHOTOS_EN_PROPRES (clés « en_ » :
     catégories anglaises à images propres, UK road signs, story 13.6).
-Le manifeste doit contenir toutes les catégories photo (photos.js est réécrit en entier à partir de lui).
-Les photos des catégories absentes du manifeste sont laissées telles quelles ; celles qui ne sont plus
+Les catégories absentes du manifeste sont reprises telles quelles de l'ancien photos.js (réponses, crédits et photos) :
+un manifeste qui ne contient que la nouvelle catégorie suffit ; celles qui ne sont plus
 retenues dans une catégorie traitée sont supprimées.
 Chaque photo est réduite à 640 px (JPEG qualité 70, PNG optimisé pour les drapeaux et les panneaux), avec Pillow ;
 une image à fond transparent est posée sur un fond blanc (aplatir). Une photo
@@ -42,6 +42,27 @@ def anciennes_sources():
         if m:
             src[json.loads(m.group(1))] = json.loads(m.group(2)).get('s', '')
     return src
+
+
+def anciennes_categories():
+    """Catégories et crédits du photos.js actuel : ({clé: {label, type, items}}, {chemin: crédit})."""
+    path = os.path.join(ROOT, 'photos.js')
+    cats, credits, cur = {}, {}, None
+    for line in open(path, encoding='utf-8') if os.path.exists(path) else []:
+        m = re.match(r'^  (\w+): \{$', line)
+        if m:
+            cur = cats[m.group(1)] = {'label': '', 'type': 'photo', 'items': []}
+            continue
+        m = re.match(r'^    label: (".*"), type: "photo",$', line)
+        if m and cur:
+            cur['label'] = json.loads(m.group(1))
+        m = re.match(r'^      (\["assets/photos/.*\]),$', line)
+        if m and cur:
+            cur['items'].append(json.loads(m.group(1)))
+        m = re.match(r'^  ("assets/photos/[^"]+"): (\{.*\}),$', line)
+        if m:
+            credits[json.loads(m.group(1))] = json.loads(m.group(2))
+    return cats, credits
 
 
 def aplatir(im):
@@ -82,7 +103,12 @@ def main():
             if line and not line.startswith('#'):
                 out_ex.add(line.split()[0])
     old = anciennes_sources()
-    cats, credits, kept, skipped, written = {}, {}, 0, [], 0
+    kept, skipped, written = 0, [], 0
+    cats, credits = anciennes_categories()
+    for key in man:
+        if key in cats:
+            cats[key]['items'] = []
+        credits = {k: v for k, v in credits.items() if not k.startswith('assets/photos/%s/' % key)}
     for key, cat in man.items():
         items = []
         dest_dir = os.path.join(ROOT, 'assets', 'photos', key)
@@ -111,6 +137,8 @@ def main():
                 os.remove(os.path.join(dest_dir, f))
         if len(items) >= MIN:
             cats[key] = {'label': cat['label'], 'type': 'photo', 'items': items}
+        else:
+            cats.pop(key, None)
     js = ['/* Catégories en photos de « Sur le carreau » : photos de Wikimedia Commons, sous licence libre.',
           ' * FICHIER GÉNÉRÉ par tools/photos-js.py (à partir du manifeste de photos-commons.py) : ne pas modifier',
           ' * à la main, corriger la liste et relancer les deux scripts.',
@@ -144,7 +172,7 @@ def main():
     js.append('};')
     open(os.path.join(ROOT, 'photos.js'), 'w', encoding='utf-8').write('\n'.join(js) + '\n')
     print('%d photos dans %d catégories (%d écrites, les autres inchangées) ; écartées : %d'
-          % (kept, len(cats), written, len(skipped)))
+          % (kept, len(man), written, len(skipped)))
     for s in skipped:
         print('  -', s)
 
