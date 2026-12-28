@@ -54,7 +54,8 @@ lancer('contenu',async env=>{
   const qte=await jeu.evaluate(()=>Object.keys(DATA).filter(k=>!DATA[k].perso).map(k=>{
     // Exception (story 8.2) : « Le petit de l'animal » vise 40 (8 par niveau), faute de noms de petits attestés en assez grand nombre.
     // Pack Pro (story 11.3) : visio, raccourcis et extensions visent aussi 40 (plan E11 : 60 aurait forcé des éléments artificiels).
-    const d=DATA[k],img=d.type==='photo'||d.type==='emoji'||['aso_petits','pro_visio','pro_raccourcis','pro_extensions'].includes(k),obj=img?40:60,parNiv=img?8:12;
+    // Story 17.4 : les chaînes de restaurants aussi (40), faute de chaînes assez connues en France.
+    const d=DATA[k],img=d.type==='photo'||d.type==='emoji'||['aso_petits','pro_visio','pro_raccourcis','pro_extensions','ind_restos'].includes(k),obj=img?40:60,parNiv=img?8:12;
     const niv=LVLS.map(l=>d.items.filter(it=>it[2]===l).length);
     return {k,label:(d.pack==='pro'?'[Pro] ':'')+(d.langue==='en'?'[EN] ':'')+d.label,type:d.type,n:d.items.length,niv,obj,parNiv,ok:d.items.length>=obj&&niv.every(x=>x>=parNiv)};
   }));
