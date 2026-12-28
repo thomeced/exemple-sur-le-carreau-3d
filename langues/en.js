@@ -1392,6 +1392,7 @@ const THEME_CAT_EN={
   en_films:'films',en_ind_films:'films',en_envers_films:'films',
   en_corps:'corps',en_anatomie:'corps',
   en_musique:'musique',en_pho_musique:'musique',
+  en_fromages:'fromages',en_pho_fromages:'fromages',
   en_desserts:'plats',en_pho_plats:'plats',en_vrac_cuisine:'plats',
   en_vrac_sports:'sports',en_pho_sports:'sports',
   en_histoire:'histoire',en_pho_histoire:'histoire',

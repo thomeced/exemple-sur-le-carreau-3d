@@ -1,0 +1,47 @@
+# Photos de Wikimedia Commons sans passer par un Mac (story 17.8). Deux commandes, lues dans tools/photos-commons/ :
+#   candidats.txt      « catégorie/élément | mots-clés » : cherche des photos libres et en garde les vignettes ;
+#   a-telecharger.txt  une clé de catégorie de liste.txt par ligne : télécharge ses photos définitives et leur manifeste.
+# Part quand l'un des deux change sur une branche « story/… », ou à la main (onglet Actions, « Run workflow »).
+# Le résultat va sur la branche jetable « travail/photos », jamais fusionnée : on y lit les photos, puis on lance
+# tools/photos-js.py. Retirer les deux fichiers de commande avant la PR.
+name: Photos Commons
+on:
+  push:
+    branches: ['story/**']
+    paths: ['tools/photos-commons/candidats.txt', 'tools/photos-commons/a-telecharger.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: photos-commons
+  cancel-in-progress: true
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recherche ou téléchargement
+        env:
+          MAXCAND: '6'
+        run: |
+          python3 -m pip install -q --break-system-packages pillow
+          mkdir -p /tmp/chaine && cd tools/photos-commons
+          cp photos-commons.py liste.txt /tmp/chaine/
+          if [ -f candidats.txt ]; then
+            cp candidats.txt /tmp/chaine/
+            timeout 40m python3 -u /tmp/chaine/photos-commons.py --candidats aucune || true
+          fi
+          if [ -f a-telecharger.txt ]; then
+            timeout 40m python3 -u /tmp/chaine/photos-commons.py $(grep -oE '^[a-z0-9_]+' a-telecharger.txt) || true
+          fi
+      - name: Dépôt sur la branche jetable
+        run: |
+          mkdir /tmp/sortie && cd /tmp/sortie
+          for f in candidats candidats.json photos manifest.json; do [ -e "/tmp/chaine/$f" ] && cp -r "/tmp/chaine/$f" . ; done
+          [ -n "$(ls -A)" ] || { echo 'Rien à déposer.'; exit 0; }
+          git init -q -b travail/photos
+          git config user.name thomeced
+          git config user.email thomeced@users.noreply.github.com
+          git add -A && git commit -q -m 'Photos de Commons (branche jetable)'
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" travail/photos

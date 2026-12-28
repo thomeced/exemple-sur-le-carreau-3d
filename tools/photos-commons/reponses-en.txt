@@ -639,3 +639,45 @@ hotte.jpg ; 5 ; cooker hood|extractor hood|extractor fan|range hood
 magnetophone-a-cassettes.jpg ; 5 ; cassette player|cassette recorder|tape recorder
 microprocesseur.png ; 5 ; microprocessor|processor|CPU
 routeur.jpg ; 5 ; router
+
+## en_pho_fromages | Cheeses in photos | pho_fromages | cuisine
+camembert.jpg ; 1 ; Camembert
+emmental.jpg ; 1 ; Emmental|Swiss cheese|Emmenthal
+mozzarella.jpg ; 1 ; mozzarella
+parmesan.jpg ; 1 ; Parmesan|Parmigiano Reggiano
+feta.jpg ; 1 ; feta
+brie.jpg ; 1 ; Brie|Brie de Meaux
+cheddar.jpg ; 1 ; Cheddar
+stilton.jpg ; 1 ; Stilton|Blue Stilton
+roquefort.jpg ; 2 ; Roquefort
+buche-de-chevre.jpg ; 2 ; goat’s cheese log|goat’s cheese|goat cheese|chèvre
+gouda.jpg ; 2 ; Gouda
+burrata.jpg ; 2 ; burrata
+edam.jpg ; 2 ; Edam
+gorgonzola.jpg ; 2 ; Gorgonzola
+halloumi.jpg ; 2 ; halloumi
+manchego.jpg ; 2 ; Manchego
+raclette.jpg ; 3 ; raclette
+mimolette.jpg ; 3 ; Mimolette
+reblochon.jpg ; 3 ; Reblochon
+comte.jpg ; 3 ; Comté
+morbier.jpg ; 3 ; Morbier
+tete-de-moine.jpg ; 3 ; Tête de Moine
+pont-l-eveque.jpg ; 3 ; Pont-l’Évêque
+epoisses.jpg ; 3 ; Époisses
+mont-d-or.jpg ; 4 ; Vacherin Mont d’Or|Mont d’Or|Vacherin
+munster.jpg ; 4 ; Munster
+maroilles.jpg ; 4 ; Maroilles
+saint-nectaire.jpg ; 4 ; Saint-Nectaire
+crottin-de-chavignol.jpg ; 4 ; Crottin de Chavignol|crottin
+neufchatel.jpg ; 4 ; Neufchâtel
+livarot.jpg ; 4 ; Livarot
+sainte-maure.jpg ; 4 ; Sainte-Maure|Sainte-Maure de Touraine
+cancoillotte.jpg ; 5 ; Cancoillotte
+valencay.jpg ; 5 ; Valençay
+pouligny-saint-pierre.jpg ; 5 ; Pouligny-Saint-Pierre|Pouligny
+selles-sur-cher.jpg ; 5 ; Selles-sur-Cher
+langres.jpg ; 5 ; Langres
+boulette-d-avesnes.jpg ; 5 ; Boulette d’Avesnes
+gaperon.jpg ; 5 ; Gaperon
+caciocavallo.jpg ; 5 ; Caciocavallo

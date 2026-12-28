@@ -23,20 +23,74 @@ CO = 'https://commons.wikimedia.org/w/api.php'
 OK_LIC = re.compile(r'^\s*(public domain|domaine public|pd\b|pd-|cc0|cc[ -]by(-sa)?[ -]\d|attribution$|attribution only'
                     r'|no restrictions|copyrighted free use|ogl\b|open government licen[cs]e)', re.I)
 MAXPX = 720       # plus grand côté des images gardées
+MAXCAND = int(os.environ.get('MAXCAND', 8))  # propositions par élément (--candidats)
 MINPX = 400       # en dessous, image refusée (trop petite)
 
 
 def api(url, **p):
+    """Appel à l'API de Wikimedia. Si elle répond « trop de requêtes » (429, fréquent depuis un serveur partagé comme
+    l'environnement de Claude), on attend le délai qu'elle demande (en-tête Retry-After) avant de réessayer."""
     p.update(format='json', formatversion='2')
-    err = ''
-    for i in range(4):
-        r = subprocess.run(['curl', '-sS', '-f', '-m', '40', '-A', UA, url + '?' + urllib.parse.urlencode(p)],
-                           capture_output=True)
-        if r.returncode == 0:
-            return json.loads(r.stdout)
-        err = r.stderr.decode(errors='replace').strip()
-        time.sleep(2 + 4 * i)
+    err, pannes = '', 0
+    for _ in range(25):
+        r = subprocess.run(['curl', '-sS', '-i', '--suppress-connect-headers', '-m', '40', '-A', UA,
+                            url + '?' + urllib.parse.urlencode(p)], capture_output=True)
+        tete, _, corps = r.stdout.partition(b'\r\n\r\n')
+        code = (tete.split() + [b'', b''])[1].decode(errors='replace')
+        if r.returncode == 0 and code == '200':
+            time.sleep(1)
+            d = json.loads(corps)
+            if 'error' not in d:
+                return d
+            # Erreur rendue avec un code 200, surtout « Search is currently too busy » : réessayer.
+            err = d['error'].get('code', '') + ' : ' + d['error'].get('info', '')[:120]
+            if not re.search('busy|ratelimited|maxlag|timeout', err):
+                break
+            time.sleep(8)
+            continue
+        if code == '429':
+            err = 'trop de requêtes (429)'
+            m = re.search(rb'(?im)^retry-after:\s*(\d+)', tete)
+            time.sleep(min(int(m.group(1)) if m else 10, 120) + 2)
+            continue
+        err = r.stderr.decode(errors='replace').strip() or 'HTTP ' + code
+        time.sleep(2 + 4 * pannes)
+        pannes += 1
+        if pannes == 4:
+            break
     raise RuntimeError('réseau : ' + err[:200])
+
+
+def telecharger(url, dst):
+    """Télécharge une image, en attendant le délai demandé en cas de 429. Les vignettes de thumb.wikimedia.org sont
+    prises sur upload.wikimedia.org, qui sert les mêmes fichiers (un seul domaine à autoriser). Rend '' ou l'erreur."""
+    url = url.replace('https://thumb.wikimedia.org/', 'https://upload.wikimedia.org/')
+    err, pannes = '', 0
+    for _ in range(25):
+        r = subprocess.run(['curl', '-sS', '-L', '-m', '90', '--suppress-connect-headers', '-A', UA, '-D', dst + '.tete',
+                            '-o', dst, url], capture_output=True)
+        tete = b''
+        if os.path.exists(dst + '.tete'):
+            tete = open(dst + '.tete', 'rb').read()
+            os.remove(dst + '.tete')
+        codes = re.findall(rb'(?m)^HTTP/\S+ (\d+)', tete)
+        code = codes[-1].decode() if codes else ''
+        if r.returncode == 0 and code == '200':
+            time.sleep(1)
+            return ''
+        if os.path.exists(dst):
+            os.remove(dst)
+        if code == '429':
+            err = 'trop de requêtes (429)'
+            m = re.findall(rb'(?im)^retry-after:\s*(\d+)', tete)
+            time.sleep(min(int(m[-1]) if m else 10, 120) + 2)
+            continue
+        err = r.stderr.decode(errors='replace').strip() or 'HTTP ' + code
+        time.sleep(2 + 4 * pannes)
+        pannes += 1
+        if pannes == 4:
+            break
+    return err
 
 
 def slug(s):
@@ -207,9 +261,9 @@ def fetch(cat, it):
     url = ii.get('thumburl') or ii.get('url')
     os.makedirs(os.path.join(OUT, cat['key']), exist_ok=True)
     tmp = os.path.join(OUT, cat['key'], '.tmp-' + it['slug'])
-    r = subprocess.run(['curl', '-sS', '-f', '-L', '-m', '90', '--retry', '3', '-A', UA, '-o', tmp, url], capture_output=True)
-    if r.returncode != 0:
-        return dict(meta, status='erreur', err='téléchargement : ' + r.stderr.decode(errors='replace')[:150])
+    err = telecharger(url, tmp)
+    if err:
+        return dict(meta, status='erreur', err='téléchargement : ' + err[:150])
     rel = '%s/%s.%s' % (cat['key'], it['slug'], 'png' if png else 'jpg')
     resize(tmp, os.path.join(OUT, rel), png)
     os.remove(tmp)
@@ -229,13 +283,20 @@ def candidats():
         d = os.path.join(HERE, 'candidats', ref.replace('/', '__'))
         os.makedirs(d, exist_ok=True)
         try:
-            r = api(CO, action='query', generator='search', gsrnamespace='6', gsrlimit='24',
-                    gsrsearch=terms + ' filetype:bitmap', prop='imageinfo', iiprop='url|size|mime|extmetadata',
-                    iiurlwidth='400', iiextmetadatafilter='LicenseShortName|Artist')
+            pages, suite = {}, {}
+            for _ in range(8):  # les détails des images arrivent en plusieurs morceaux (« continue »)
+                r = api(CO, action='query', generator='search', gsrnamespace='6', gsrlimit='24',
+                        gsrsearch=terms + ' filetype:bitmap', prop='imageinfo', iiprop='url|size|mime|extmetadata',
+                        iiurlwidth='400', iiextmetadatafilter='LicenseShortName|Artist', **suite)
+                for x in (r.get('query') or {}).get('pages') or []:
+                    pages.setdefault(x.get('title'), {}).update(x)
+                suite = {k: v for k, v in (r.get('continue') or {}).items() if k != 'continue'}
+                if not suite or 'gsroffset' in suite:
+                    break
         except Exception as e:
             print('  [%d/%d] ✗ %s : %s' % (n, len(lines), ref, e))
             continue
-        pages = sorted((r.get('query') or {}).get('pages') or [], key=lambda p: p.get('index', 99))
+        pages = sorted(pages.values(), key=lambda p: p.get('index', 99))
         out = []
         for p in pages:
             ii = (p.get('imageinfo') or [{}])[0]
@@ -243,9 +304,9 @@ def candidats():
                 continue
             k = len(out) + 1
             f = os.path.join(d, '%d.jpg' % k)
-            if subprocess.run(['curl', '-sS', '-f', '-L', '-m', '60', '-A', UA, '-o', f, ii['thumburl']]).returncode == 0:
+            if not telecharger(ii['thumburl'], f):
                 out.append({'n': k, 'fichier': p['title'][5:], 'licence': lic(ii)})
-            if len(out) == 8:
+            if len(out) == MAXCAND:
                 break
             time.sleep(0.2)
         res[ref] = out

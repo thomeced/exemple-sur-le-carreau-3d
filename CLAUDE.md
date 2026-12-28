@@ -16,7 +16,7 @@ Jeu web de salon inspiré de The Floor : duels de catégories sur une grille de 
 - **Tests** (`tests/`, Node + Playwright de l'environnement, mode d'emploi dans `tests/README.md`) : avant la story, seulement les suites concernées ; après, toute la suite. N'afficher que les échecs.
 - **Contenu** : rédigé directement dans le format final (fichier de catégories), relu par Ced sur le diff de la PR. Pas de brouillon Markdown recopié ensuite.
 - Pas de code copié dans le projet claude.ai. Pour un aperçu : page autonome reconstruite depuis le dépôt, publiée en artefact.
-- Réseau de Claude : Wikimedia bloqué, donc les scripts de téléchargement de photos se lancent dans le Terminal du Mac de Ced (`~/Documents/The Floor Hess`).
+- **Photos Commons sans Mac** (story 17.8) : la tâche GitHub `.github/workflows/photos-commons.yml` cherche et télécharge les photos sur la branche jetable `travail/photos` ; mode d'emploi dans `docs/stories/17.8-photos-fromages.md`. Wikimedia bride l'environnement de Claude.
 
 ## Carte des fichiers
 - `index.html` + `style.css` : écran du jeu (accueil au QR code, plateau, duels) et régie (`#arbitre`).
@@ -43,7 +43,7 @@ Jeu web de salon inspiré de The Floor : duels de catégories sur une grille de 
 - Mode de lancement Funky (intro et sons) ou Sérieux.
 
 ## Contenu
-- Famille FR : 75 catégories ; Pro : 18 ; Famille EN : 74. **Toutes à l'objectif** (`node tests/contenu.js --strict`) : 60 éléments (12 par niveau) pour le texte, 40 (8 par niveau) pour photos et emojis.
+- Famille FR : 76 catégories ; Pro : 18 ; Famille EN : 75. **Toutes à l'objectif** (`node tests/contenu.js --strict`) : 60 éléments (12 par niveau) pour le texte, 40 (8 par niveau) pour photos et emojis.
 - Types : `trous`, `photo`, `emoji`, `indices`, `melange`, `envers`, `assoc` (avec consigne par catégorie), `silhouette`.
 - 11 domaines, tirage équilibré par domaine.
 - Répliques de l'animateur (story 1.6, en revue) : `anim` (par étape), `anim.type` (par type) et `anim.cat` (par catégorie : 3 avant le duel, 1 pour le perdant) de `js/textes.js`, dans les deux langues, ordre mélangé à chaque soirée. **Toute nouvelle catégorie doit avoir les siennes** (`tests/animation.js`). Ton : on chambre gentiment, en famille ; anglais écrit pour un animateur britannique, pas traduit.
@@ -64,7 +64,7 @@ Jeu web de salon inspiré de The Floor : duels de catégories sur une grille de 
 - Limites connues : pas de sauvegarde de partie (un rechargement la perd) ; codes à 4 caractères devinables ; PeerJS, relais TURN et relais MQTT publics sans garantie.
 - **Relais de secours** (story 2.12, `js/relais.js`, en revue) : si la connexion directe se tait 5 s, les messages passent par trois relais MQTT publics (chiffrés, clé tirée du code) ; devrait aussi couvrir 4G + wifi. À tester en vrai : les relais publics n'ont pas pu être joints depuis l'environnement de Claude.
 
-- **Epic E17, retours des tests de Noël** (`plans/retours-tests-noel-2026.md`, `plans/nouvelles-categories-lot-2.md`) : story 17.1 (temps réglable, mémoire des questions, mots à trous plus faciles) faite ; story 17.2 (9 catégories texte, français seulement) faite ; stories 17.3 (8 catégories musique, cinéma et télé) et 17.4 (slogans, acolytes, restaurants, livres pour enfants, loisirs) faites ; niveaux à valider en vrai ; story 17.5 (téléphone en paysage) faite ; story 17.6 (plein écran, application, anti-veille) en revue, à tester sur de vrais téléphones ; story 17.7 (21 de ces catégories en anglais, réécrites pour un public britannique) en revue ; restent le joueur enfant, puis les photos dans des stories à part (téléchargement sur le Mac de Ced).
+- **Epic E17, retours des tests de Noël** (`plans/retours-tests-noel-2026.md`, `plans/nouvelles-categories-lot-2.md`) : story 17.1 (temps réglable, mémoire des questions, mots à trous plus faciles) faite ; story 17.2 (9 catégories texte, français seulement) faite ; stories 17.3 (8 catégories musique, cinéma et télé) et 17.4 (slogans, acolytes, restaurants, livres pour enfants, loisirs) faites ; niveaux à valider en vrai ; story 17.5 (téléphone en paysage) faite ; story 17.6 (plein écran, application, anti-veille) en revue, à tester sur de vrais téléphones ; story 17.7 (21 de ces catégories en anglais, réécrites pour un public britannique) en revue ; restent le joueur enfant, puis les photos dans des stories à part : fromages (story 17.8, FR et EN) en revue ; à faire : races de chiens, phénomènes météo, épices et condiments, matériel médical, tiroir à bazar.
 - **Epic E16, finale** (`plans/epic-16-finale.md`) : story 16.1 faite, en revue ; story 16.2 (bascule « Le noir complet », sans pop-up) en revue, sons provisoires à choisir à l'écoute (Earshot). Répliques d'animateur de la finale ajoutées en story 1.6 ; rendu 3D vérifié sur captures ; fluidité à voir sur l'ordinateur de Ced.
 
 ## Pistes (non priorisées)

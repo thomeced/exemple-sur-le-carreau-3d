@@ -412,6 +412,47 @@
 5|canelé
 5|kouglof|kougelhopf > Kouglof
 5|baklava
+## pho_fromages | Fromages en photo | P18
+1|camembert > File:Camembert de Normandie (AOP) 14.jpg
+1|emmental > File:Emmental (fromage) 01.jpg
+1|roquefort > File:Wikicheese - Roquefort - 20150417 - 003.jpg
+1|mozzarella > File:Mozzarella di bufala3.jpg
+1|parmesan|parmigiano reggiano > File:Parmigiano Reggiano cheese.jpg
+1|feta > File:Feta Greece 2.jpg
+1|brie|brie de Meaux > File:Brie 01.jpg
+1|bûche de chèvre|chèvre|bûche du Poitou > File:Buche du Poitou cut.jpg
+2|raclette > File:2015-01-06 Wiki Loves Cheese Racletteessen bei WMAT 7651.jpg
+2|mimolette > File:Mimolette vieille etuvee.jpg
+2|gouda > File:Chesses gouda affinage.JPG
+2|reblochon > File:Reblochon 11.jpg
+2|cheddar > File:Somerset-Cheddar.jpg
+2|burrata > File:Burrata2.jpg
+2|édam > File:SmallEdamCheese.jpg
+2|mont-d’or|vacherin|vacherin mont-d’or > File:Vacherin Mont d'OR5.JPG
+3|comté > File:Wikicheese - Comté jeune - 20151024 - 009.jpg
+3|morbier > File:Morbier (fromage) 01.jpg
+3|gorgonzola > File:Gorgonzola and a pear.jpg
+3|munster|munster-géromé > File:15-01 Val de Weiss Petite Munster Géromé Lokal K 01.jpg
+3|halloumi > File:Grilled Halloumi.jpg
+3|maroilles > File:Maroilles (cheese).jpg
+3|saint-nectaire > File:Saint-Nectaire.jpg
+3|crottin de Chavignol|crottin > File:Crottin de Chavignol.jpg
+4|neufchâtel|cœur de Neufchâtel > File:Cœur de Neufchâtel frais 06.jpg
+4|tête de moine > File:Tête de Moine.jpg
+4|stilton > File:Blue Stilton 01.jpg
+4|pont-l’évêque > File:Petit pont-l'évêque.jpg
+4|époisses > File:Époisses Gaugry 03.jpg
+4|livarot > File:Livarot (fromage) 02.jpg
+4|sainte-maure|sainte-maure de Touraine > File:Sainte-maure-de-touraine cut.jpg
+4|cancoillotte > File:Cancoillotte.jpg
+5|valençay > File:AOP Valençay fromage - coupé.jpg
+5|pouligny-saint-pierre|pouligny > File:Pouligny-saint-pierre (fromage) 08.jpg
+5|selles-sur-cher > File:Selles-sur-cher 2.jpg
+5|langres > File:Langres fromage AOP coupe.jpg
+5|boulette d’Avesnes > File:Boulette d'Avesnes 02.jpg
+5|manchego > File:Manchego.jpg
+5|gaperon > File:Wikicheese Clermont-Ferrand - Gaperon 20220825-02.jpg
+5|caciocavallo > File:Caciocavallo 1.jpg
 ## pho_monuments | Lieux et monuments | P18
 1|tour Eiffel > Tour Eiffel
 1|pyramides de Gizeh|pyramides > Pyramides de Gizeh
