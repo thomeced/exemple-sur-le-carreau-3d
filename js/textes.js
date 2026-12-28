@@ -133,7 +133,6 @@ const TXT={fr:{
 "retour.grille":"Retour à la grille",
 // Finale (story 16.1, js/finale.js) : carton de la TV, choix de la régie et du panneau « Détails »
 "fin.titre":"Finale",
-"fin.deux":"Deux manches gagnantes",
 "fin.manche":"Manche {n}",
 "fin.decisive":"Manche décisive",
 "fin.bascule":"La finale se prépare…",
@@ -968,7 +967,6 @@ en:{
 "regie.connecter":"Connect the control",
 "retour.grille":"Back to the grid",
 "fin.titre":"Final",
-"fin.deux":"Best of three rounds",
 "fin.manche":"Round {n}",
 "fin.decisive":"Deciding round",
 "fin.bascule":"The final is coming…",

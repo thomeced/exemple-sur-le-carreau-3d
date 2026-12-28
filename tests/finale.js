@@ -1,4 +1,5 @@
-/* Test de la finale (story 16.1) : deux manches gagnantes, choix sur la régie, ambiance « Rubis », score sur la TV.
+/* Test de la finale (stories 16.1 et 16.2) : deux manches gagnantes, choix sur la régie, bascule « Le noir complet »,
+   ambiance « Rubis », un seul message à la fois sur le grand écran, score en pastilles dans le sol.
    Lancer depuis la racine du dépôt :   node tests/finale.js
    (Playwright vient de l'environnement ; rien à installer dans le dépôt. Voir tests/README.md.)
 
@@ -70,6 +71,11 @@ async function jusquaFinale(jeu,regie){
   attendu(await jeu.evaluate(()=>G.fin&&G.fin.ph==='ordre'&&G.players.filter(p=>p.alive).length===2),'Pas de finale à deux joueurs restants : '+await jeu.evaluate(()=>JSON.stringify(G.fin)));
 }
 
+// Fin de la mise en scène en cours : l'écran a affiché son message et une manche peut partir.
+const ecranPret=jeu=>avancerJusqua(jeu,jeu,()=>G.fin.libre,{pas:250,max:14000,quoi:'grand écran prêt'});
+// Pastilles sous le nom de chaque finaliste [a, b].
+const pastilles=jeu=>jeu.evaluate(()=>[G.fin.a,G.fin.b].map(i=>(document.querySelector('#gboard text[data-i="'+i+'"] .gfpt')||{}).textContent).join('|'));
+
 lancer('finale',async env=>{
   const {jeu,regie}=await ouvrirEcranEtRegie(env);
   await regie.setViewportSize({width:390,height:844});
@@ -78,7 +84,21 @@ lancer('finale',async env=>{
   await partie(jeu,regie);
   await jusquaFinale(jeu,regie);
 
-  etape('bascule : ambiance Rubis et carton « Finale », sans les catégories');
+  etape('bascule (16.2) : le sol s’éteint de l’avant vers le fond, noir, puis rouge');
+  const cases=()=>jeu.evaluate(()=>({f:GV.zones.map(z=>z.getAttribute('fill')),noir:FNOIR,et:G.fin.et,rouge:G.fin.rouge,on:G.fin.on.join(),tFin:G.fin.tFin,
+    gfin:document.getElementById('gfin').hidden,r:document.documentElement.classList.contains('slc-finale')}));
+  await avancerJusqua(jeu,jeu,()=>G.fin.et>=1,{pas:100,max:4000,quoi:'premier rang éteint'});
+  let z=await cases();
+  attendu(z.et===1&&z.f.slice(2).every(f=>f===z.noir)&&z.f.slice(0,2).every(f=>f!==z.noir)&&!z.r&&z.gfin,'Rang de devant éteint seul, encore en bleu : '+JSON.stringify(z));
+  await avancerJusqua(jeu,jeu,()=>G.fin.rouge,{pas:100,max:5000,quoi:'couleurs Rubis dans le noir'});
+  z=await cases();
+  attendu(z.f.every(f=>f===z.noir)&&!z.tFin&&await jeu.evaluate(()=>document.documentElement.classList.contains('slc-fin-noir')&&$('gfbig').textContent===''),'Noir complet avant le rouge : '+JSON.stringify(z));
+  await avancerJusqua(jeu,jeu,()=>G.fin.on[0],{pas:50,max:3000,quoi:'territoire du premier finaliste'});
+  z=await cases();
+  attendu(z.on==='true,false'&&z.f.includes('#C8203A')&&!z.f.includes('#5E6273'),'Un finaliste après l’autre : '+JSON.stringify(z));
+  await ecranPret(jeu);
+
+  etape('grand écran « FINALE », sans les catégories');
   const F0=await jeu.evaluate(()=>({a:G.fin.a,b:G.fin.b,cats:G.fin.cats,la:DATA[G.fin.cats[0]].label,lb:DATA[G.fin.cats[1]].label,
     na:G.cells.filter(c=>c.owner===G.fin.a).length,nb:G.cells.filter(c=>c.owner===G.fin.b).length,ch:G.ch,jouees:[...G.jouees],
     or:G.players.some(p=>p.gold)}));
@@ -89,7 +109,11 @@ lancer('finale',async env=>{
   attendu(await jeu.evaluate(()=>document.documentElement.classList.contains('slc-finale')),'Ambiance de la finale absente');
   const tv=async()=>(await jeu.textContent('#gfin')).replace(/\s+/g,' ').trim();
   let t=await tv();
-  attendu(await jeu.isVisible('#gfin')&&/Finale/.test(t)&&/Deux manches gagnantes/.test(t),'Carton de la finale absent : « '+t+' »');
+  attendu(await jeu.isVisible('#gfbig')&&/^FINALE/.test(t)&&!/Deux manches|0 – 0/.test(t),'Grand écran de la finale : « '+t+' »');
+  attendu(await pastilles(jeu)==='○○|○○','Pastilles vides attendues : '+await pastilles(jeu));
+  attendu(!await jeu.evaluate(([x,y])=>[x,y].some(l=>document.querySelector('#gboard .gl')&&[...document.querySelectorAll('#gboard text')].some(e=>e.textContent.includes(l))),[F0.la,F0.lb]),'Catégories encore écrites dans le sol');
+  {const [e,p]=await jeu.evaluate(()=>[document.querySelector('.gfinc'),document.getElementById('gboard')].map(x=>{const r=x.getBoundingClientRect();return{t:r.top,b:r.bottom}}));
+   attendu(e.b<=p.t+1&&p.b<=901,'L’écran recouvre le plateau ou déborde : '+JSON.stringify([e,p]))}
   attendu(!t.includes(F0.la)&&!t.includes(F0.lb),'Les catégories de la finale s’affichent sur la TV avant le choix : « '+t+' »');
   attendu(await jeu.evaluate(()=>getComputedStyle(document.querySelector('#gboard .gneon')).stroke.replace(/\s/g,''))==='rgb(255,45,74)','Liseré du plateau pas en rouge');
 
@@ -101,7 +125,7 @@ lancer('finale',async env=>{
   await regie.click('#rgrid [data-f="ford1"]');
   await jeu.waitForFunction(()=>G.fin.ph==='pret');
   t=await tv();
-  attendu(/Manche 1/.test(t)&&t.includes(F0.lb)&&/0 – 0/.test(t),'Carton de la manche 1 inattendu : « '+t+' »');
+  attendu(/Manche 1/.test(t)&&t.includes(F0.lb)&&!/FINALE|\d – \d/.test(t),'Écran de la manche 1 inattendu : « '+t+' »');
   await regie.waitForSelector('#rgrid [data-f="fman"]');
 
   etape('manche 1 : b’s catégorie, a commence, a gagne');
@@ -115,11 +139,12 @@ lancer('finale',async env=>{
   attendu(d.t[1]===d.T&&d.t[0]<=d.T,'Chrono au-delà du réglage (pas de +5 s en finale) : '+d.t.join(', '));
   await jouerPour(jeu,regie,F0.a);
   attendu(/remporte la manche/.test(await jeu.textContent('#win')),'Fin de manche : « '+await jeu.textContent('#win')+' »');
-  await auPlateau(jeu);
+  await auPlateau(jeu);await ecranPret(jeu);
 
   etape('manche 2 : catégorie de a, b commence, b gagne');
   t=await tv();
-  attendu(/Manche 2/.test(t)&&t.includes(F0.la)&&/1 – 0/.test(t),'Carton de la manche 2 : « '+t+' »');
+  attendu(/Manche 2/.test(t)&&t.includes(F0.la),'Écran de la manche 2 : « '+t+' »');
+  attendu(await pastilles(jeu)==='●○|○○','Pastille de la manche 1 : '+await pastilles(jeu));
   await regie.waitForSelector('#rgrid [data-f="fman"]');
   await regie.click('#rgrid [data-f="fman"]');
   await demarrer(jeu,regie);
@@ -128,11 +153,12 @@ lancer('finale',async env=>{
   attendu(d.dp===0,'Pastilles sous les chronos (de la manche 2), retirées par le correctif du 18/12');
   await jouerPour(jeu,regie,F0.b);
   attendu(/remporte la manche/.test(await jeu.textContent('#win')),'Fin de manche 2 inattendue');
-  await auPlateau(jeu);
+  await auPlateau(jeu);await ecranPret(jeu);
 
   etape('1 – 1 : manche décisive, catégories jamais jouées');
   t=await tv();
-  attendu(/Manche décisive/.test(t)&&/1 – 1/.test(t)&&await jeu.isHidden('#gfmid'),'Carton de la manche décisive : « '+t+' »');
+  attendu(/Manche décisive/.test(t)&&await jeu.isHidden('#gfmid'),'Écran de la manche décisive : « '+t+' »');
+  attendu(await pastilles(jeu)==='●○|●○','Pastilles à 1 – 1 : '+await pastilles(jeu));
   await regie.waitForSelector('#rgrid select');
   const opts=await regie.evaluate(()=>[...document.querySelectorAll('#rgrid select option')].map(o=>o.value).filter(Boolean));
   const attendus=await jeu.evaluate(()=>catalogue().filter(k=>!G.jouees.has(k)&&!G.fin.cats.includes(k)&&DATA[k].items.length>=FIN_MIN).sort());
@@ -147,6 +173,7 @@ lancer('finale',async env=>{
   const lk=await jeu.evaluate(k=>DATA[k].label,k);
   attendu(!t.includes(lk),'La catégorie choisie s’affiche sur la TV avant le lancement');
   await regie.click('#rgrid [data-f="fman"]');
+  await jeu.waitForFunction(l=>document.getElementById('gfmid').textContent===l&&!document.getElementById('grid').hidden,lk); // la catégorie se révèle, puis la manche part
   await demarrer(jeu,regie);
   d=await jeu.evaluate(()=>({p0:S.pid[0],cat:document.getElementById('dcat').dataset.long,vu:document.getElementById('dcat').textContent,dp:document.querySelectorAll('#game .dpips').length}));
   attendu(d.p0===F0.b,'Le premier joueur choisi sur la régie ne commence pas');
@@ -168,10 +195,14 @@ lancer('finale',async env=>{
   await partie(jeu,regie);
   await jusquaFinale(jeu,regie);
   const a2=await jeu.evaluate(()=>G.fin.a);
+  // Régie plus rapide que la bascule : l'ordre et le lancement sont retenus, la TV montre d'abord « FINALE ».
+  attendu(!await jeu.evaluate(()=>G.fin.libre),'Bascule déjà finie : le choix rapide n’est pas testé');
   await regie.click('#rgrid [data-f="ford0"]');
   for(let m=0;m<2;m++){
     await regie.waitForSelector('#rgrid [data-f="fman"]');
     await regie.click('#rgrid [data-f="fman"]');
+    if(m===0){await jeu.waitForFunction(()=>G.fin.attente);attendu(await jeu.evaluate(()=>G.fin.ph==='pret'&&!document.getElementById('grid').hidden),'La manche part pendant la bascule');
+      await avancerJusqua(jeu,jeu,()=>G.fin.tFin,{pas:250,max:8000,quoi:'« FINALE » après un choix rapide'});attendu(await jeu.textContent('#gfbig')==='FINALE','« FINALE » sauté')}
     await demarrer(jeu,regie);
     await jouerPour(jeu,regie,a2);
     if(m===1)attendu(/remporte la finale/.test(await jeu.textContent('#win')),'2 – 0 : la finale n’est pas gagnée');

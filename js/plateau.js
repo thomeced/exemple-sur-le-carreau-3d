@@ -26,7 +26,7 @@ function gproj(nx,ny,Wd,Ht,K){
 const GC={dark:'#0B1548',gold:'#E0AC22',goldSel:'#F2C44E',base:'#2457D6',me:'#7A3FD8',foe:'#5B95F5',sel:'#A9C8FF',pick:'#7A3FD8',flash:['#4F86F7','#6E9BFF','#3F74E8','#8DB0FF','#5A8FFF']};
 // Le détenteur de la case d'or garde son territoire en jaune (plus clair s'il est l'adversaire choisi).
 function gfill(o,foes){
-  if(gfinActive())return o===G.fin.a?FC.a:o===G.fin.b?FC.b:GC.base; // finale (story 16.1)
+  if(gfinRouge())return o===G.fin.a?FC.a:o===G.fin.b?FC.b:GC.base; // finale (story 16.1)
   if(G.players[o].gold&&!G.over)return G.sel===o?GC.goldSel:GC.gold;
   if(G.draw||G.lit!==true)return GC.base; // allumage et attente du tirage (story 7.1) : personne n'a encore la main
   if(o===G.ch)return GC.me;
@@ -115,18 +115,18 @@ function gboardBuild(tg){
 }
 // Couleurs, frontières, contours et étiquettes, d'après own(i).
 // Allumage (story 7.1) : une case est encore éteinte tant que son rang n'est pas allumé (G.litRows rangs, depuis l'avant).
-const gdark=i=>G.lit===false&&Math.floor(i/G.size)<(G.rows||G.size)-(G.litRows||0);
+const gdark=i=>G.lit===false&&Math.floor(i/G.size)<(G.rows||G.size)-(G.litRows||0)||gfinNoire(i); // ou éteinte par la bascule en finale (story 16.2)
 function gedges(own){
   const lit=G.lit===true;
   GV.E.forEach(e=>{
     const oa=e.a<0?-1:own(e.a),ob=e.b<0?-1:own(e.b),dk=(e.a>=0&&gdark(e.a))||(e.b>=0&&gdark(e.b));
     e.el.setAttribute('class','ge '+(dk?'in':e.a<0||e.b<0?'bd':oa===ob?'in':'fr'));
-    e.ol.classList.toggle('on',lit&&!G.over&&!G.draw&&((oa===G.ch)!==(ob===G.ch)||(G.sel!=null&&(oa===G.sel)!==(ob===G.sel))));
+    e.ol.classList.toggle('on',lit&&!G.over&&!G.draw&&!gfinActive()&&((oa===G.ch)!==(ob===G.ch)||(G.sel!=null&&(oa===G.sel)!==(ob===G.sel))));
   });
 }
 function gpaint(own){
   const V0=GV,foes=G.over||G.draw||G.lit!==true?[]:gfoes();
-  V0.zones.forEach((z,i)=>z.setAttribute('fill',gdark(i)?GC.dark:gfill(own(i),foes)));
+  V0.zones.forEach((z,i)=>z.setAttribute('fill',gdark(i)?(gfinActive()?FNOIR:GC.dark):gfill(own(i),foes)));
   gedges(own);
   /* Étiquettes : seulement sur la case d'origine de chaque joueur en lice (nom + catégorie d'origine).
      Les catégories des cases conquises disparaissent : un joueur ne peut être attaqué que sur la sienne. */
@@ -140,16 +140,19 @@ function gpaint(own){
     const o=own(i);
     V0.zones[i].setAttribute('aria-label',G.players[o].name+', '+DATA[G.cells[o].cat].label+(G.players[o].gold?T('plateau.case.or'):'')+(V0.zones[i].classList.contains('t')?T('plateau.case.adversaire'):''));
     if(o!==i)return;
-    const C=V0.cells[i],k=Math.pow(C.w/near,.6),max=C.w*.84;
-    const cp=Math.max(11,Math.min(C.h*.17,base*.68*k)),cat=gwrap(DATA[c.cat].label,cp,500,max,2);
+    // Finale (story 16.2) : nom en grand, sur la case la mieux entourée de son territoire, pastilles du score dessous.
+    const FN=gfinRouge(),C=V0.cells[FN?gfinCase(i):i],k=Math.pow(C.w/near,.6),max=C.w*(FN?.94:.84);
+    let cp=Math.max(11,Math.min(C.h*.17,base*.68*k)),cat=FN?[gfinPoints(i)]:gwrap(DATA[c.cat].label,cp,500,max,2); // en finale : les pastilles du score
     let np=Math.max(13,Math.min(C.h*.26,base*k))*Math.min(1.35,1+.08*(size[o]-1));
+    if(FN)np=C.h*.46;
     const full=G.players[o].name;while(np>11&&gmeasure(full,np,700)>max)np-=.5;const nm=gfit(full,np,700,max);
-    const tot=np*1.15+4+cat.length*cp*1.2;let y=V0.cells[i].cy-tot/2;
+    if(FN)cp=Math.min(np*.8,C.h*.34);
+    const tot=np*1.15+4+cat.length*cp*1.2;let y=C.cy-tot/2;
     const cle=full+'|'+cat.join('/'),t0=prev&&prev.cle.has(i)?(prev.cle.get(i)!==cle&&G.lit===true?now:prev.t.get(i)):0;suiv.cle.set(i,cle);suiv.t.set(i,t0);
     const t=sv('text',{class:'gl','stroke-width':4,'data-i':i},V0.gl);if(gdark(i))t.style.opacity='0';
     if(t0&&now-t0<400){t.classList.add('gl-in');t.style.animationDelay=-Math.round(now-t0)+'ms'}
-    sv('tspan',{x:f1(V0.cells[i].cx),y:f1(y+np*.9),class:'gn','font-size':f1(np)},t).textContent=nm;y+=np*1.15+4;
-    cat.forEach(l=>{sv('tspan',{x:f1(V0.cells[i].cx),y:f1(y+cp*.95),class:'gc','font-size':f1(cp)},t).textContent=l;y+=cp*1.2});
+    sv('tspan',{x:f1(C.cx),y:f1(y+np*.9),class:'gn','font-size':f1(np)},t).textContent=nm;y+=np*1.15+4;
+    cat.forEach(l=>{sv('tspan',{x:f1(C.cx),y:f1(y+cp*.95),class:FN?'gc gfpt':'gc','font-size':f1(cp)},t).textContent=l;y+=cp*1.2});
   });
 }
 let GLCLE=null; // textes des étiquettes au rendu précédent (gpaint)
@@ -396,7 +399,7 @@ function gridRender(){
     const b=sol();if(b)p.append(b);
   }
   $('gstat').textContent=T(alive>1?'plateau.enlice.n':'plateau.enlice',{n:alive});
-  gfinRender(); // carton de la finale (story 16.1)
+  gfinRender(); // grand écran de la finale (story 16.2)
   aideBandeau(aideTexteGrille()); // bandeau d'aide (js/aide.js)
   gsSend(); // la régie suit les choix en grille (story 2.8)
 }

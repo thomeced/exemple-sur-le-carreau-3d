@@ -111,10 +111,11 @@ lancer('paysage',async env=>{
     await regie.locator('#rgrid [data-f^="sel"]').first().click();await regie.waitForSelector('#rgrid [data-f="duel"]');await regie.click('#rgrid [data-f="duel"]');
     await lancerDuel(jeu,regie);await gagner(jeu,regie,await jeu.evaluate(()=>S.pid[0]));await auPlateau(jeu);
   }
-  await tient(jeu,'carton de la finale',['.gfinc'],contenu('.gfinc'));
+  await avancerJusqua(jeu,()=>G.fin.libre,{pas:250,max:14000,quoi:'grand écran de la finale'});
+  await tient(jeu,'écran de la finale',['.gfinc'],contenu('.gfinc'));
   const a=await jeu.evaluate(()=>G.fin.a);
   await regie.click('#rgrid [data-f="ford0"]');await jeu.waitForFunction(()=>G.fin.ph==='pret');
-  await tient(jeu,'carton de la manche 1',['.gfinc'],contenu('.gfinc'));
+  await tient(jeu,'écran de la manche 1',['.gfinc','#gboard svg'],contenu('.gfinc'));
   for(let m=1;m<3;m++){
     await regie.waitForSelector('#rgrid [data-f="fman"]');await regie.click('#rgrid [data-f="fman"]');
     await lancerDuel(jeu,regie);if(m===1)await tient(jeu,'duel de la finale',['.dscreen','.dband'],bandeau);

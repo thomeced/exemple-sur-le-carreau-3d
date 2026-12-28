@@ -36,10 +36,17 @@ export function monter(S3){
   const luminaire=(force,ph,o={})=>{const m=new THREE.MeshBasicMaterial({color:teinte(ph).multiplyScalar(force),toneMapped:false,...o});lumiere(m.color,ph,force);return m};
   const halo=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
     g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
-  let POINTS=null,LAMPES=[],LISERE=null,ANIM=null;
+  /* Bascule en finale (story 16.2), réglée par finaleAnim : sal = projecteurs et mur de points, lum = éclairage général,
+     lis = liseré tracé (0 à 1), ecl = éclat sur « Finale » ; tout vaut 1 (ecl : 0) hors de la finale. */
+  const FB={sal:1,lum:1,lis:1,cadre:1,logo:1,ecl:0,gros:0,on:false};
+  let POINTS=null,LAMPES=[],LISERE=null,ANIM=null,GRILLE=null,CORPS=null,CADRE=null,CONTRE=null;
   const salle=new THREE.Group(),duel=new THREE.Group(),plat=new THREE.Group(),ecran=new THREE.Group();scene.add(salle,duel,plat,ecran);
   const vider=g=>{g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.map&&o.material.map!==halo&&o.material.map.userData.jetable)o.material.map.dispose()});g.clear()};
   const S=1.5;
+
+  // Dessin des faisceaux volumétriques (salle, et projecteurs de la finale).
+  const FAIS={v:'varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+    f:'uniform vec3 teinte;varying vec2 vUv;varying vec3 vN;varying vec3 vV;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){float bord=pow(abs(dot(normalize(vN),normalize(vV))),2.2);float lon=pow(vUv.y,1.6)*.85+.15*smoothstep(0.,.25,vUv.y);vec3 c=teinte*bord*lon+(h(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(max(c,0.),1.);}'};
 
   /* ---------- Salle ---------- */
   function construireSalle(W,D,zS,k){
@@ -47,7 +54,7 @@ export function monter(S3){
     const gr=new THREE.GridHelper(90,90,0x1B2A78,0x101A52);gr.position.y=-.02;salle.add(gr);
     {const n=900,p=new Float32Array(n*3),rg=pseudo(7);for(let i=0;i<n;i++){const th=rg()*Math.PI*2,ph=rg()*1.1,r=75;p.set([r*Math.sin(ph)*Math.cos(th),r*Math.cos(ph),r*Math.sin(ph)*Math.sin(th)-15],i*3)}
      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));salle.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xDDE6FF,size:.16,fog:false})))}
-    const mur=new THREE.MeshStandardMaterial({color:0x060A24,roughness:.9});
+    GRILLE=gr.material;const mur=new THREE.MeshStandardMaterial({color:0x060A24,roughness:.9});
     const zMur=zS-5.4*k,Rm=W*.5+9*k,arc=1.25,haut=8*k;
     const mg=new THREE.Mesh(new THREE.CylinderGeometry(Rm,Rm,haut,64,1,true,Math.PI-arc,arc*2),new THREE.MeshStandardMaterial({color:0x050820,roughness:.95,side:THREE.BackSide}));mg.position.set(0,haut/2,zMur+Rm);salle.add(mg);
     const cols=70,rangs=11,pts=new THREE.InstancedMesh(new THREE.SphereGeometry(.045*k,8,6),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}),cols*rangs),mt=new THREE.Matrix4();let n=0;
@@ -58,8 +65,7 @@ export function monter(S3){
     for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(26,haut),mur);m.position.set(s*(W/2+9*k),haut/2,zS);m.rotation.y=-s*Math.PI/2.6;salle.add(m)}
     // Faisceaux volumétriques : estompés vers les bords (face au regard) et en s'éloignant du projecteur, grain contre l'effet d'escalier.
     const faisceau=(ph,f)=>{const u={teinte:{value:teinte(ph).multiplyScalar(f)}};lumiere(u.teinte.value,ph,f);return new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:u,
-      vertexShader:'varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
-      fragmentShader:'uniform vec3 teinte;varying vec2 vUv;varying vec3 vN;varying vec3 vV;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){float bord=pow(abs(dot(normalize(vN),normalize(vV))),2.2);float lon=pow(vUv.y,1.6)*.85+.15*smoothstep(0.,.25,vUv.y);vec3 c=teinte*bord*lon+(h(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(max(c,0.),1.);}'})};
+      vertexShader:FAIS.v,fragmentShader:FAIS.f})};
     const cone=(x,z,tx,tz,ph,l)=>{const ht=new THREE.Vector3(x,9.5*k,z),bs=new THREE.Vector3(tx,0,tz),d=bs.clone().sub(ht),h=d.length();d.normalize();
       const m=new THREE.Mesh(new THREE.ConeGeometry(l,h,64,24,true),faisceau(ph,.34));m.position.copy(ht).addScaledVector(d,h/2);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),d);salle.add(m);
       const t=new THREE.Mesh(new THREE.CylinderGeometry(.22*k,.3*k,.4*k,24),new THREE.MeshStandardMaterial({color:0x10142E,roughness:.4,metalness:.6}));t.position.copy(ht);t.quaternion.copy(m.quaternion);salle.add(t);
@@ -88,14 +94,38 @@ export function monter(S3){
       const f=new THREE.Mesh(new THREE.BoxGeometry(.06*k,.7*k,.02*k),luminaire(1.2,s>0?Math.PI:0));f.position.set(0,.52*k,.39*k);f.rotation.x=-.12;g.add(f);
     }
     // Silhouettes stylisées, sans visage : l'animateur derrière sa console, un candidat à chaque pupitre.
-    const corps=new THREE.MeshStandardMaterial({color:0x2A3160,roughness:.55,emissive:0x0A0F30});
+    const corps=new THREE.MeshStandardMaterial({color:0x2A3160,roughness:.55,emissive:0x0A0F30});CORPS=corps;
     const pers=(x,z,ry,h)=>{const p=new THREE.Group();p.position.set(x,hD,z);p.rotation.y=ry;
       const b=new THREE.Mesh(new THREE.CapsuleGeometry(.22*k,h*.55*k,6,12),corps);b.position.y=h*.5*k;p.add(b);
       const t=new THREE.Mesh(new THREE.SphereGeometry(.15*k,16,12),corps);t.position.y=h*.98*k;p.add(t);duel.add(p);return p};
     // L'animateur (story 14.6) sort à droite quand la caméra arrive en vue Duel : il ne cache plus le grand écran.
     ANIM=pers(0,-1.2*k,0,1.85);ANIM.userData={x0:0,t0:0,k};pers(-2.68*k,.4*k,.5,1.8);pers(2.68*k,.4*k,-.5,1.74);
     const face=new THREE.SpotLight(0xFFF1DC,26*k*k,9*k,.5,.8,1.6);LAMPES=[[face,26*k*k]];face.position.set(0,3.2*k,6*k);face.target.position.set(0,.6*k,-.4*k);duel.add(face,face.target);
-    const contre=new THREE.PointLight(0x5A8CFF,18*k*k,8*k,1.6);LAMPES.push([contre,18*k*k]);contre.position.set(0,3*k,-3*k);duel.add(contre);
+    const contre=new THREE.PointLight(0x5A8CFF,18*k*k,8*k,1.6);LAMPES.push([contre,18*k*k]);CONTRE=contre;contre.position.set(0,3*k,-3*k);duel.add(contre);
+  }
+
+  /* ---------- Finale : grand écran rouge (story 16.2) ----------
+     Trois calques devant le fond bleu : fond (noir, puis rouge profond), ligne qui bat dans le noir, message. Ils sont
+     réglés à chaque image par finaleAnim. */
+  const FE={fond:null,texte:null,ligne:null,cv:null,vu:'|',but:'|',t0:0,k:0};
+  function construireFinale(w,h){
+    const plan=(L,H,z,o)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(L,H),new THREE.MeshBasicMaterial({transparent:true,opacity:0,toneMapped:false,depthWrite:false,...o}));m.position.z=z;m.visible=false;return m};
+    const image=(W,H,f)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;f(c.getContext('2d'),W,H);return t};
+    FE.fond=plan(w,h,.07,{map:image(512,232,(x,W,H)=>{x.fillStyle='#180206';x.fillRect(0,0,W,H);const g=x.createRadialGradient(W/2,H*.45,0,W/2,H*.45,W*.55);g.addColorStop(0,'#7A0E20');g.addColorStop(1,'rgba(24,2,6,0)');x.fillStyle=g;x.fillRect(0,0,W,H)})});
+    FE.ligne=plan(w,h*.34,.08,{map:image(8,128,(x,W,H)=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,45,74,0)');g.addColorStop(.47,'rgba(255,45,74,.75)');g.addColorStop(.48,'#FFD0D5');g.addColorStop(.52,'#FFD0D5');g.addColorStop(.53,'rgba(255,45,74,.75)');g.addColorStop(1,'rgba(255,45,74,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}),blending:THREE.AdditiveBlending});
+    const t=image(1772,800,()=>{});FE.cv=t.image;FE.texte=plan(w,h,.085,{map:t});FE.texte.renderOrder=4; // devant les faisceaux, pour rester lisible
+  }
+  // Message « titre|catégorie » ; a : opacité de la catégorie, qui arrive après le titre.
+  function ecrireFinale(cle,a){
+    const[big,mid]=cle.split('|'),W=FE.cv.width,H=FE.cv.height,x=FE.cv.getContext('2d');x.clearRect(0,0,W,H);x.textAlign='center';x.textBaseline='middle';x.shadowColor='#FF2D4A';
+    const ecrit=(t,y,px,col,lignes)=>{let p=px,l=[t];const f=()=>x.font='800 '+p+'px Poppins, sans-serif',large=()=>Math.max(...l.map(q=>x.measureText(q).width))>W*.88;f();
+      // Titre long : deux lignes à peu près égales, puis plus petit.
+      if(lignes>1&&large()&&t.includes(' ')){const m=t.split(' ');let best=1e9;for(let k=1;k<m.length;k++){const q=[m.slice(0,k).join(' '),m.slice(k).join(' ')],v=Math.max(...q.map(z=>x.measureText(z).width));if(v<best){best=v;l=q}}p*=.8;f()}
+      while(large()&&p>50){p-=4;f()}
+      x.fillStyle=col;x.shadowBlur=p*.28;l.forEach((q,k)=>x.fillText(q,W/2,y+(k-(l.length-1)/2)*p*1.08))};
+    if(!mid)ecrit(big,H*.52,300,'#FFFFFF',2);
+    else{ecrit(big,H*.23,120,'#FFD5DA',1);x.globalAlpha=a;ecrit(mid,H*.61,230,'#FFFFFF',2);x.globalAlpha=1}
+    FE.texte.material.map.needsUpdate=true;
   }
 
   /* ---------- Grand écran : cadre fin violet, logo ---------- */
@@ -103,20 +133,21 @@ export function monter(S3){
   let logoMat=null,LOGO=null,CART=null;const ECW=6.2,ECH=2.8;
   {const w=ECW,h=ECH;
    const fo=new THREE.Shape(rr(w+.2,h+.2,.12).getPoints(48));fo.holes.push(new THREE.Path(rr(w+.01,h+.01,.05).getPoints(24)));
-   const ca=new THREE.Mesh(new THREE.ExtrudeGeometry(fo,{depth:.04,bevelEnabled:true,bevelThickness:.02,bevelSize:.018,bevelSegments:4,curveSegments:16}),new THREE.MeshPhysicalMaterial({color:0x7B52E6,metalness:.65,roughness:.32,clearcoat:.3,clearcoatRoughness:.3,emissive:0x220E55}));ca.position.z=.03;
+   const ca=new THREE.Mesh(new THREE.ExtrudeGeometry(fo,{depth:.04,bevelEnabled:true,bevelThickness:.02,bevelSize:.018,bevelSegments:4,curveSegments:16}),new THREE.MeshPhysicalMaterial({color:0x7B52E6,metalness:.65,roughness:.32,clearcoat:.3,clearcoatRoughness:.3,emissive:0x220E55}));ca.position.z=.03;CADRE=ca.material;
    const dos=new THREE.Mesh(new THREE.BoxGeometry(w+.16,h+.16,.08),new THREE.MeshStandardMaterial({color:0x0A0E2E,roughness:.6,metalness:.3}));dos.position.z=-.01;
    const c2=document.createElement('canvas');c2.width=1024;c2.height=512;const x=c2.getContext('2d'),g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,'#2353E0');g.addColorStop(1,'#0B1F8A');x.fillStyle=g;x.fillRect(0,0,1024,512);
    const rg=x.createRadialGradient(512,230,40,512,256,560);rg.addColorStop(0,'rgba(120,170,255,.35)');rg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=rg;x.fillRect(0,0,1024,512);
    const ft=new THREE.CanvasTexture(c2);ft.colorSpace=THREE.SRGBColorSpace;
    const fond=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:ft}));fond.position.z=.06;
-   logoMat=new THREE.MeshBasicMaterial({transparent:true,toneMapped:false,opacity:0});
+   logoMat=new THREE.MeshBasicMaterial({transparent:true,toneMapped:false,opacity:0,depthWrite:false}); // depthWrite : effacé, il masquait le message de la finale
    const logo=new THREE.Mesh(new THREE.PlaneGeometry(h*1.5,h*.75),logoMat);logo.position.z=.1;LOGO=logo;
    // Carton du sacre (story 14.5), dessiné au moment du sacre ; le logo reste devant et remonte en haut du carton.
    const cc=document.createElement('canvas');cc.width=2214;cc.height=1000;const ct=new THREE.CanvasTexture(cc);ct.colorSpace=THREE.SRGBColorSpace;ct.anisotropy=8;
-   CART=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:ct,transparent:true,opacity:0,toneMapped:false,depthWrite:false}));CART.position.z=.09;CART.visible=false;CART.userData.c=cc;
+   CART=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:ct,transparent:true,opacity:0,toneMapped:false,depthWrite:false}));CART.position.z=.09;
+   construireFinale(w,h);CART.visible=false;CART.userData.c=cc;
    const li=new THREE.Shape(rr(w+.3,h+.3,.16).getPoints(48));li.holes.push(new THREE.Path(rr(w+.24,h+.24,.14).getPoints(48)));
    const lis=new THREE.Mesh(new THREE.ShapeGeometry(li,16),new THREE.MeshBasicMaterial({color:new THREE.Color(GC0.neon).multiplyScalar(1.15),toneMapped:false}));lis.position.z=-.03;LISERE=lis.material;
-   ecran.add(dos,ca,fond,CART,logo,lis);}
+   ecran.add(dos,ca,fond,FE.fond,FE.texte,FE.ligne,CART,logo,lis);}
   // Logo de la langue de l'écran (même fichier que l'accueil : <img data-logo>, js/accueil.js).
   function chargerLogo(){
     const img=document.querySelector('img[data-logo]');if(!img)return;
@@ -183,8 +214,11 @@ export function monter(S3){
     const c=document.createElement('canvas'),k=2;c.width=512*k;c.height=256*k;const x=c.getContext('2d');x.scale(k,k);x.textAlign='center';x.textBaseline='middle';
     const ecrit=(t,y,px,poids,col)=>{x.font=poids+' '+px+'px Poppins, sans-serif';let p=px;while(x.measureText(t).width>470&&p>20){p-=2;x.font=poids+' '+p+'px Poppins, sans-serif'}
       x.shadowColor='rgba(3,6,30,.85)';x.shadowBlur=16;x.shadowOffsetY=4;x.lineJoin='round';x.lineWidth=p*.14;x.strokeStyle='rgba(6,12,52,.55)';x.strokeText(t,256,y);x.shadowColor='transparent';x.fillStyle=col;x.fillText(t,256,y)};
+    // Finale (story 16.2) : pastilles du score sous le nom, un point plein par manche gagnée.
+    if(/^[●○]+$/.test(lignes[0]||'')){ecrit(nom,92,104,800,'#FFFFFF');
+      [...lignes[0]].forEach((c,i)=>{const px=256+(i-(lignes[0].length-1)/2)*66;x.beginPath();x.arc(px,190,21,0,Math.PI*2);x.lineWidth=7;x.strokeStyle='#FFFFFF';x.shadowColor='rgba(3,2,6,.8)';x.shadowBlur=12;x.stroke();if(c==='●'){x.fillStyle='#FFFFFF';x.shadowColor='#FFFFFF';x.shadowBlur=16;x.fill()}x.shadowColor='transparent'})}else{
     // Nom un peu plus petit qu'en 14.3 (80 px au lieu de 96, demande de Ced), catégorie inchangée.
-    const l=lignes.slice(0,2),h=80+l.length*58,y0=128-h/2;ecrit(nom,y0+40,80,700,'#FFFFFF');l.forEach((t,i)=>ecrit(t,y0+108+i*60,54,600,'#E4EBFF'));
+    const l=lignes.slice(0,2),h=80+l.length*58,y0=128-h/2;ecrit(nom,y0+40,80,700,'#FFFFFF');l.forEach((t,i)=>ecrit(t,y0+108+i*60,54,600,'#E4EBFF'))}
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();t.userData.jetable=true;
     const m=new THREE.Mesh(new THREE.PlaneGeometry(S*.98,S*.49),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2}));
     m.rotation.x=-Math.PI/2;m.renderOrder=3;return m;
@@ -226,7 +260,7 @@ export function monter(S3){
       if(!f||f===d.userData.f)return;
       const[dur,del]=lireTransition(z),avant=d.userData.f;d.userData.f=f;
       // Allumage : une case qui sort du noir monte avec un éclair blanc (story 14.3).
-      if(G.lit===false&&avant&&avant.toLowerCase()===sombre&&f.toLowerCase()!==sombre)d.userData.fl=now;
+      if(G.lit===false&&avant&&avant.toLowerCase()===sombre&&f.toLowerCase()!==sombre||avant===FNOIR&&f!==FNOIR)d.userData.fl=now; // aussi : territoire rallumé en finale (story 16.2)
       d.userData.de.copy(d.material.color).multiplyScalar(1/d.userData.fond);d.userData.vers.set(f);d.userData.t0=now+del;d.userData.d=dur;
       if(!dur)appliquer(d,1)});
     // Étapes de l'allumage lues dans G (js/plateau.js) : liseré tracé, puis cascade des lumières une fois tous les rangs allumés.
@@ -253,6 +287,7 @@ export function monter(S3){
       const c=centreNom(t.i),cle=t.nom+'|'+t.lignes.join('/'),bouge=c.distanceToSquared(m.userData.cible)>=1e-6,texte=cle!==m.userData.cle;
       if(!bouge&&!texte)return;m.userData.cible=c;m.userData.cle=cle;const nouv=texte?{nom:t.nom,lignes:t.lignes}:null;
       if(G.lit!==true||!m.visible){if(nouv)m=remplacer(m,nouv);m.position.copy(c);m.userData.fx=null}else{m.userData.fx={t0:now,vers:c,nouv};m.userData.fxT=now}}); // fxT : dernier fondu (tests)
+    txt.forEach(t=>{const m=P.etiq.get(t.i);if(m)tailleNom(t.i,m)});
     // Mise en jeu de la case d'or (+5 s) : pulsation du territoire et « +5 s » qui monte, pour chaque joueur ajouté à G.use.
     const use=new Set([...(G.use||[])].filter(q=>G.players[q]&&G.players[q].gold));
     for(const q of use)if(!P.use.has(q)&&G.lit===true)P.plus={t0:now,q};P.use=use;
@@ -265,7 +300,7 @@ export function monter(S3){
   }
   function jeter(m){if(!m)return;m.material.map.dispose();m.geometry.dispose();plat.remove(m)}
   // Nouveau texte pour une étiquette (catégorie héritée) : même place dans P.etiq, mêmes réglages d'animation.
-  function remplacer(m,nouv){const n=etiquette(nouv.nom,nouv.lignes);n.position.copy(m.position);n.userData=m.userData;n.visible=m.visible;n.material.opacity=m.material.opacity;
+  function remplacer(m,nouv){const n=etiquette(nouv.nom,nouv.lignes);n.position.copy(m.position);n.scale.copy(m.scale);n.userData=m.userData;n.visible=m.visible;n.material.opacity=m.material.opacity;
     plat.add(n);P.etiq.set(m.userData.i,n);jeter(m);return n}
   // Territoire de chaque joueur ; pendant le retour et la vague, les cases prises comptent encore pour le perdant.
   function proprio(i){const V=G.vague||G.anim;return V&&V.cells.includes(i)?V.old:G.cells[i].owner}
@@ -281,9 +316,15 @@ export function monter(S3){
       const hors=[];for(let y=-1;y<=ny;y++)for(let x=-1;x<=nx;x++)if(!dans(x,y))hors.push([x,y]);
       let sc=-1e9;for(let y=0;y<=ny*8;y++)for(let x=0;x<=nx*8;x++){const px=x/8,py=y/8;if(!dans(Math.min(nx-1,Math.floor(px)),Math.min(ny-1,Math.floor(py))))continue;
         let d=1e9;for(const[hx,hy]of hors){const dx=Math.max(hx-px,0,px-hx-1),dy=Math.max(hy-py,0,py-hy-1);d=Math.min(d,Math.hypot(dx,dy))}
-        const v=d-.25*Math.hypot(px-gx,py-gy);if(v>sc+1e-9){sc=v;p=[px,py]}}
+        const v=d-.25*Math.hypot(px-gx,py-gy);if(v>sc+1e-9){sc=v;p=[px,py,d]}}
       CENTRES.set(cle,p)}
     return new THREE.Vector3((p[0]-nx/2)*S,P.top+.004,(p[1]-ny/2)*S);
+  }
+  // Finale : noms agrandis à la mesure du territoire, et étirés vers le fond (la caméra est basse).
+  function tailleNom(o,m){
+    const f=gfinRouge();if(!f){m.scale.set(1,1,1);return}
+    let cs=[];for(let i=0;i<P.nx*P.ny;i++)if(G.cells[i]&&proprio(i)===o)cs.push(i);
+    const p=CENTRES.get(P.nx+'x'+P.ny+':'+cs.join(',')),e=Math.max(1,Math.min(2.4,(p?p[2]:.5)/.46));m.scale.set(e,e*1.45,1);
   }
   // Gain de la case d'or : les anciennes cases du gagnant restent violettes jusqu'au reflet qui les passe à l'or.
   function gainRetenu(V){
@@ -314,14 +355,87 @@ export function monter(S3){
     // Zoom de la vue Duel (story 14.10) : projecteurs, faisceaux et mur de points s'éteignent avec le zoom (salle au noir).
     const nz=1-ZD.v;
     // Finale (story 16.1) : projecteurs, mur de points et liseré virent au rouge rubis, de la bascule au sacre.
-    rubis+=((typeof gfinActive==='function'&&gfinActive()?1:0)-rubis)*.08;if(rubis<.002)rubis=0;
-    for(const l of LUM){teinte(l.ph+w,l.c).lerp(RUBIS,rubis*.85).lerp(OR,orForce).multiplyScalar(l.f*allume(l.ph)*tamis*(1+orForce*.35)*sb*nz)}
+    /* Story 16.2 : le rouge remplace le bleu d'un coup, pendant le noir ; les projecteurs gardent alors une couleur fixe,
+       rubis ou blanc chaud. Le retour (sacre) reste un fondu. */
+    {const r=gfinRouge()?1:0;if(r&&FB.sal<.02)rubis=1;else rubis+=(r-rubis)*.08;if(rubis<.002)rubis=0}
+    const rub=ph=>(.5-.5*Math.cos(ph)>.6?RUB.copy(CHAUD).multiplyScalar(.3):RUB.copy(RUBIS)),am=(1-SB.pen*.7)*FB.lum;
+    for(const l of LUM){teinte(l.ph+w,l.c).lerp(rub(l.ph),rubis).lerp(OR,orForce).multiplyScalar(l.f*allume(l.ph)*tamis*(1+orForce*.35)*sb*nz*FB.sal)}
     if(POINTS){const{m,cols}=POINTS,c=new THREE.Color();for(let i=0;i<m.count;i++){const x=(i%cols)/(cols-1),on=Math.max(0,Math.min(1,(niv*1.25-Math.abs(x-.5)*2)/.25));
       // Sacre : le mur de points ondule doucement, rang par rang, une fois la salle dorée.
       const ond=SB.ond?1-SB.ond*.35+SB.ond*.35*(.5+.5*Math.sin(Math.floor(i/cols)*.9-now/260)):1;
-      teinte(x*Math.PI*2+w,c).lerp(RUBIS,rubis*.85).lerp(OR,orForce).multiplyScalar(1.25*on*(.4+.6*tamis)*sb*ond*nz);m.setColorAt(i,c)}m.instanceColor.needsUpdate=true}
-    LAMPES.forEach(([l,i])=>l.intensity=i*(.15+.85*niv)*(1-SB.pen*.7));HEMI.intensity=.5*(1-SB.pen*.7);DIRL.intensity=1-SB.pen*.7;
-    if(LISERE)LISERE.color.set(GC0.neon).lerp(RUBIS,rubis).multiplyScalar(1.15*Math.min(1,.25+niv)*(1+SB.ecl*.8));
+      teinte(x*Math.PI*2+w,c).lerp(RUBIS,rubis).lerp(OR,orForce).multiplyScalar(1.25*on*(.4+.6*tamis)*sb*ond*nz*FB.sal);m.setColorAt(i,c)}m.instanceColor.needsUpdate=true}
+    LAMPES.forEach(([l,i])=>l.intensity=i*(.15+.85*niv)*am);HEMI.intensity=.5*am;DIRL.intensity=am;
+    ambiance();
+    if(LISERE)LISERE.color.set(GC0.neon).lerp(RUBIS,rubis).multiplyScalar(1.15*Math.min(1,.25+niv)*(1+SB.ecl*.8+FB.ecl*.8)*FB.cadre);
+  }
+  // Teintes fixes du décor (fond, grille du sol, cadre de l'écran, liseré du plateau, lumières d'appoint) : du bleu au rubis.
+  const RUB=new THREE.Color(),CHAUD=new THREE.Color(0xFFD9CC),mel=(c,a,b,v)=>c.setHex(a).lerp(RUB.setHex(b),v);let ambVu='',ambP=null;
+  function ambiance(){
+    const cle=rubis.toFixed(3)+FB.lum.toFixed(3)+FB.cadre.toFixed(3)+(P===ambP);if(cle===ambVu)return;ambVu=cle;ambP=P;const r=rubis,l=FB.lum;
+    mel(scene.background,0x03040E,0x0B0204,r).multiplyScalar(.15+.85*l);scene.fog.color.copy(scene.background);mel(HEMI.color,0x8FA8FF,0xFFA0A8,r);mel(HEMI.groundColor,0x0A0F30,0x2A0408,r);scene.environmentIntensity=.28*l*(1-.6*r);
+    if(CONTRE)mel(CONTRE.color,0x5A8CFF,0xFF4A5E,r);if(GRILLE)mel(GRILLE.color,0xFFFFFF,0xFF1C22,r).multiplyScalar(l);
+    if(CORPS){mel(CORPS.color,0x2A3160,0x4A1822,r).multiplyScalar(.1+.9*l);mel(CORPS.emissive,0x0A0F30,0x1C0408,r).multiplyScalar(l)}
+    if(CADRE){mel(CADRE.color,0x7B52E6,0xC81E38,r).multiplyScalar(FB.cadre);mel(CADRE.emissive,0x220E55,0x5A0814,r).multiplyScalar(FB.cadre)}
+    if(P)mel(P.neons[0].material.color,0xA77BE0,0xFF3350,r).multiplyScalar(.95);
+  }
+  /* ---------- Bascule en finale (story 16.2) ----------
+     Horloge de js/finale.js (FT, G.fin.t0) : la salle s'éteint avec le sol, deux battements sur l'écran noir, liseré
+     retracé, un projecteur par finaliste, « Finale » qui claque. Ensuite : message de l'écran (gfinMsg) en fondu, coup de
+     projecteur sur le gagnant d'une manche (G.fin.coup), lumière baissée avant la manche décisive. */
+  const SPOTS=[0,1].map(i=>{const c=i?CHAUD:RUBIS,sp=new THREE.SpotLight(c,0,0,.2,.55,0),g=new THREE.ConeGeometry(1,1,64,24,true);g.translate(0,-.5,0);
+    const u={teinte:{value:new THREE.Color()}},m=new THREE.Mesh(g,null);m.visible=false;m.frustumCulled=false;sp.castShadow=false;scene.add(sp,sp.target,m);return{c,sp,m,u,cle:''}});
+  function viser(k,o,f){
+    const q=SPOTS[k];if(!q.m.material||!q.m.material.uniforms){q.m.material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:q.u,vertexShader:FAIS.v,fragmentShader:FAIS.f})}
+    q.m.visible=f>.01;q.sp.intensity=f*2.6;if(!q.m.visible)return;
+    const b=centreNom(o),cle=[o,b.x,b.z,P.k].join();
+    if(cle!==q.cle){q.cle=cle;const cs=G.cells.filter(c=>c.owner===o).length,l=S*(cs<2?.5:cs<5?.75:1.05),h=new THREE.Vector3((k?1:-1)*(P.W*.62+2*P.k),9*P.k,-P.D*.35),d=b.clone().sub(h),n=d.length();
+      q.m.position.copy(h);q.m.scale.set(l,n,l);q.m.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),d.normalize());
+      q.sp.position.copy(h);q.sp.target.position.copy(b);q.sp.angle=Math.atan(l*1.15/n);q.sp.target.updateMatrixWorld()}
+    q.u.teinte.value.copy(q.c).multiplyScalar(.6*f);
+  }
+  function finaleAnim(now){
+    const F=gfinActive()?G.fin:null,rouge=!!(F&&F.rouge);let actif=false;
+    if(!F){
+      if(FB.on){FB.on=false;FB.sal=FB.lum=FB.lis=FB.cadre=FB.logo=1;FB.ecl=0;FE.vu=FE.but='|';FE.texte.visible=FE.ligne.visible=false;SPOTS.forEach((q,k)=>{q.m.visible=false;q.sp.intensity=0});bloom.strength=.45}
+      if(FB.gros>0){FB.gros=FB.gros<.004?0:FB.gros*.93;tailleEcran();actif=true}
+      // Sacre ou partie arrêtée : l'écran reprend son fond bleu en fondu.
+      if(FE.k>0){FE.k=Math.max(0,FE.k-.04);FE.fond.material.opacity=FE.k;FE.fond.visible=FE.k>0;actif=true}
+      return actif;
+    }
+    FB.on=true;
+    const e=F.t0?now-F.t0:1e9,seq=F.t0&&!F.tFin,ap=F.tFin?now-F.tFin:0,s=(t,b,d)=>ease((t-b)/d),bat=(t,b)=>t<b?0:Math.exp(-(t-b)/170)+(t<b+260?0:.55*Math.exp(-(t-b-260)/130));
+    let f0=0,f1=0,msg=0;
+    // Écran agrandi : d'un coup dans le noir, puis en suivant la caméra vers le duel et au retour.
+    {const c=rouge&&P.vue!=='duel'?1:0;if(seq)FB.gros=c;else if(FB.gros!==c){const d=c-FB.gros;FB.gros=Math.abs(d)<.004?c:FB.gros+d*.05;actif=true}tailleEcran()}
+    if(seq){
+      const nuit=s(e,FT.rangs,FT.eteint);actif=true;
+      if(!rouge){FB.sal=1-nuit;FB.lum=1-nuit;FB.cadre=1-nuit;FB.lis=e<FT.rangs+FT.eteint?1:0;FB.logo=1-s(e,FT.rangs+FT.eteint*.6,300);FE.k=s(e,FT.rangs+FT.eteint*.6,300)}
+      else{f0=F.on[0]?1+Math.exp(-(e-FT.a)/220):0;f1=F.on[1]?1+Math.exp(-(e-FT.b)/220):0;
+        FB.sal=0;FB.lum=(F.on[0]?.4:0)+(F.on[1]?.3:0);FB.cadre=0;FB.lis=s(e,FT.neon,FT.trace);FB.logo=0;FE.k=1}
+      const l=bat(e,FT.bat[0])+bat(e,FT.bat[1]);FE.ligne.material.opacity=Math.min(1,l);FE.ligne.visible=l>.01;
+      FE.fond.material.color.setScalar(0);bloom.strength=.45+.5*Math.min(1,l);
+    }else{
+      // Salle en Rubis ; elle retombe tant que la catégorie de la manche décisive n'est pas choisie.
+      const bas=F.ph==='mystere'&&F.msg?.3:1,v=(c,d)=>{const x=c+(d-c)*.07;if(Math.abs(d-x)>.004){actif=true;return x}return d};
+      if(ap<1500){const m=s(ap,0,900);FB.sal=m;FB.lum=.7+.3*m;actif=true}else{FB.sal=v(FB.sal,bas);FB.lum=v(FB.lum,.45+.55*bas)}
+      FB.lis=FB.cadre=1;FE.ligne.visible=false;FE.k=1;FE.fond.material.color.setScalar(1);
+      FB.ecl=F.t0&&ap<900?Math.exp(-ap/170):0;bloom.strength=.45+.9*FB.ecl;if(FB.ecl>.01)actif=true;
+      if(F.t0&&ap<1600)f0=f1=1-s(ap,500,1000);
+      const c=F.coup,h=c&&F.ph!=='duel'?Math.max(0,1-(now-c.t0)/1500):0;if(h>0){actif=true;if(c.i)f1=Math.max(f1,1.6*h);else f0=Math.max(f0,1.6*h)}
+      // Message : l'ancien s'efface (0,4 s), le nouveau s'allume ; la catégorie suit 0,6 s après le titre.
+      const but=gfinMsg().join('|');
+      if(but!==FE.but){FE.but=but;FE.t0=now}
+      const q=now-FE.t0,meme=FE.vu===but;
+      if(!meme&&(FE.vu==='|'?FB.logo<.05:q>=400)){FE.vu=but;FE.t0=now;if(but!=='|')ecrireFinale(but,0);FE.cat=0;actif=true}
+      else if(!meme){msg=FE.vu==='|'?0:1-q/400;actif=true}
+      if(FE.vu===but&&but!=='|'){const u=now-FE.t0,a=s(u,FT.cat,400);msg=F.t0&&ap<400?1:Math.min(1,.15+u/160);if(but.split('|')[1]&&a!==FE.cat){FE.cat=a;ecrireFinale(but,a)}if(u<FT.cat+450)actif=true;FE.texte.scale.setScalar(1+.2*Math.exp(-u/110))}
+      // Logo seulement quand l'écran n'a rien à dire (retour d'une manche), jamais sous un message.
+      const lo=FE.vu==='|'&&but==='|'?1:0;FB.logo+=(lo-FB.logo)*.16;if(Math.abs(lo-FB.logo)>.01)actif=true;else FB.logo=lo;
+    }
+    FE.fond.visible=FE.k>0;FE.fond.material.opacity=FE.k;FE.texte.visible=msg>.01;FE.texte.material.opacity=msg;
+    if(P.vue==='duel'&&enDuel())f0=f1=0,FE.texte.visible=false;
+    viser(0,F.a,f0);viser(1,F.b,f1);
+    return actif;
   }
   /* Zoom de la vue Duel (story 14.10, démo validée par Ced le 18/12/2026) : une fois la caméra posée en vue Duel, quand
      l'animateur commence à sortir (début du compte à rebours), elle avance vers le grand écran jusqu'à ce qu'il remplisse
@@ -351,7 +465,7 @@ export function monter(S3){
       // Plateau toujours plat. Allumage : la case sort du noir par un éclair blanc qui s'éteint en 0,9 s, avec un léger
       // décalage du centre vers les bords du rang. Case tirée : lumière qui pulse doucement.
       const dec=Math.abs((u.i%P.nx)-(P.nx-1)/2)*70,fl=u.fl?(now-u.fl-dec)/900:9;
-      if(fl<0){couleur.set(GC.dark||'#0B1548');d.material.color.copy(couleur).multiplyScalar(u.fond);d.material.emissive.copy(couleur);d.material.emissiveIntensity=.06;actif=true}
+      if(fl<0){couleur.set(gfinActive()?FNOIR:GC.dark||'#0B1548');d.material.color.copy(couleur).multiplyScalar(u.fond);d.material.emissive.copy(couleur);d.material.emissiveIntensity=.06;actif=true}
       else if(fl<1){const f=Math.pow(1-fl,1.8);if(!u.d){couleur.copy(u.vers);d.material.color.copy(couleur).lerp(blanc,f*.7).multiplyScalar(u.fond);d.material.emissive.copy(couleur).lerp(blanc,f)}
         d.material.emissiveIntensity=.06+f*.8;actif=true}
       else if(u.pk){d.material.emissiveIntensity=.06+.22*(.5+.5*Math.sin(now/170));actif=true}
@@ -370,13 +484,14 @@ export function monter(S3){
     if(orAnim(now))actif=true;
     if(sacreAnim(now))actif=true;
     // Liseré : tracé en 1,8 s depuis l'avant, pendant l'allumage.
-    const tr=!enAllumage?1:!P.ts?0:ease((now-P.ts)/TRACE);if(tr<1&&P.ts)actif=true;
-    P.neons.forEach(m=>{const n=m.geometry.index.count;m.geometry.setDrawRange(0,tr>=1?n:Math.floor(n*tr/48)*48)});
+    const tr0=!enAllumage?1:!P.ts?0:ease((now-P.ts)/TRACE);if(tr0<1&&P.ts)actif=true;
+    if(finaleAnim(now))actif=true;
+    P.neons.forEach(m=>{const n=m.geometry.index.count,tr=enAllumage?tr0:FB.lis;m.geometry.setDrawRange(0,tr>=1?n:Math.floor(n*tr/48)*48)});
     // Salle : éteinte pendant l'allumage, puis cascade de 2,5 s ; logo à la fin. Baissée pendant le tirage.
     niv=P.cs?ease((now-P.cs)/CASCADE):enAllumage?0:1;if(P.cs&&now-P.cs<CASCADE+1400)actif=true;
     logoMat.opacity=logoMat.map?(P.cs?ease((now-P.cs-1200)/1200):enAllumage?0:1):0;
     // Vue Duel (story 14.6) : le logo reste sur le grand écran pendant l'attente, puis s'efface sous l'élément du duel.
-    {const g=enDuel()&&/\bph-(cd|run|end)\b/.test(GAME.className)&&!ZD.logo?0:1;logoD+=(g-logoD)*.18;if(Math.abs(g-logoD)>.004)actif=true;else logoD=g;logoMat.opacity*=logoD}
+    {const g=enDuel()&&/\bph-(cd|run|end)\b/.test(GAME.className)&&!ZD.logo?0:1;logoD+=(g-logoD)*.18;if(Math.abs(g-logoD)>.004)actif=true;else logoD=g;logoMat.opacity*=logoD*FB.logo}
     if(animAnim(now))actif=true;
     // Salle baissée pendant le tirage ; plus encore en vue Duel (retour de Ced, 17/12/2026 : les projecteurs éblouissaient l'écran).
     const tg=P&&P.vue==='duel'?DUEL.tamis:typeof G!=='undefined'&&G&&G.draw?.65:1;tamis+=(tg-tamis)*.08;if(Math.abs(tg-tamis)>.003)actif=true;else tamis=tg;
@@ -506,11 +621,12 @@ export function monter(S3){
   function demander(){if(!visible||id)return;clearTimeout(minu);minu=0;id=requestAnimationFrame(tic)}
   function tic(){id=0;if(!visible||S3.introActive)return; /* intro 3D en cours (story 14.8) : elle a le canvas */const now=performance.now(),actif=majAnim(now);couleurs(now);majEcran();comp.render();
     if(actif)demander();else if(!minu)minu=setTimeout(()=>{minu=0;demander()},66)}
+  function tailleEcran(){const g=GROS*FB.gros;ecran.scale.setScalar(P.k*(1+g));ecran.position.copy(P.ec);ecran.position.y+=g*ECH/2*P.k}
   function disposer(nx,ny){
     const k=Math.max(nx,ny)/4,W=nx*S,D=ny*S,zS=-D/2-4.2*k;
     LUM=[];construirePlateau(nx,ny);construireDuel(k);construireSalle(W,D,zS,k);
-    duel.position.z=zS;ecran.scale.setScalar(k);ecran.position.set(0,2.75*k,zS-3.3*k);
-    P.k=k;P.zS=zS;P.vue=vueVoulue();anc=0;cadrer();
+    duel.position.z=zS;P.k=k;P.ec=new THREE.Vector3(0,2.75*k,zS-3.3*k);tailleEcran();
+    P.zS=zS;P.vue=vueVoulue();anc=0;cadrer();
   }
   /* Vues (story 14.3 ; vue Duel : 14.6). Gradins : le plateau dans la moitié basse, l'estrade et l'écran derrière.
      Grille : vue presque de dessus, inclinée de 13°, pour lire les catégories. */
@@ -518,25 +634,38 @@ export function monter(S3){
   const GAME=document.getElementById('game');
   // Vue Duel : l'écran du duel est affiché (pas pendant sa sortie, .dsort) et une partie en grille est en cours.
   const ecranDuel=()=>!!(GAME&&!GAME.hidden&&typeof G!=='undefined'&&G),enDuel=()=>ecranDuel()&&!GAME.classList.contains('dsort')&&!GAME.classList.contains('dsort3');
-  const vueVoulue=()=>enDuel()?'duel':typeof G!=='undefined'&&G&&G.lit===true?'grille':'gradins';
+  // Vue Finale (story 16.2) : dès que la bascule recule vers le grand écran, et entre les manches.
+  const vueVoulue=()=>enDuel()?'duel':gfinActive()&&G.fin.ecran?'finale':typeof G!=='undefined'&&G&&G.lit===true?'grille':'gradins';
+  /* Cadrage de la finale : la caméra, à hauteur fixe au-dessus du plateau, recule jusqu'à ce que le haut de l'écran, le bord
+     avant du plateau et sa largeur tiennent dans l'image ; le regard est centré entre les deux. */
+  const GROS=.5; // grand écran agrandi en finale (posé sur le même bas), rangé pendant les duels
+  function poseFinale(asp,t){
+    const ec=P.ec,g=1+GROS,haut=ec.y+(GROS*ECH/2+(ECH/2+.12)*g)*P.k,zE=ec.z,zB=P.D/2+.2,fy=Math.atan(t);
+    let q=null;for(let z=zB+1;z<zB+60;z+=.1){const y=P.D*.62+(z-zB)*.3,aH=Math.atan2(haut-y,z-zE),aB=Math.atan2(-y,z-zB),ouv=aH-aB;
+      if(ouv/2>fy*.94)continue;const m=(aH+aB)/2,d=Math.hypot(y,z-zB)*Math.cos(aB-m);if((P.W/2+.2)/d>t*asp*.94)continue;
+      q={p:new THREE.Vector3(0,y,z),c:new THREE.Vector3(0,y+Math.tan(m)*10,z-10)};break}
+    return q||{p:new THREE.Vector3(0,P.D,P.D*3),c:new THREE.Vector3(0,ec.y*.5,0)};
+  }
   function poses(){
     const asp=innerWidth/Math.max(1,innerHeight),t=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),fovH=2*Math.atan(t*asp);
     const d=Math.max((P.W*2.05)/(2*Math.tan(fovH/2)),P.D*2.05),dh=Math.max(P.D*1.22/(2*t),P.W*1.2/(2*Math.tan(fovH/2))),a=THREE.MathUtils.degToRad(13);
     return{gradins:{p:new THREE.Vector3(0,d*.5,d*.86+P.D*.2),c:new THREE.Vector3(0,1.15*P.k,-P.D*.36)},
+      /* Finale (story 16.2) : le grand écran en haut et le plateau en bas, dans la même image. */
+      finale:poseFinale(asp,t),
       grille:{p:new THREE.Vector3(0,dh*Math.cos(a)*1.04,dh*Math.sin(a)*1.04),c:new THREE.Vector3(0,0,-P.D*.02)},
       /* Duel (story 14.6, photo de l'émission fournie par Ced) : face au grand écran, à hauteur d'homme, l'écran occupe
          environ 58 % de la largeur et le haut de l'image ; les candidats sont sur les côtés, le bandeau du duel en bas. */
-      duel:(()=>{const ec=ecran.position,de=Math.max(ECW*P.k/DUEL.larg/(2*Math.tan(fovH/2)),ECH*P.k/.5/(2*t));
+      duel:(()=>{const ec=P.ec,de=Math.max(ECW*P.k/DUEL.larg/(2*Math.tan(fovH/2)),ECH*P.k/.5/(2*t));
         return{p:new THREE.Vector3(0,ec.y-DUEL.bas*P.k,ec.z+de),c:new THREE.Vector3(0,ec.y-DUEL.vise*P.k,ec.z)}})(),
       /* Zoom de la vue Duel (story 14.10) : l'écran, cadre compris, remplit l'espace entre une marge en haut et le haut du
          bandeau (au plus zoom.larg de la largeur) ; caméra abaissée face à l'écran, sans inclinaison (pas d'effet de trapèze). */
-      zoom:(()=>{const ec=ecran.position,Z=DUEL.zoom,b=document.querySelector('#game .dband'),r=b&&b.getBoundingClientRect(),H=Math.max(1,innerHeight);
+      zoom:(()=>{const ec=P.ec,Z=DUEL.zoom,b=document.querySelector('#game .dband'),r=b&&b.getBoundingClientRect(),H=Math.max(1,innerHeight);
         const bas=(r&&r.height?r.top/H:.72)-Z.ecart,haut=Z.marge,Ef=(ECW+.3)*P.k,Eh=(ECH+.3)*P.k;
         let h=Math.max(.2,bas-haut);if(h*(Ef/Eh)/asp>Z.larg)h=Z.larg*asp*Eh/Ef;
         const d=Eh/(2*h*t),y=ec.y-(1-(haut+bas))*t*d;
         return{p:new THREE.Vector3(0,y,ec.z+d),c:new THREE.Vector3(0,y,ec.z)}})(),
       // Sacre (story 14.5) : face au grand écran, un peu au-dessus ; l'écran occupe environ 70 % de la largeur.
-      ecran:(()=>{const ec=ecran.position,de=Math.max(ECW*P.k*1.42/(2*Math.tan(fovH/2)),ECH*P.k*1.9/(2*t)),dir=new THREE.Vector3(0,.2,1).normalize();
+      ecran:(()=>{const ec=P.ec,de=Math.max(ECW*P.k*1.42/(2*Math.tan(fovH/2)),ECH*P.k*1.9/(2*t)),dir=new THREE.Vector3(0,.2,1).normalize();
         return{p:ec.clone().addScaledVector(dir,de),c:ec.clone().add(new THREE.Vector3(0,-.12*P.k,0))}})()};
   }
   function cadrer(){
@@ -551,7 +680,7 @@ export function monter(S3){
     if(P.vue===v)return anc?Math.max(0,anc.t0+anc.d-now):0;
     const de=P.vue;P.vue=v;const q=poses()[v];
     if(!visible){anc=0;cadrer();return 0}
-    anc={t0:now,d:1800,p0:cam.position.clone(),c0:CIBLE.clone(),p1:q.p,c1:q.c};
+    anc={t0:now,d:v==='finale'?FT.camD:1800,p0:cam.position.clone(),c0:CIBLE.clone(),p1:q.p,c1:q.c};
     /* Plateau ↔ duel (story 14.6) : la caméra plonge vers le grand écran en passant au-dessus du fond du plateau
        (courbe de Bézier), et revient par le même chemin. */
     if(v==='duel'||de==='duel'){const a=v==='duel'?anc.p0:anc.p1,b=v==='duel'?anc.p1:anc.p0,M=DUEL.voies[DUEL.voie];
@@ -623,7 +752,7 @@ export function monter(S3){
   document.fonts&&document.fonts.ready.then(()=>{if(P)P.refaire=true;plus()});
   S3.rendre=rendre;
   S3.plateau={recopier,finVague,sacre,duel:DUEL,vers:()=>P&&visible?vers(vueVoulue()):0,
-    etat:()=>({niv,tamis,zoom:ZD.v,vue:P&&P.vue,glisse:!!anc,anim:ANIM?{x:ANIM.position.x,vu:ANIM.visible}:null,trace:P&&P.neons?Math.min(1,P.neons[0].geometry.drawRange.count/P.neons[0].geometry.index.count):0,logo:logoMat.opacity,vague:VG.uR.value,sacre:SC?{t:SC.t,carton:CART.material.opacity,pen:SB.pen,or:orForce,ecran:SC.u}:null,or:orForce,gain:!!(P&&P.gain),plus:!!(P&&P.plus),perdant:P&&P.vk?P.fOld:1}),focus:()=>P&&P.focusI!=null?P.pos(P.focusI):null,dalles:()=>P?P.dalles:[],etiquettes:()=>P?P.etiq:new Map(),sortants:()=>P?P.sortants:new Set(),lignes:()=>P?P.traits:[],camera:cam,visible:()=>visible};
+    finale:()=>({...FB,rubis,vu:FE.vu,spots:SPOTS.map(q=>q.sp.intensity)}),etat:()=>({niv,tamis,zoom:ZD.v,vue:P&&P.vue,glisse:!!anc,anim:ANIM?{x:ANIM.position.x,vu:ANIM.visible}:null,trace:P&&P.neons?Math.min(1,P.neons[0].geometry.drawRange.count/P.neons[0].geometry.index.count):0,logo:logoMat.opacity,vague:VG.uR.value,sacre:SC?{t:SC.t,carton:CART.material.opacity,pen:SB.pen,or:orForce,ecran:SC.u}:null,or:orForce,gain:!!(P&&P.gain),plus:!!(P&&P.plus),perdant:P&&P.vk?P.fOld:1}),focus:()=>P&&P.focusI!=null?P.pos(P.focusI):null,dalles:()=>P?P.dalles:[],etiquettes:()=>P?P.etiq:new Map(),sortants:()=>P?P.sortants:new Set(),lignes:()=>P?P.traits:[],camera:cam,visible:()=>visible};
   majVisible();
 }
 // Générateur pseudo-aléatoire stable (étoiles identiques d'une partie à l'autre).

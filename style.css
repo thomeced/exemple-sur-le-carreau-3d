@@ -717,19 +717,35 @@ html.slc-finale .dtab{color:#FF6B7E}
 html.slc-finale .dtxt{color:#F1C9CF}html.slc-finale .dans.run .dtxt{color:#C98F99}
 html.slc-finale .dtab::before{background:linear-gradient(90deg,rgba(255,45,74,0),#FF2D4A 25%,#FF2D4A 75%,rgba(255,45,74,0))}
 html.slc-finale #game .side.on .nm,html.slc-finale #game .side.on .tm{box-shadow:0 0 1.75vw rgba(255,60,85,.5),var(--bo),inset 0 1px 0 rgba(255,255,255,.22)}
-/* Carton de la finale sur le plateau. */
-.gfin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
-.gfinc{width:min(62vw,1180px);min-height:min(46vh,520px);box-sizing:border-box;padding:2.4% 4%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1vw,20px);text-align:center;animation:gfpop .5s ease-out}
-@keyframes gfpop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
-.gfbig{margin:0;font:800 clamp(2.4rem,6.4vw,8.5rem)/1 var(--disp);text-transform:uppercase;letter-spacing:.04em;color:#FF4D63;text-shadow:0 0 2.2vw rgba(255,45,74,.7)}
-html.lite .gfbig{text-shadow:none}
-.gfmid{margin:0;font:700 clamp(1.4rem,3.2vw,4.2rem)/1.15 var(--disp);color:#fff}
-.gfs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(8px,1.2vw,24px);margin-top:clamp(4px,1vw,18px);font:700 clamp(1rem,1.9vw,2.6rem)/1.2 var(--disp);color:#F1C9CF}
-.gfn{text-transform:uppercase}
-.gfp{color:#FF4D63;letter-spacing:.2em}
-.gfsc{color:#fff;font-size:1.25em;padding:0 .4em}
-html.slc3d-grid .gfin .gfinc{background:radial-gradient(ellipse at 50% 30%,rgba(74,10,22,.92),rgba(20,2,5,.94) 72%)}
-@media(prefers-reduced-motion:reduce){.fbeams{display:none!important}.gfinc{animation:none}}
+/* Grand écran de la finale (story 16.2), sans 3D : au-dessus du plateau, qui rapetisse pour lui faire place. Il ne s'affiche
+   que dans le noir de la bascule, donc sans saut visible. --fe : hauteur de l'écran. */
+#grid{--fe:clamp(150px,38vh,460px)}
+.gfin{flex:none;display:flex;justify-content:center;width:100%;height:var(--fe);margin-top:clamp(10px,1.4vh,20px);pointer-events:none}
+.gfin[hidden]{display:none}
+.gfinc{height:100%;aspect-ratio:2.2;max-width:92%;box-sizing:border-box;padding:0 3%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--fe)*.05);text-align:center;transition:opacity .15s}
+.gfbig{margin:0;font:800 calc(var(--fe)*.26)/1 var(--disp);color:#fff;text-shadow:0 0 1.6vw rgba(255,45,74,.85);transition:font-size .3s}
+.gfbig.petit{font-size:calc(var(--fe)*.13);color:#F1C9CF}
+.gfmid{margin:0;font:800 calc(var(--fe)*.19)/1.08 var(--disp);color:#fff;text-shadow:0 0 1.6vw rgba(255,45,74,.85);text-wrap:balance}
+html.lite .gfbig,html.lite .gfmid{text-shadow:none}
+.gfbig.va{animation:gfva .3s ease-out both}.gfmid.va{animation:gfva .4s .6s ease-out both}
+@keyframes gfva{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:none}}
+.gfin:not([hidden])~.gboard{width:min(100%,80vw,calc((100vh - 52px - 60px - var(--fe))/var(--gr,.54)));margin-top:clamp(14px,2.4vh,30px)}
+.gl .gfpt{fill:#fff;letter-spacing:.14em}
+/* Bascule : noir sur le décor (.fnoir), liseré et écran éteints, ligne rouge qui bat, liseré retracé. */
+.fnoir{position:fixed;inset:0;z-index:-1;background:#000;opacity:0;pointer-events:none;transition:opacity .7s ease}
+html.slc-fin-noir .fnoir{opacity:1;transition-duration:.25s}
+.fnoir i{position:absolute;left:50%;top:24vh;width:min(70vw,84vh);height:clamp(3px,.5vh,6px);margin-left:calc(min(70vw,84vh)/-2);background:#FFC2C9;box-shadow:0 0 3vh 1vh rgba(255,45,74,.75);opacity:0}
+html.lite .fnoir i{box-shadow:none;background:#FF2D4A}
+html.slc-fin-bat .fnoir i{animation:gfbat .75s linear both}
+@keyframes gfbat{0%{opacity:0}5%{opacity:1}30%{opacity:.18}37%{opacity:.75}100%{opacity:0}}
+html.slc-fin-noir .gfinc{opacity:0}
+html.slc-fin-noir #grid::before,html.slc-fin-noir #grid::after{opacity:0}
+html.slc-fin-noir:not(.slc-fin-neon) #gboard :is(.gneon,.gbed,.ge){visibility:hidden}
+html.slc-fin-noir #gboard .gbed{fill:#050103}
+/* En 3D : le texte est sur l'écran du décor, #gfin ne sert plus qu'aux lecteurs d'écran. */
+html.slc3d-grid .gfin{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0)}
+html.slc3d-grid .fnoir{display:none}
+@media(prefers-reduced-motion:reduce){.fbeams{display:none!important}.gfbig.va,.gfmid.va{animation:none}.fnoir i{display:none}.fnoir,.gfbig{transition-duration:.3s}}
 /* Régie : finale (score, choix de l'ordre et de la manche décisive). */
 .rfsc{margin:2px 0 0;font:700 1.05rem/1.3 var(--disp);color:#FFB3BD;letter-spacing:.02em}
 #rgrid .rfin h3{color:#FF6B7E}
@@ -771,10 +787,10 @@ html.slc3d-grid .fbeams{display:none!important} /* en 3D, les projecteurs de la 
   html:not(.slc-arb) .dend{gap:6px}
   html:not(.slc-arb) .dend .dcup{width:min(70px,16vh)}
   html:not(.slc-arb) #win{font-size:min(2.6rem,11vh)}
-  /* Cartons de la finale et du sacre. */
-  html:not(.slc-arb) .gfinc{min-height:0;padding:12px 24px;gap:6px}
-  html:not(.slc-arb) .gfbig{font-size:min(2.4rem,11vh)}
-  html:not(.slc-arb) .gfmid{font-size:min(1.4rem,6.5vh)}
+  /* Grand écran de la finale et carton du sacre. */
+  html:not(.slc-arb) #grid{--fe:min(36vh,150px)}
+  html:not(.slc-arb) .gfin{margin-top:0}
+  html:not(.slc-arb) .gfin:not([hidden])~.gboard{width:min(100%,calc((var(--hu) - var(--fe) - 34px)/var(--gr,.54)));margin-top:14px}
   html:not(.slc-arb) .gsacrec{height:min(84vh,420px);padding:8px 4%;gap:2px}
   html:not(.slc-arb) .gsacrec .gslogo{width:min(19.2vw,38vh)}
   html:not(.slc-arb) .gsacrec .dcup{width:min(56px,13vh)}
