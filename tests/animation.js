@@ -138,7 +138,7 @@ lancer('animation',async env=>{
   await jeu.waitForSelector('#grid:not([hidden])');
   // Plateau allumé, avant le tirage (story 7.1) : présenter les joueurs.
   await avancerJusqua(jeu,jeu,()=>G.lit==='attente',{pas:250,max:8000,quoi:'plateau allumé'});
-  await regie.waitForFunction(()=>/présent/.test(document.getElementById('ranl').textContent));
+  await regie.waitForFunction(()=>/présent/i.test(document.getElementById('ranl').textContent));
   const pres=await regie.evaluate(()=>({l:animLignes({k:'attente',nb:'4'}),vide:animLignes({k:'attente',nb:''}).length,nb:animFill(ANIM.attente[0][0],{nb:'4'})}));
   attendu(pres.l.length===2&&pres.vide===2&&pres.nb.startsWith('4 candidats, 4 catégories'),'Répliques de présentation : '+JSON.stringify(pres));
   await allumerEtTirer(jeu,regie);
