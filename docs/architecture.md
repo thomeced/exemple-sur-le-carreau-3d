@@ -77,7 +77,8 @@ Nouveaux fichiers des epics suivants : `js/aide.js` (E1 : cartes, bandeau, guide
 |---|---|---|
 | `slc-guide-vu` | téléphone, `localStorage` | `1` quand le guide de l'arbitre a été vu ou passé (EF3) |
 | `slc-lite` | écran du jeu, `localStorage` | `1` après `?lite=1` : mode allégé gardé sur cet appareil (story 2.7) ; effacé par `?lite=0` |
-Rien d'autre de nouveau : pas de mémoire des éléments déjà vus (écartée par Ced).
+| `slc-temps` | régie et écran, `localStorage` | temps par joueur : `40`, `50` ou `60` (story 17.1) |
+| `slc-vus` | écran du jeu, `localStorage` | éléments déjà vus par catégorie, avec le numéro du duel (story 17.1 ; la mémoire, d'abord écartée, a été demandée après les tests de Noël 2026) |
 
 ## 5. Flux principaux
 

@@ -1,9 +1,9 @@
 // Sur le carreau : le duel (niveaux, tirage des éléments, cartes, chronos, bonne réponse et « Passé », envoi à la régie).
 const lvl=()=>niveauPour(S.joues); // S.joues : éléments déjà joués dans ce duel (S.n compte les ticks du chrono)
-function fill(){PRE.vu.clear();S.pool=LVLS.map(()=>[]).concat([[]]);for(const it of S.src)S.pool[it[2]].push(it);S.pool.forEach(shuffle)}
+function fill(){PRE.vu.clear();S.pool=LVLS.map(()=>[]).concat([[]]);for(const it of S.src)S.pool[it[2]].push(it);S.pool.forEach(p=>vusTrier(S.vk,p))}
 function card(){
   const L=lvl(),order=[L,L-1,L+1,L-2,L+2,L-3,L+3,L-4,L+4].filter(l=>l>=1&&l<=LVL_MAX);
-  if(!S.pool[L].length)S.pool[L]=shuffle(S.src.filter(x=>x[2]===L&&x!==S.cur));
+  if(!S.pool[L].length)S.pool[L]=vusTrier(S.vk,S.src.filter(x=>x[2]===L&&x!==S.cur));
   let l=order.find(x=>S.pool[x].length);
   if(!l){fill();l=order.find(x=>S.pool[x].length)}
   S.cur=S.pool[l].pop();
@@ -41,6 +41,7 @@ function paintCard(el,type,disp,img,cons,aff){
 }
 function showCard(){
   if(!S.started){$('card').className='';$('card').textContent='';return}
+  vuMarque(S.vk,S.cur); // affiché : il ne reviendra qu'après les autres (story 17.1)
   paintCard($('card'),S.type,S.disp,S.cur[3]&&S.cur[3].img,S.consigne||TYPES[S.type].consigne,S.affichage);
 }
 function flash(cls,txt){$('msg').className=cls;$('msg').textContent=txt;clearTimeout(flashT);flashT=setTimeout(()=>{$('msg').className='';$('msg').textContent=''},1000)}

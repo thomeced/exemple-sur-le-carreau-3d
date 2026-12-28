@@ -35,18 +35,18 @@
   const autoLevel=w=>{const n=Math.max(0,...first(w).split(/[\s'’-]+/).map(x=>[...x].filter(isL).length));return n<=5?1:n<=8?2:3};
   // Niveau automatique d'un élément à indices : plus il y a d'indices, plus c'est facile (4 ou plus : 1, 3 : 2, 2 : 3).
   const autoLevelInd=n=>n>=4?1:n===3?2:3;
-  /* Cache une partie des lettres, mot par mot : environ 1/3 au niveau 1 (jamais la première lettre d'un mot),
-     1/2 au niveau 2, près de 2/3 au niveau 3, 70 % au niveau 4 et 78 % au niveau 5 (story 4.2 : avant, les niveaux
-     4 et 5 retombaient au taux du niveau 2). Chaque mot garde au moins une lettre visible, les petits mots
+  /* Cache une partie des lettres, mot par mot : de 30 % au niveau 1 à 50 % au niveau 5 (story 17.1 : jusqu'à 78 % avant,
+     injouable avec des mots déjà plus rares). La première lettre de chaque mot reste toujours visible, les petits mots
      (2 lettres ou moins : « de », « d' ») restent entiers ; au moins une lettre cachée en tout. « _ » = lettre cachée. */
   function masque(w,lvl){
-    const ch=[...first(w).toUpperCase()],r=[0,.34,.5,.62,.7,.78][lvl]||.5,groups=[];let g=[];
+    const ch=[...first(w).toUpperCase()],r=[0,.3,.35,.4,.45,.5][lvl]||.35,groups=[];let g=[];
     ch.forEach((c,i)=>{if(isL(c))g.push(i);else if(g.length){groups.push(g);g=[]}});if(g.length)groups.push(g);
     const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
     let hid=0;
     groups.forEach(gr=>{
       if(gr.length<=2)return;
-      const cand=shuf(lvl===1?gr.slice(1):gr.slice()),h=Math.min(gr.length-1,cand.length,Math.max(1,Math.round(gr.length*r)));
+      // Story 17.1 : la 1re lettre de chaque mot reste toujours visible, et une autre aussi dans un mot de 3 lettres.
+      const cand=shuf(gr.slice(1)),h=Math.min(gr.length-2,Math.max(1,Math.round(gr.length*r)));
       cand.slice(0,h).forEach(i=>{ch[i]='_';hid++});
     });
     if(!hid){const all=groups.flat();if(all.length>=2)ch[all[1+Math.floor(Math.random()*(all.length-1))]]='_'}

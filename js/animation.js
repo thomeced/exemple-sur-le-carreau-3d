@@ -67,9 +67,11 @@ function animCtx(){
   const cs=String(R.consigne||'').trim(),point=/[.!?…]$/.test(cs)?'':'.',consigne=cs?cs.charAt(0).toLowerCase()+cs.slice(1)+point:'';
   return{k:'avant',a:R.names[0],b:R.names[1],cat:R.cat,ck:animCle(R.cat),type:R.type,consigne,...(R.md===1?{att:R.names[0],def:R.names[1]}:{})}; // en grille, l'attaquant est le premier
 }
+// Temps de la partie : celui de l'écran une fois lancée, sinon celui que ce téléphone va demander (story 17.1).
+const animTemps=()=>typeof GS!=='undefined'&&GS&&GS.temps&&(GS.phase==='play'||GS.phase==='over')?GS.temps:TEMPS;
 const ANIMST={k:'',n:0,vus:{},rendu:'',cache:false};
 try{ANIMST.cache=localStorage.getItem('slc-anim')==='0'}catch(e){}
-const animFill=(m,v)=>{let ok=true;const s=m.replace(/\{(\w+)\}/g,(_,x)=>{if(v[x]==null||v[x]==='')ok=false;return v[x]==null?'':v[x]});return ok?s:null};
+const animFill=(m,v)=>{let ok=true;const s=m.replace(/\{(\w+)\}/g,(_,x)=>{if(v[x]==null||v[x]==='')ok=false;return v[x]==null?'':v[x]});return ok?tempsTxt(s,animTemps()):null};
 // Ordre tiré au hasard une fois par soirée, liste par liste : tout passe avant de revenir, et la soirée suivante diffère (story 1.6).
 const ANIMORD=new WeakMap();
 const animOrdre=l=>{if(!l||l.length<2)return l||[];if(!ANIMORD.has(l))ANIMORD.set(l,shuffle(l.slice()));return ANIMORD.get(l)};
@@ -126,9 +128,9 @@ Object.defineProperty(window,'ANIM_SCRIPT_PRO',{get:()=>[T('anim.script.pro.titr
 const SCRIPT={ouvert:false,retour:null,fait:false};
 function scriptConstruire(){
   const ed=typeof PACK!=='undefined'?PACK:'famille';
-  const cle=ed+'|'+LANGC; // refait quand l'édition ou la langue du contenu change (story 13.3)
+  const cle=ed+'|'+LANGC+'|'+animTemps(); // refait quand l'édition ou la langue du contenu change (story 13.3)
   if(SCRIPT.fait===cle)return;SCRIPT.fait=cle;
-  const b=$('rscbody'),el=(t,x,cl)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(cl)e.className=cl;return e};
+  const b=$('rscbody'),el=(t,x,cl)=>{const e=document.createElement(t);if(x!=null)e.textContent=tempsTxt(x,animTemps());if(cl)e.className=cl;return e};
   b.textContent='';
   for(const[titre,blocs]of ed==='pro'?ANIM_SCRIPT.concat([ANIM_SCRIPT_PRO]):ANIM_SCRIPT){
     const s=el('section');s.append(el('h3',titre));
