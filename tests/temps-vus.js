@@ -2,7 +2,7 @@
    Lancer depuis la racine du dépôt :   node tests/temps-vus.js
 
    Vérifie :
-   - la régie propose 40, 50 et 60 s (40 par défaut), retient le choix, et l'écran lance le duel avec ce temps ;
+   - la régie propose 40, 45 et 50 s (40 par défaut), retient le choix, et l'écran lance le duel avec ce temps ;
      sans temps (ancienne régie), 40 s ; un temps inconnu est refusé ;
    - les répliques de l'animateur suivent le temps, sans toucher aux autres « quarante » ;
    - une catégorie rejouée ne montre d'abord que des éléments jamais vus, aussi après un rechargement ;
@@ -17,14 +17,14 @@ lancer('temps-vus',async env=>{
   etape('temps choisi sur la régie');
   await regie.waitForSelector('#arb #setup:not([hidden])');
   attendu(await regie.getAttribute('[data-tp="40"]','aria-pressed')==='true','40 s devrait être le temps par défaut');
-  await regie.click('[data-tp="60"]');
-  attendu(await regie.evaluate(()=>localStorage.getItem('slc-temps'))==='60','Temps non retenu');
+  await regie.click('[data-tp="45"]');
+  attendu(await regie.evaluate(()=>localStorage.getItem('slc-temps'))==='45','Temps non retenu');
   await regie.selectOption('#gmode','duel');
   await regie.click('#gosubmit');
   await jeu.waitForSelector('#game:not([hidden])');
-  attendu((await jeu.evaluate(()=>S.t.join()))==='60000,60000','Chronos : '+await jeu.evaluate(()=>S.t.join()));
-  await regie.waitForFunction(()=>GS&&GS.temps===60&&GS.phase==='play');
-  attendu(await regie.evaluate(()=>animTemps())===60,'Répliques : temps de la partie non suivi');
+  attendu((await jeu.evaluate(()=>S.t.join()))==='45000,45000','Chronos : '+await jeu.evaluate(()=>S.t.join()));
+  await regie.waitForFunction(()=>GS&&GS.temps===45&&GS.phase==='play');
+  attendu(await regie.evaluate(()=>animTemps())===45,'Répliques : temps de la partie non suivi');
 
   etape('configuration : ancienne régie, temps inconnu');
   const cfg=await jeu.evaluate(()=>{
@@ -38,9 +38,9 @@ lancer('temps-vus',async env=>{
   attendu(cfg.err!==''&&cfg.apres===40,'Une configuration refusée ne doit pas changer le temps');
 
   etape('répliques');
-  const rep=await jeu.evaluate(()=>[tempsTxt('Quarante-cinq secondes au lieu de quarante !',50),tempsTxt('Forty-five seconds instead of forty!',60),
-    tempsTxt('40 secondes, quarante pages',60),tempsTxt('quarante secondes',40)]);
-  attendu(rep.join('|')==='Cinquante-cinq secondes au lieu de cinquante !|Sixty-five seconds instead of sixty!|60 secondes, quarante pages|quarante secondes',rep.join('|'));
+  const rep=await jeu.evaluate(()=>[tempsTxt('Quarante-cinq secondes au lieu de quarante !',50),tempsTxt('Forty-five seconds instead of forty!',45),
+    tempsTxt('40 secondes, quarante pages',45),tempsTxt('quarante secondes',40),tempsTxt('Quarante secondes chacun',45)]);
+  attendu(rep.join('|')==='Cinquante-cinq secondes au lieu de cinquante !|Fifty seconds instead of forty-five!|45 secondes, quarante pages|quarante secondes|Quarante-cinq secondes chacun',rep.join('|'));
 
   etape('éléments déjà vus');
   // Joue n éléments d'une catégorie dans un vrai startDuel, et renvoie ce qui est passé à l'écran.

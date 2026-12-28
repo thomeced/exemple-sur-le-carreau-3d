@@ -150,7 +150,7 @@ function show(id){['home','setup','game','grid','end','arb'].forEach(x=>$(x).hid
 const DUEL_SEC=40;
 /* Temps par joueur au choix (story 17.1) : TEMPS secondes, réglées dans « Préparez la partie » (régie ou écran) et
    retenues sur l'appareil (slc-temps). La configuration l'envoie (cfg.temps) ; l'écran l'applique à toute la partie. */
-const TEMPS_CHOIX=[DUEL_SEC,50,60];
+const TEMPS_CHOIX=[DUEL_SEC,45,50];
 let TEMPS=DUEL_SEC;
 try{const v=+localStorage.getItem('slc-temps');if(TEMPS_CHOIX.includes(v))TEMPS=v}catch(e){}
 function tempsMet(v){
@@ -158,11 +158,12 @@ function tempsMet(v){
   document.querySelectorAll('[data-tp]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.tp===TEMPS)));
 }
 // Les répliques de l'animateur parlent de « quarante secondes » : même phrase avec le temps de la partie.
-const TEMPS_MOTS={50:{quarante:'cinquante',forty:'fifty'},60:{quarante:'soixante',forty:'sixty'}};
+// [temps, temps avec les 5 s de la case d'or].
+const TEMPS_MOTS={45:{quarante:['quarante-cinq','cinquante'],forty:['forty-five','fifty']},50:{quarante:['cinquante','cinquante-cinq'],forty:['fifty','fifty-five']}};
 function tempsTxt(s,sec){
   const m=TEMPS_MOTS[sec];if(!m||typeof s!=='string')return s;
-  const mot=w=>{const r=m[w.toLowerCase()];return w[0]===w[0].toLowerCase()?r:r[0].toUpperCase()+r.slice(1)};
-  return s.replace(/(quarante|forty)(?=(?:-cinq|-five)? sec)/gi,mot).replace(/(au lieu de |instead of )(quarante|forty)/gi,(_,a,w)=>a+mot(w)).replace(/\b40(?= sec)/g,String(sec));
+  const mot=(w,or)=>{const r=m[w.toLowerCase()][or?1:0];return w[0]===w[0].toLowerCase()?r:r[0].toUpperCase()+r.slice(1)};
+  return s.replace(/(au lieu de |instead of )(quarante|forty)(?!-)|(quarante|forty)(-cinq|-five)?(?= sec)/gi,(_,av,w,v,or)=>av?av+mot(w):mot(v,or)).replace(/\b40(?= sec)/g,String(sec));
 }
 /* Éléments déjà vus (story 17.1) : par catégorie, le numéro du dernier duel où chaque élément est passé à l'écran.
    Retenu sur l'écran du jeu (slc-vus), d'une partie et d'une soirée à l'autre. vusTrier() range une réserve pour card(),

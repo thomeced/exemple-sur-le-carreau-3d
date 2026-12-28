@@ -203,7 +203,7 @@ Plans `plans/retours-tests-noel-2026.md` et `plans/nouvelles-categories-lot-2.md
 
 | Story | Titre | Dépend de | Statut |
 |---|---|---|---|
-| [17.1](17.1-temps-memoire-trous.md) | Temps par joueur au choix (40, 50 ou 60 s), éléments jamais vus d'abord, mots à trous plus faciles | — | En revue |
+| [17.1](17.1-temps-memoire-trous.md) | Temps par joueur au choix (40, 45 ou 50 s), éléments jamais vus d'abord, mots à trous plus faciles | — | En revue |
 
 ## Correctifs
 | Correctif | Titre | Statut |
