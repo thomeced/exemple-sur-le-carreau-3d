@@ -1,11 +1,14 @@
-/* Test des bruitages en fichiers (story 6.2).
+/* Test des bruitages en fichiers (stories 6.2 et 17.11).
    Lancer depuis la racine du dépôt :   node tests/sons-fichiers.js
    (Playwright vient de l'environnement ; rien à installer dans le dépôt. Voir tests/README.md.)
 
    Vérifie :
-   - les 8 fichiers de assets/sons/ sont téléchargés avec la version des fichiers (?v=) et décodés après un geste ;
-   - compte à rebours (3, 2 et 1), départ, bonne réponse, fin du tirage, case d'or gagnée et utilisée jouent un fichier,
-     sans oscillateur ; les autres sons (passé, buzzer, tirage, capture…) restent synthétisés ;
+   - les 29 fichiers de assets/sons/ sont téléchargés avec la version des fichiers (?v=) et décodés après un geste ;
+   - compte à rebours (3, 2 et 1), départ, bonne réponse, fin du tirage, case d'or gagnée et utilisée, « Passé » et ses
+     secondes, 5 dernières secondes, temps écoulé, allumage et tirage jouent un fichier, sans oscillateur, chacun le sien
+     quand ils sont numérotés ; les autres sons (capture, adversaire choisi, battements de la finale…) restent synthétisés ;
+   - la montée du tirage s'arrête avec lui ;
+   - en jeu : « Passé » joue ses trois secondes, l'allumage un son par rang, le tirage ses battements et sa montée ;
    - la pulsation du duel joue le battement de cœur en boucle et s'arrête quand le duel s'arrête ;
    - fichiers illisibles (ou absents) : les sons synthétisés d'origine jouent à leur place, sans erreur ;
    - la régie (#arbitre) ne télécharge aucun son.
@@ -36,15 +39,16 @@ lancer('sons-fichiers',async env=>{
   await jeu.goto(env.url+'index.html?mode=funky');
   await jeu.waitForSelector('#hncode:text-matches("^[A-Z0-9]{4}$")');
   const v=await jeu.getAttribute('meta[name="slc-version"]','content');
-  attendu(demandes.length===8,'Fichiers son demandés : '+demandes.length+' au lieu de 8');
+  attendu(demandes.length===29,'Fichiers son demandés : '+demandes.length+' au lieu de 29');
   attendu(demandes.every(u=>u.endsWith('?v='+v)),'Fichier son sans la version des fichiers : '+demandes.find(u=>!u.endsWith('?v='+v)));
   await jeu.mouse.click(5,5); // le geste qui débloque le son et lance le décodage
-  await jeu.waitForFunction(()=>SLC_SND.prets().length===8,null,{timeout:10000})
+  await jeu.waitForFunction(()=>SLC_SND.prets().length===29,null,{timeout:10000})
     .catch(async()=>{throw new Error('Fichiers décodés : '+(await jeu.evaluate(()=>SLC_SND.prets().join(', '))))});
   await pause(600); // carillon du déblocage
 
   etape('sons en fichiers');
-  for(const [nom,arg] of [['beep',3],['beep',2],['beep',1],['go'],['good'],['impact'],['gold'],['bonus']]){
+  for(const [nom,arg] of [['beep',3],['beep',2],['beep',1],['go'],['good'],['impact'],['gold'],['bonus'],['pass'],['end'],['trace'],
+    ...[1,2,3].map(n=>['coup',n]),...[5,4,3,2,1].map(n=>['urgent',n]),...[1,2,3,4,5,6].map(n=>['rang',n]),...[0,1,2,3,4].map(n=>['tirage',n])]){
     await zero(jeu);
     await jeu.evaluate(([n,a])=>SLC_SND.play(n,a),[nom,arg]);
     const r=await nd(jeu);
@@ -52,7 +56,7 @@ lancer('sons-fichiers',async env=>{
   }
 
   etape('sons restés synthétisés');
-  for(const [nom,arg] of [['pass'],['urgent',3],['end'],['tick'],['tock'],['select'],['capture'],['win']]){
+  for(const [nom,arg] of [['tick'],['tock'],['select'],['capture'],['win']]){
     await zero(jeu);
     await jeu.evaluate(([n,a])=>SLC_SND.play(n,a),[nom,arg]);
     const r=await nd(jeu);
@@ -73,6 +77,31 @@ lancer('sons-fichiers',async env=>{
   attendu((await nd(jeu)).stop===1,'La pulsation continue après avoir coupé les sons');
   await jeu.evaluate(()=>{window.__duel=false});
 
+  etape('montée du tirage');
+  await jeu.evaluate(()=>{if(!SLC_SND.enabled())SLC_SND.toggle()});await pause(100);await zero(jeu);
+  await jeu.evaluate(()=>{window.__tir=true;SLC_SND.montee(()=>window.__tir)});await pause(250);
+  r=await nd(jeu);attendu(r.fic===1&&r.stop===0,'Montée du tirage : '+JSON.stringify(r));
+  await jeu.evaluate(()=>{window.__tir=false});await pause(250);
+  attendu((await nd(jeu)).stop===1,'La montée continue après le tirage');
+
+  etape('en jeu : allumage, tirage, « Passé »');
+  await jeu.evaluate(()=>{window.__s=[];const p=SLC_SND.play,m=SLC_SND.montee;
+    SLC_SND.play=(n,a)=>{window.__s.push(n+(a==null?'':a));return p(n,a)};SLC_SND.montee=f=>{window.__s.push('montee');return m(f)}});
+  const sons=()=>jeu.evaluate(()=>window.__s.splice(0));
+  await jeu.evaluate(()=>{window.SLC_INTRO_DONE=true}); // pas d'intro avant la partie
+  attendu(!await jeu.evaluate(()=>applyCfg({mode:'grid',size:'3',names:[],keys:catalogue().slice(0,9),pack:PACK})),'Partie refusée');
+  await jeu.waitForFunction(()=>G&&G.lit==='attente',null,{timeout:15000});
+  let l=await sons();attendu(l.join()==='trace,rang1,rang2,rang3','Sons de l’allumage : '+l);
+  await jeu.evaluate(()=>gdrawOpen());await jeu.waitForFunction(()=>window.__s.includes('impact'),null,{timeout:15000});
+  l=await sons();attendu(l[0]==='montee'&&l[1]==='tirage0'&&l.filter(x=>x==='montee').length===1&&l.filter(x=>/^tirage/.test(x)).length>20&&l[l.length-1]==='impact','Sons du tirage : '+l);
+  await jeu.waitForFunction(()=>!G.draw,null,{timeout:8000});
+  await jeu.evaluate(()=>{const c=G.cells.findIndex(c=>c.owner!==G.ch);G.sel=G.cells[c].owner;startGridDuel();launch()});
+  await jeu.waitForFunction(()=>S.started,null,{timeout:8000});await sons();
+  await jeu.evaluate(()=>{S.t[S.turn]=20400;skip()});await jeu.waitForFunction(()=>!S.lock,null,{timeout:8000});
+  l=await sons();attendu(l.join()==='pass,coup1,coup2,coup3','Sons du « Passé » : '+l);
+  await jeu.evaluate(()=>{S.t[S.turn]=1300;skip()});await jeu.waitForFunction(()=>S.over,null,{timeout:8000});
+  l=await sons();attendu(l.join()==='pass,urgent1,end','Sons d’un « Passé » qui fait perdre : '+l);
+
   etape('fichiers illisibles : sons synthétisés');
   const j2=await env.page('jeu sans fichiers');
   await j2.addInitScript(espion);
@@ -82,7 +111,7 @@ lancer('sons-fichiers',async env=>{
   await j2.waitForSelector('#hncode:text-matches("^[A-Z0-9]{4}$")');
   await j2.mouse.click(5,5);await pause(800);
   attendu((await j2.evaluate(()=>SLC_SND.prets().length))===0,'Des fichiers illisibles sont annoncés prêts');
-  for(const [nom,arg] of [['beep',1],['go'],['good'],['impact'],['gold'],['bonus']]){
+  for(const [nom,arg] of [['beep',1],['go'],['good'],['impact'],['gold'],['bonus'],['pass'],['coup',2],['urgent',3],['end'],['trace'],['rang',2],['tirage',1]]){
     await zero(j2);
     await j2.evaluate(([n,a])=>SLC_SND.play(n,a),[nom,arg]);
     const q=await nd(j2);

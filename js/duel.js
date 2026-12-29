@@ -159,7 +159,7 @@ function tick(){
   if(S.t[S.turn]<=0){S.t[S.turn]=0;verdictFin();render();return finish()}
   // Tic-tac des 5 dernières secondes : un son à chaque seconde franchie (5, 4, 3, 2, 1) du joueur qui a la main.
   // Pendant un « Passé », chaque seconde qui tombe s'entend et fait battre les lumières.
-  const s1=Math.ceil(S.t[S.turn]/1000);if(s1<s0){if(s1<=5)snd('urgent',s1);else if(V)snd('tock');if(V)V.bat=n}
+  const s1=Math.ceil(S.t[S.turn]/1000);if(s1<s0){if(s1<=5)snd('urgent',s1);else if(V)snd('coup',++V.nb);if(V)V.bat=n}
   if(passe)return suivant();
   render();if(++S.n%10===0)push();
 }
@@ -183,7 +183,7 @@ function begin(){snd('go');S.started=true;ambDuel();dphase();showCard();S.last=p
 const VERDICT={bon:1000,passe:3000,eclair:120,monte:60,tient:300,descend:500,retour:350,doux:300};
 function verdictSet(k){
   const now=performance.now();S.lock=true;S.last=now;
-  S.verdict={k,t0:now,fin:0,bat:0,t:S.t[S.turn]};$('game').dataset.verdict=k;
+  S.verdict={k,t0:now,fin:0,bat:0,nb:0,t:S.t[S.turn]};$('game').dataset.verdict=k;
 }
 function verdictFin(){
   if(S.verdict&&!S.verdict.fin)S.verdict.fin=performance.now();

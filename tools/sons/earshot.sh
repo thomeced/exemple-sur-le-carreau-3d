@@ -4,13 +4,13 @@
 # Installation : pip install "earshot @ git+https://github.com/Leonxlnx/earshot"   (environ 350 Mo)
 # Lancer depuis la racine du dépôt :   sh tools/sons/earshot.sh
 # Choix de Ced du 12/12/2026 sur le banc d'écoute https://claude.ai/artifact/FnMpKkZGgBPx38p4Yt5DQ9.
+# La bonne réponse vient depuis de tools/sons/duel_plateau.py (story 17.11).
 # Les volumes se règlent dans sons.js (FICHIERS), pas ici. Puis : python3 tools/version.py.
 set -e
 D=assets/sons; mkdir -p $D
 earshot make --sound countdown/beep --pitch A5  -o $D/compte.mp3        # compte à rebours : 3 et 2
 earshot make --sound countdown/beep --pitch E6  -o $D/compte-1.mp3      # compte à rebours : 1, plus aigu
 earshot make --sound countdown/go               -o $D/depart.mp3        # départ du duel
-earshot make --sound success/fifth              -o $D/bonne-reponse.mp3 # bonne réponse (et carillon du son débloqué)
 earshot make --sound boom/wide                  -o $D/tirage-fin.mp3    # fin du tirage au sort
 earshot make --sound power_up/synth             -o $D/case-or.mp3       # case d'or gagnée
 earshot make --sound coin/bright --pitch G6     -o $D/case-or-bonus.mp3 # case d'or utilisée (+5 s)

@@ -5,16 +5,22 @@
  * Story 6.2 (12/12/2026, banc d'écoute https://claude.ai/artifact/FnMpKkZGgBPx38p4Yt5DQ9) : compte à rebours, départ,
  * bonne réponse, fin du tirage, case d'or gagnée et utilisée, pulsation du duel remplacés par des fichiers de
  * assets/sons/, faits avec Earshot (générateur local, sons libres de droits : ils nous appartiennent). Liste : FICHIERS.
+ * Story 17.11 (29/12/2026, banc d'écoute https://claude.ai/artifact/8YbTTZYyAhuGDcRYmw4Wz2) : bonne réponse, « Passé »,
+ * 5 dernières secondes, temps écoulé, allumage du plateau et tirage en fichiers aussi, de synthèse originale
+ * (tools/sons/duel_plateau.py).
  * Les fichiers sont téléchargés dès le chargement et décodés au premier geste ; tant qu'un fichier n'est pas prêt
  * (ou s'il manque), le son synthétisé d'origine joue à sa place.
  *
- * API : SLC_SND.play(nom, [n]), SLC_SND.ambiance(tantQue), SLC_SND.enabled(), SLC_SND.toggle(), SLC_SND.unlocked(),
+ * API : SLC_SND.play(nom, [n]), SLC_SND.ambiance(tantQue), SLC_SND.montee(tantQue), SLC_SND.enabled(), SLC_SND.toggle(), SLC_SND.unlocked(),
  *  SLC_SND.prets() (fichiers son décodés).
  *  - beep : compte à rebours (n = 3, 2, 1 ; le 1 est plus aigu) ; go : départ ; good : bonne réponse ; pass : « passé » ;
+ *    coup : seconde qui tombe pendant un « passé » (n = 1, 2, 3, de plus en plus grave) ;
  *    urgent : tic-tac des 5 dernières secondes (n = secondes restantes, de 5 à 1, de plus en plus appuyé) ; end : temps écoulé (buzzer) ;
- *    tick / tock : battements du tirage au sort ; impact : coup final du tirage ; select : adversaire choisi ;
+ *    trace : liseré de l'allumage ; rang : rang qui s'allume (n = 1 à 5) ; tirage : battement du tirage (n = 0, 1, 2…) ;
+ *    tick / tock : battements de la finale et du sacre ; impact : coup final du tirage ; select : adversaire choisi ;
  *    capture : prise de territoire ; gold : case d'or gagnée ; bonus : case d'or utilisée (+5 s) ; win : partie gagnée.
  *  - ambiance(tantQue) : pulsation discrète pendant le duel, tant que la fonction tantQue() renvoie vrai (et que les sons sont actifs).
+ *  - montee(tantQue) : montée de 6 s sous le tirage, coupée en fondu dès que tantQue() est faux.
  * Toutes les voix passent par un gain général, un compresseur et une réverbération synthétique (créés au premier son).
  * Réglage retenu dans localStorage (clé « slc-sons », « 1 » ou « 0 »). Sans réglage : actif, sauf en mode sérieux.
  * Le navigateur n'autorise le son qu'après un geste : le contexte audio est réveillé au premier clic ou à la première touche.
@@ -86,6 +92,10 @@
     pass:()=>{v({type:'triangle',f:n.F4,dur:.22,vol:.28,filt:'lowpass',ff:900,rev:.2});v({type:'triangle',f:n.C4,at:.18,dur:.45,vol:.28,filt:'lowpass',ff:700,rev:.2});v({noise:1,dur:.25,vol:.06,filt:'bandpass',ff:1200,ff1:400})},
     urgent:s=>{s=Math.max(1,Math.min(5,s||5));const k=5-s;wood(s%2?1600:1200,0,.25+k*.05);if(s<=3)kick(0,.25+k*.08,90);if(s===1)bell(n.G6,.12,.4,.15)},
     end:()=>{v({type:'square',f:98,dur:1.1,vol:.16,a:.01,filt:'lowpass',ff:1400});v({type:'square',f:103.8,dur:1.1,vol:.16,a:.01,filt:'lowpass',ff:1400});v({type:'sawtooth',f:49,dur:1.1,vol:.12,a:.01})},
+    coup:()=>SOUNDS.tock(),
+    trace:()=>SOUNDS.select(),
+    rang:i=>SOUNDS[i%2?'tick':'tock'](),
+    tirage:i=>SOUNDS[i%2?'tock':'tick'](),
     tick:()=>wood(1500,0,.28),
     tock:()=>wood(700,0,.28),
     impact:()=>{kick(0,.9,160);v({noise:1,dur:.3,vol:.45,filt:'bandpass',ff:1800});crash(0,2.2,.2);chord([n.C3,n.G3,n.C4],.02,2,.45,.45)},
@@ -100,9 +110,15 @@
   };
   /* Bruitages en fichiers (story 6.2) : clé → [fichier de assets/sons/, volume]. Le compte à rebours a deux fichiers :
      « beep3 » pour le 3 et le 2, « beep1 » pour le 1 (plus aigu). Volumes réglés sur l'écoute du banc, compte à rebours
-     et pulsation plus bas (« pour qu'on s'entende »). */
-  const FICHIERS={beep3:['compte.mp3',.5],beep1:['compte-1.mp3',.5],go:['depart.mp3',.8],good:['bonne-reponse.mp3',.8],
-    impact:['tirage-fin.mp3',.8],gold:['case-or.mp3',.8],bonus:['case-or-bonus.mp3',.8],pulse:['pulsation.wav',.3]};
+     et pulsation plus bas (« pour qu'on s'entende »). Sons numérotés (coup, urgent, rang, tirage) : un fichier par numéro. */
+  const VOL=1; // sons de la story 17.11 : même niveau mesuré que sur leur banc d'écoute
+  const FICHIERS={beep3:['compte.mp3',.5],beep1:['compte-1.mp3',.5],go:['depart.mp3',.8],good:['bonne-reponse.mp3',VOL],
+    impact:['tirage-fin.mp3',.8],gold:['case-or.mp3',.8],bonus:['case-or-bonus.mp3',.8],pulse:['pulsation.wav',.3],
+    pass:['passe.mp3',.85],end:['temps-ecoule.mp3',VOL],trace:['allumage.mp3',.75],montee:['tirage-montee.mp3',.75]};
+  [['coup','passe-',3],['urgent','fin-',5],['rang','allumage-',5],['tirage','tirage-',4]].forEach(([k,f,n])=>{for(let i=1;i<=n;i++)FICHIERS[k+i]=[f+i+'.mp3',VOL]});
+  // Clé du fichier d'un son : le numéro reste dans les bornes ; les battements du tirage tournent sur leurs 4 toms.
+  const borne=(i,n)=>Math.max(1,Math.min(n,i||1));
+  const cle=(nom,i)=>nom==='beep'?(i===1?'beep1':'beep3'):nom==='coup'?'coup'+borne(i,3):nom==='urgent'||nom==='rang'?nom+borne(i,5):nom==='tirage'?'tirage'+((i||0)%4+1):nom;
   const RAW={},BUF={};
   const ver=(()=>{try{return document.querySelector('meta[name="slc-version"]').content}catch(e){return ''}})();
   // Téléchargement tout de suite (pas besoin du contexte audio) ; un fichier absent ne fait qu'un avertissement.
@@ -128,7 +144,7 @@
     if(!enabled()||!SOUNDS[name])return;
     const c=ac();if(!c)return;decoder();
     try{
-      const k=name==='beep'?(arg===1?'beep1':'beep3'):name;
+      const k=cle(name,arg);
       if(!(FICHIERS[k]&&joue(k)))SOUNDS[name](arg);
     }catch(e){console.error('Son « '+name+' » :',e)} // signalé (les tests échouent dessus), sans casser le jeu
   }
@@ -162,6 +178,16 @@
         next+=beat;i++}}catch(e){clearInterval(ambH);ambH=null;console.error('Pulsation :',e)}
     },25);
   }
+  /* Montée de 6 s sous le tirage (story 17.11), seulement en fichier : coupée en 0,1 s si le tirage s'arrête (tantQue() faux). */
+  function montee(tantQue){
+    if(!enabled())return;const c=ac();if(!c)return;decoder();if(!BUF.montee)return;
+    try{
+      const s=c.createBufferSource(),g=c.createGain();s.buffer=BUF.montee;g.gain.value=FICHIERS.montee[1];s.connect(g);g.connect(M);s.start();
+      const h=setInterval(()=>{let ok=false;try{ok=enabled()&&tantQue()}catch(e){}if(ok)return;
+        clearInterval(h);g.gain.setTargetAtTime(0,c.currentTime,.03);try{s.stop(c.currentTime+.15)}catch(e){}},100);
+      s.onended=()=>clearInterval(h);
+    }catch(e){console.error('Montée du tirage :',e)}
+  }
   // Bandeau « son bloqué » : seulement sur l'écran du jeu, sons actifs, son pas encore permis (masqué pendant l'intro, qui a son bouton).
   function lockShow(){if(!lock)return;const u=unlocked();lock.hidden=!enabled()||u;root.dataset.son=u?'ok':'bloque'}
   function show(){lockShow();if(!btn)return;const on=enabled();btn.textContent=on?'🔊':'🔇';btn.setAttribute('aria-pressed',on?'true':'false');btn.setAttribute('aria-label',on?T('son.couper'):T('son.activer'));btn.title=on?T('son.actives'):T('son.coupes')}
@@ -193,5 +219,5 @@
   document.addEventListener('slc:mode',show);
   if(document.body)mount();else document.addEventListener('DOMContentLoaded',mount,{once:true});
   // prets() : clés des fichiers son décodés (story 6.2, pour les tests)
-  window.SLC_SND={play,ambiance,enabled,toggle,unlocked,prets:()=>Object.keys(BUF)};
+  window.SLC_SND={play,ambiance,montee,enabled,toggle,unlocked,prets:()=>Object.keys(BUF)};
 })();
