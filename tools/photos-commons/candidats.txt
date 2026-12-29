@@ -1,59 +1,70 @@
-pho_chiens/labrador | Labrador Retriever dog
-pho_chiens/golden-retriever | Golden Retriever dog
-pho_chiens/berger-allemand | German Shepherd dog
-pho_chiens/dalmatien | Dalmatian dog
-pho_chiens/caniche | Poodle dog
-pho_chiens/chihuahua | Chihuahua dog
-pho_chiens/bouledogue-francais | French Bulldog
-pho_chiens/husky | Siberian Husky dog
-pho_chiens/teckel | Dachshund dog
-pho_chiens/beagle | Beagle dog
-pho_chiens/rottweiler | Rottweiler dog
-pho_chiens/boxer | Boxer dog breed
-pho_chiens/cocker | English Cocker Spaniel
-pho_chiens/yorkshire | Yorkshire Terrier
-pho_chiens/saint-bernard | St. Bernard dog
-pho_chiens/border-collie | Border Collie dog
-pho_chiens/carlin | Pug dog
-pho_chiens/jack-russell | Jack Russell Terrier
-pho_chiens/doberman | Dobermann dog
-pho_chiens/colley | Rough Collie dog
-pho_chiens/bulldog | English Bulldog
-pho_chiens/basset-hound | Basset Hound
-pho_chiens/dogue-allemand | Great Dane dog
-pho_chiens/berger-australien | Australian Shepherd dog
-pho_chiens/shar-pei | Shar Pei dog
-pho_chiens/shih-tzu | Shih Tzu dog
-pho_chiens/bichon | Bichon Frise dog
-pho_chiens/greyhound | Greyhound dog standing
-pho_chiens/shiba | Shiba Inu dog
-pho_chiens/chow-chow | Chow Chow dog
-pho_chiens/corgi | Pembroke Welsh Corgi
-pho_chiens/samoyede | Samoyed dog
-pho_chiens/terre-neuve | Newfoundland dog
-pho_chiens/setter-irlandais | Irish Setter dog
-pho_chiens/braque-de-weimar | Weimaraner dog
-pho_chiens/epagneul-breton | Brittany Spaniel dog
-pho_chiens/malinois | Belgian Malinois dog
-pho_chiens/bouvier-bernois | Bernese Mountain Dog
-pho_chiens/schnauzer | Schnauzer dog
-pho_chiens/westie | West Highland White Terrier
-pho_chiens/bull-terrier | Bull Terrier dog
-pho_chiens/fox-terrier | Wire Fox Terrier
-pho_chiens/spitz-nain | Pomeranian dog
-pho_chiens/levrier-afghan | Afghan Hound
-pho_chiens/barzoi | Borzoi dog
-pho_chiens/cane-corso | Cane Corso dog
-pho_chiens/papillon | Papillon dog
-pho_chiens/basenji | Basenji dog
-pho_chiens/komondor | Komondor dog
-pho_chiens/beauceron | Beauceron dog
-pho_chiens/patou | Great Pyrenees dog
-pho_chiens/leonberg | Leonberger dog
-pho_chiens/chien-chinois | Chinese Crested Dog
-pho_chiens/bobtail | Old English Sheepdog
-pho_chiens/xolo | Xoloitzcuintli dog
-pho_chiens/boston-terrier | Boston Terrier dog
-pho_chiens/scottish | Scottish Terrier dog
-pho_chiens/airedale | Airedale Terrier
-pho_chiens/akita | Akita Inu dog
+pho_meteo/pluie | heavy rain street
+pho_meteo/vent | trees bent by strong wind
+pho_meteo/coucher | flooded street
+pho_meteo/inondation | flood houses water
+pho_meteo/secheresse | drought cracked soil
+pho_meteo/avalanche | snow avalanche mountain
+pho_meteo/ouragan | hurricane satellite image eye
+pho_meteo/flocon | snowflake macro
+pho_meteo/rosee | dew drops grass
+pho_meteo/tempete-sable | sandstorm approaching
+pho_meteo/blizzard | blizzard snow storm
+pho_meteo/double-arc | double rainbow
+pho_meteo/verglas | ice storm branches freezing rain
+pho_meteo/congere | snowdrift
+pho_meteo/trombe | waterspout sea
+pho_meteo/mirage | inferior mirage road desert
+pho_meteo/cumulus | cumulus humilis clouds
+pho_meteo/stratus | stratus cloud
+pho_meteo/parhelie | sun dog parhelion
+pho_meteo/mer-de-nuages | sea of clouds mountain
+pho_meteo/mammatus | mammatus clouds
+pho_meteo/lenticulaire | lenticular cloud
+pho_meteo/altocumulus | altocumulus clouds
+pho_meteo/arcus | shelf cloud arcus
+pho_meteo/virga | virga cloud
+pho_meteo/rayons | crepuscular rays
+pho_meteo/pilier | light pillars ice
+pho_meteo/dust-devil | dust devil
+pho_meteo/asperitas | asperitas clouds
+pho_meteo/penitents | penitentes snow ice
+pho_meteo/noctulescent | noctilucent clouds
+pho_meteo/gloire | glory optical phenomenon shadow
+pho_meteo/iridescent | iridescent cloud
+pho_meteo/glacons | icicles roof
+pho_meteo/averse | rain shaft distant shower
+pho_meteo/kelvin | Kelvin Helmholtz clouds
+pho_meteo/brume | morning mist valley
+pho_meteo/arc-blanc | fogbow
+pho_meteo/supercellule | supercell thunderstorm
+pho_meteo/fumulus | pyrocumulus cloud
+pho_meteo/canicule | thermometer heat wave
+pho_meteo/tempete-mer | storm waves lighthouse
+pho_meteo/arc-circumzenithal | circumzenithal arc
+pho_meteo/gelee-blanche | hoar frost leaves
+pho_meteo/mousson | monsoon rain
+pho_meteo/foudre-boule | volcanic lightning
+pho_meteo/cirrocumulus | cirrocumulus clouds
+pho_meteo/trainee | contrail sky
+pho_meteo/n-foret | forest path trees
+pho_meteo/n-riviere | river nature landscape
+pho_meteo/n-prairie | meadow flowers landscape
+pho_meteo/n-lave | lava flow volcano
+pho_meteo/n-cratere | crater lake volcano
+pho_meteo/n-arche | natural arch rock
+pho_meteo/n-recif | coral reef underwater
+pho_meteo/n-fougere | fern leaves
+pho_meteo/n-coquillage | seashell
+pho_meteo/n-lichen | lichen on rock
+pho_meteo/n-salar | salt flat Uyuni
+pho_meteo/n-estuaire | estuary aerial
+pho_meteo/n-calanque | calanque Marseille
+pho_meteo/n-rapides | river rapids
+pho_meteo/n-steppe | steppe landscape
+pho_meteo/n-savane | savanna acacia
+pho_meteo/n-tourbiere | peat bog
+pho_meteo/n-stalagmite | stalagmite cave
+pho_meteo/n-jungle | tropical rainforest
+pho_meteo/n-moraine | moraine glacier
+pho_meteo/n-source | hot spring Grand Prismatic
+pho_meteo/n-rizieres | basalt columns
