@@ -259,16 +259,15 @@ balalaika.jpg ; 5 ; balalaika
 steel-drum.jpg ; 5 ; steel drum|steelpan
 kora.jpg ; 5 ; kora
 
-## en_pho_nature | Nature and weather | pho_nature | sciences
-arc-en-ciel.jpg ; 1 ; rainbow
+## en_pho_nature | Nature | pho_nature | sciences
 volcan.jpg ; 1 ; volcano
 cascade.jpg ; 1 ; waterfall
-eclair.jpg ; 1 ; lightning
-neige.jpg ; 1 ; snow
 plage.jpg ; 1 ; beach
 montagne.jpg ; 1 ; mountain
-nuage.jpg ; 1 ; cloud
-tornade.jpg ; 2 ; tornado
+foret.jpg ; 1 ; forest|woods
+coquillage.jpg ; 1 ; seashell|shell|scallop
+riviere.jpg ; 1 ; river|rapids
+prairie.jpg ; 1 ; meadow|field
 desert.jpg ; 2 ; desert
 glacier.jpg ; 2 ; glacier
 cactus.jpg ; 2 ; cactus
@@ -276,30 +275,31 @@ champignon.jpg ; 2 ; mushroom|toadstool
 grotte.jpg ; 2 ; cave
 lac.jpg ; 2 ; lake
 ile.jpg ; 2 ; island
-aurore-boreale.jpg ; 3 ; northern lights|aurora|aurora borealis
+fougere.jpg ; 2 ; fern
 geyser.jpg ; 3 ; geyser
-grele.jpg ; 3 ; hail|hailstones
-brouillard.jpg ; 3 ; fog|mist
 iceberg.jpg ; 3 ; iceberg
 canyon.jpg ; 3 ; canyon
 marais.jpg ; 3 ; marsh|swamp|bog
 falaise.jpg ; 3 ; cliff|cliffs
+lave.jpg ; 3 ; lava|lava flow
+corail.jpg ; 3 ; coral|coral reef
+arche.jpg ; 3 ; arch|natural arch
 stalactite.jpg ; 4 ; stalactite
 dune.jpg ; 4 ; dune|sand dune
 lagune.jpg ; 4 ; lagoon
 fjord.jpg ; 4 ; fjord
-givre.jpg ; 4 ; frost
-cumulonimbus.jpg ; 4 ; thundercloud|cumulonimbus
 oasis.jpg ; 4 ; oasis
 banquise.jpg ; 4 ; pack ice|sea ice
+lichen.jpg ; 4 ; lichen
+calanque.jpg ; 4 ; cove|inlet|calanque
 atoll.jpg ; 5 ; atoll
 mangrove.jpg ; 5 ; mangrove
-cirrus.jpg ; 5 ; cirrus
 delta.jpg ; 5 ; delta
 toundra.jpg ; 5 ; tundra
 meandre.jpg ; 5 ; meander
 cheminee-de-fee.jpg ; 5 ; hoodoo|fairy chimney
-halo.jpg ; 5 ; halo
+orgues-basaltiques.jpg ; 5 ; basalt columns
+desert-de-sel.jpg ; 5 ; salt flat|salt flats
 
 ## en_pho_espace | Space and science | pho_espace | sciences
 lune.jpg ; 1 ; Moon
@@ -681,3 +681,213 @@ langres.jpg ; 5 ; Langres
 boulette-d-avesnes.jpg ; 5 ; Boulette d’Avesnes
 gaperon.jpg ; 5 ; Gaperon
 caciocavallo.jpg ; 5 ; Caciocavallo
+
+## en_pho_chiens | Dog breeds | pho_chiens | animaux
+labrador.jpg ; 1 ; Labrador
+golden-retriever.jpg ; 1 ; golden retriever
+berger-allemand.jpg ; 1 ; German Shepherd|Alsatian
+dalmatien.jpg ; 1 ; Dalmatian
+caniche.jpg ; 1 ; poodle
+chihuahua.jpg ; 1 ; Chihuahua
+teckel.jpg ; 1 ; dachshund|sausage dog
+carlin.jpg ; 1 ; pug
+husky.jpg ; 2 ; husky|Siberian husky
+beagle.jpg ; 2 ; beagle
+rottweiler.jpg ; 2 ; Rottweiler
+yorkshire.jpg ; 2 ; Yorkshire terrier|Yorkie
+jack-russell.jpg ; 2 ; Jack Russell|Jack Russell terrier
+bulldog-anglais.jpg ; 2 ; bulldog|English bulldog
+corgi.jpg ; 2 ; corgi|Welsh corgi
+westie.jpg ; 2 ; Westie|West Highland white terrier
+bouledogue-francais.jpg ; 3 ; French bulldog|Frenchie
+boxer.jpg ; 3 ; boxer
+saint-bernard.jpg ; 3 ; St Bernard|Saint Bernard
+cocker.jpg ; 3 ; cocker spaniel|spaniel
+border-collie.jpg ; 3 ; border collie
+doberman.jpg ; 3 ; Dobermann|Doberman
+basset-hound.jpg ; 3 ; basset hound
+dogue-allemand.jpg ; 3 ; Great Dane
+colley.jpg ; 4 ; rough collie|collie
+shih-tzu.jpg ; 4 ; shih tzu
+shar-pei.jpg ; 4 ; shar pei
+bouvier-bernois.jpg ; 4 ; Bernese mountain dog|Bernese
+berger-australien.jpg ; 4 ; Australian shepherd
+chow-chow.jpg ; 4 ; chow chow|chow
+setter-irlandais.jpg ; 4 ; Irish setter|red setter
+levrier-afghan.jpg ; 4 ; Afghan hound|Afghan
+samoyede.jpg ; 5 ; Samoyed
+shiba-inu.jpg ; 5 ; Shiba Inu|Shiba
+terre-neuve.jpg ; 5 ; Newfoundland
+braque-de-weimar.jpg ; 5 ; Weimaraner
+epagneul-breton.jpg ; 5 ; Brittany|Brittany spaniel
+barzoi.jpg ; 5 ; borzoi
+komondor.jpg ; 5 ; komondor
+chien-chinois-a-crete.jpg ; 5 ; Chinese crested|Chinese crested dog
+
+## en_pho_meteo | Weather | pho_meteo | sciences
+arc-en-ciel.jpg ; 1 ; rainbow
+eclair.jpg ; 1 ; lightning|thunderstorm
+neige.jpg ; 1 ; snow
+nuage.jpg ; 1 ; cloud|cumulus
+pluie.jpg ; 1 ; rain|downpour
+tornade.jpg ; 1 ; tornado|twister
+brouillard.jpg ; 1 ; fog|mist
+flocon-de-neige.jpg ; 1 ; snowflake
+inondation.jpg ; 2 ; flood|flooding
+secheresse.jpg ; 2 ; drought
+ouragan.jpg ; 2 ; hurricane|cyclone|typhoon
+grele.jpg ; 2 ; hail|hailstones
+vent.jpg ; 2 ; wind
+tempete.jpg ; 2 ; storm|gale|storm surge
+stalactites-de-glace.jpg ; 2 ; icicles
+rosee.jpg ; 2 ; dew
+aurore-boreale.jpg ; 3 ; northern lights|aurora|aurora borealis
+givre.jpg ; 3 ; frost|hoar frost
+tempete-de-sable.jpg ; 3 ; sandstorm|dust storm
+mer-de-nuages.jpg ; 3 ; sea of clouds|cloud inversion
+verglas.jpg ; 3 ; ice storm|freezing rain|ice
+trainee-de-condensation.jpg ; 3 ; vapour trail|contrail
+trombe-marine.jpg ; 3 ; waterspout
+rayons-crepusculaires.jpg ; 3 ; sunbeams|crepuscular rays
+cumulonimbus.jpg ; 4 ; cumulonimbus|thundercloud
+cirrus.jpg ; 4 ; cirrus
+halo.jpg ; 4 ; halo|sun halo
+tourbillon-de-poussiere.jpg ; 4 ; dust devil
+congere.jpg ; 4 ; snowdrift
+altocumulus.jpg ; 4 ; altocumulus|mackerel sky
+orage-volcanique.jpg ; 4 ; volcanic lightning
+supercellule.jpg ; 4 ; supercell
+parhelie.jpg ; 5 ; sun dog|parhelion
+mammatus.jpg ; 5 ; mammatus
+nuage-lenticulaire.jpg ; 5 ; lenticular cloud
+arcus.jpg ; 5 ; shelf cloud|arcus
+gloire.jpg ; 5 ; Brocken spectre|glory
+nuages-noctulescents.jpg ; 5 ; noctilucent clouds
+colonnes-de-lumiere.jpg ; 5 ; light pillars
+penitents.jpg ; 5 ; penitentes
+
+## en_pho_epices | Herbs, spices and sauces | pho_epices | cuisine
+poivre.jpg ; 1 ; pepper|peppercorns|black pepper
+ail.jpg ; 1 ; garlic
+ketchup.jpg ; 1 ; ketchup|tomato ketchup
+moutarde.jpg ; 1 ; mustard
+piment.jpg ; 1 ; chilli|chilli pepper
+cornichons.jpg ; 1 ; gherkins|pickles
+cannelle.jpg ; 1 ; cinnamon
+basilic.jpg ; 1 ; basil
+vanille.jpg ; 2 ; vanilla
+gingembre.jpg ; 2 ; ginger
+menthe.jpg ; 2 ; mint
+persil.jpg ; 2 ; parsley
+curry.jpg ; 2 ; curry powder|curry
+sauce-soja.jpg ; 2 ; soy sauce
+pesto.jpg ; 2 ; pesto
+romarin.jpg ; 2 ; rosemary
+safran.jpg ; 3 ; saffron
+echalote.jpg ; 3 ; shallots
+paprika.jpg ; 3 ; paprika
+curcuma.jpg ; 3 ; turmeric
+laurier.jpg ; 3 ; bay leaves|bay leaf
+clous-de-girofle.jpg ; 3 ; cloves
+anis-etoile.jpg ; 3 ; star anise
+wasabi.jpg ; 3 ; wasabi
+noix-de-muscade.jpg ; 4 ; nutmeg
+capres.jpg ; 4 ; capers
+ciboulette.jpg ; 4 ; chives
+cardamome.jpg ; 4 ; cardamom
+sesame.jpg ; 4 ; sesame seeds|sesame
+pavot.jpg ; 4 ; poppy seeds
+cumin.jpg ; 4 ; cumin
+harissa.jpg ; 4 ; harissa|chilli paste
+baies-roses.jpg ; 5 ; pink peppercorns
+citronnelle.jpg ; 5 ; lemongrass
+feves-tonka.jpg ; 5 ; tonka beans
+macis.jpg ; 5 ; mace
+poivre-du-sichuan.jpg ; 5 ; Sichuan pepper|Szechuan pepper
+galanga.jpg ; 5 ; galangal
+raifort.jpg ; 5 ; horseradish
+coriandre.jpg ; 5 ; coriander seeds|coriander
+
+## en_pho_medical | Medical equipment | pho_medical | sciences
+seringue.jpg ; 1 ; syringe
+stethoscope.jpg ; 1 ; stethoscope
+thermometre.jpg ; 1 ; thermometer
+bequilles.jpg ; 1 ; crutches
+fauteuil-roulant.jpg ; 1 ; wheelchair
+masque-chirurgical.jpg ; 1 ; face mask|surgical mask
+radiographie.jpg ; 1 ; X-ray
+dentier.jpg ; 1 ; dentures|false teeth
+gant.jpg ; 2 ; surgical glove|glove
+platre.jpg ; 2 ; plaster cast|cast
+comprimes.jpg ; 2 ; tablets|pills
+gelules.jpg ; 2 ; capsules
+scalpel.jpg ; 2 ; scalpel
+lit-d-hopital.jpg ; 2 ; hospital bed
+cotons-tiges.jpg ; 2 ; cotton buds|cotton swabs
+microscope.jpg ; 2 ; microscope
+tensiometre.jpg ; 3 ; blood pressure monitor|sphygmomanometer
+defibrillateur.jpg ; 3 ; defibrillator
+irm.jpg ; 3 ; MRI scanner|MRI
+deambulateur.jpg ; 3 ; walking frame|Zimmer frame|walker
+brancard.jpg ; 3 ; stretcher
+inhalateur.jpg ; 3 ; inhaler
+appareil-auditif.jpg ; 3 ; hearing aid
+pilulier.jpg ; 3 ; pill box|pill organiser
+oxymetre.jpg ; 4 ; pulse oximeter|oximeter
+pacemaker.jpg ; 4 ; pacemaker
+lecteur-de-glycemie.jpg ; 4 ; glucose meter|blood sugar monitor
+abaisse-langue.jpg ; 4 ; tongue depressor
+tube-a-prelevement.jpg ; 4 ; blood tube|test tube
+echographe.jpg ; 4 ; ultrasound scanner|ultrasound machine
+couveuse.jpg ; 4 ; incubator
+miroir-dentaire.jpg ; 4 ; dental mirror
+otoscope.jpg ; 5 ; otoscope
+garrot.jpg ; 5 ; tourniquet
+forceps.jpg ; 5 ; forceps
+catheter.jpg ; 5 ; cannula|catheter
+respirateur.jpg ; 5 ; ventilator
+ophtalmoscope.jpg ; 5 ; ophthalmoscope
+laryngoscope.jpg ; 5 ; laryngoscope
+marteau-a-reflexes.jpg ; 5 ; reflex hammer
+
+## en_pho_tiroir | The junk drawer | pho_tiroir | quotidien
+pile.jpg ; 1 ; battery|batteries
+trombone.jpg ; 1 ; paper clip|paper clips
+elastique.jpg ; 1 ; rubber band|elastic band
+stylo.jpg ; 1 ; pen|biro|ballpoint pen
+ampoule.jpg ; 1 ; light bulb|bulb
+lampe-de-poche.jpg ; 1 ; torch|flashlight
+des.jpg ; 1 ; dice
+allumettes.jpg ; 1 ; matches|matchbox
+gomme.jpg ; 2 ; rubber|eraser
+calculatrice.jpg ; 2 ; calculator
+taille-crayon.jpg ; 2 ; pencil sharpener
+agrafeuse.jpg ; 2 ; stapler
+baton-de-colle.jpg ; 2 ; glue stick|glue|Pritt Stick
+pince-a-linge.jpg ; 2 ; clothes peg|peg|clothespin
+lunettes.jpg ; 2 ; glasses|reading glasses|spectacles
+ruban-adhesif.jpg ; 2 ; Sellotape|sticky tape
+boussole.jpg ; 3 ; compass
+sifflet.jpg ; 3 ; whistle
+billes.jpg ; 3 ; marbles
+cure-dents.jpg ; 3 ; toothpicks|cocktail sticks
+bouchons-de-liege.jpg ; 3 ; corks|cork
+couteau-suisse.jpg ; 3 ; Swiss army knife|penknife
+epingles-a-nourrice.jpg ; 3 ; safety pins|safety pin
+punaises.jpg ; 3 ; drawing pins|push pins|thumbtacks
+ouvre-boite.jpg ; 4 ; tin opener|can opener
+porte-cles.jpg ; 4 ; keyring|key ring|keychain
+coupe-ongles.jpg ; 4 ; nail clippers
+notes-adhesives.jpg ; 4 ; Post-it notes|sticky notes
+rallonge.jpg ; 4 ; extension lead|extension cord
+loupe.jpg ; 4 ; magnifying glass
+decapsuleur.jpg ; 4 ; bottle opener
+minuteur.jpg ; 4 ; kitchen timer|egg timer|timer
+de-a-coudre.jpg ; 5 ; thimble
+attaches-parisiennes.jpg ; 5 ; split pins|paper fasteners
+cles-allen.jpg ; 5 ; Allen keys|hex keys
+liens-torsades.jpg ; 5 ; twist ties|freezer bag ties
+mousqueton.jpg ; 5 ; carabiner
+pinces-double-clip.jpg ; 5 ; bulldog clips|binder clips|foldback clips
+adaptateur.jpg ; 5 ; travel adaptor|plug adaptor
+ruban-de-gaffeur.jpg ; 5 ; duct tape|gaffer tape

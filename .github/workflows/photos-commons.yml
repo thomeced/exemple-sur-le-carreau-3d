@@ -18,22 +18,22 @@ concurrency:
 jobs:
   photos:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - name: Recherche ou téléchargement
         env:
-          MAXCAND: '6'
+          MAXCAND: '4'
         run: |
           python3 -m pip install -q --break-system-packages pillow
           mkdir -p /tmp/chaine && cd tools/photos-commons
           cp photos-commons.py liste.txt /tmp/chaine/
           if [ -f candidats.txt ]; then
             cp candidats.txt /tmp/chaine/
-            timeout 40m python3 -u /tmp/chaine/photos-commons.py --candidats aucune || true
+            timeout 110m python3 -u /tmp/chaine/photos-commons.py --candidats aucune || true
           fi
           if [ -f a-telecharger.txt ]; then
-            timeout 40m python3 -u /tmp/chaine/photos-commons.py $(grep -oE '^[a-z0-9_]+' a-telecharger.txt) || true
+            timeout 110m python3 -u /tmp/chaine/photos-commons.py $(grep -oE '^[a-z0-9_]+' a-telecharger.txt) || true
           fi
       - name: Dépôt sur la branche jetable
         run: |

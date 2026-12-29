@@ -3887,12 +3887,12 @@ const DOM_CAT = {
   // Sport et jeux
   jeux: "sport", pho_sports: "sport", vrac_sports: "sport", ind_olympiques: "sport", ind_jeuxvideo: "sport",
   // Sciences et nature
-  corps: "sciences", anatomie: "sciences", pho_nature: "sciences", pho_espace: "sciences",
+  corps: "sciences", anatomie: "sciences", pho_nature: "sciences", pho_meteo: "sciences", pho_medical: "sciences", pho_espace: "sciences",
   // Animaux
-  aso_petits: "animaux", vrac_animaux: "animaux", pho_animaux: "animaux", pho_insectes: "animaux",
+  aso_petits: "animaux", vrac_animaux: "animaux", pho_animaux: "animaux", pho_chiens: "animaux", pho_insectes: "animaux",
   // Cuisine
   ind_restos: "cuisine",
-  fromages: "cuisine", pho_fromages: "cuisine", desserts: "cuisine", vrac_cuisine: "cuisine", pho_fruits: "cuisine", pho_plats: "cuisine",
+  fromages: "cuisine", pho_fromages: "cuisine", pho_epices: "cuisine", desserts: "cuisine", vrac_cuisine: "cuisine", pho_fruits: "cuisine", pho_plats: "cuisine",
   // Arts et lettres
   aso_acolytes: "arts", ind_jeunesse: "arts",
   mythologie: "arts", peintres: "arts", envers_livres: "arts", aso_auteurs: "arts", ind_personnages: "arts",
@@ -3902,7 +3902,7 @@ const DOM_CAT = {
   // Vie quotidienne
   aso_slogans: "quotidien", loisirs: "quotidien",
   metiers: "quotidien", fetes: "quotidien", pho_transports: "quotidien", pho_outils: "quotidien",
-  pho_vetements: "quotidien", pho_techno: "quotidien", pho_panneaux: "quotidien"
+  pho_vetements: "quotidien", pho_tiroir: "quotidien", pho_techno: "quotidien", pho_panneaux: "quotidien"
 };
 
 /* Thèmes (correctif régie et joueurs, 18/12/2026) : plusieurs catégories sur un même sujet, sous des types différents.
