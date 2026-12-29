@@ -67,13 +67,16 @@ button.alt{background:transparent;border:2px solid var(--line);color:var(--ink);
 .skip{background:var(--ko);box-shadow:0 0 18px rgba(255,107,107,.45)}
 button:disabled{opacity:.4;cursor:not-allowed}
 .slc-snd-btn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));z-index:50;width:40px;height:40px;padding:0;font-size:1.1rem;line-height:1;background:rgba(4,8,36,.7);border:2px solid var(--line);color:var(--ink);box-shadow:none}
-/* Plein écran (story 17.6) : à gauche du bouton des sons ; s'efface en plein écran quand personne ne touche à rien. */
-.slc-fs-btn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(58px + env(safe-area-inset-right,0px));z-index:50;width:40px;height:40px;padding:0;display:grid;place-items:center;background:rgba(4,8,36,.7);border:2px solid var(--line);color:var(--ink);box-shadow:none;transition:opacity .4s}
+/* Plein écran (story 17.6) : à gauche du bouton des sons. */
+.slc-fs-btn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(58px + env(safe-area-inset-right,0px));z-index:50;width:40px;height:40px;padding:0;display:grid;place-items:center;background:rgba(4,8,36,.7);border:2px solid var(--line);color:var(--ink);box-shadow:none}
 .slc-fs-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.slc-fs-btn.repos:not(:focus-visible){opacity:0;pointer-events:none}
 .slci-on .slc-fs-btn{display:none}
 .fsl{margin:0 0 16px;padding-left:1.4em;display:grid;gap:8px;text-align:left}
-@media(prefers-reduced-motion:reduce){.slc-fs-btn{transition:none}}
+/* Repos (js/plein-ecran.js) : 3 s sans geste, les boutons posés sur le jeu et le pointeur s'effacent. */
+.slc-fs-btn,.slc-snd-btn,.gdet{transition:opacity .4s}
+.slc-repos :is(.slc-fs-btn,.slc-snd-btn,.gdet:not(.on)){opacity:0;pointer-events:none}
+.slc-repos,.slc-repos *{cursor:none!important}
+@media(prefers-reduced-motion:reduce){.slc-fs-btn,.slc-snd-btn,.gdet{transition:none}}
 /* Son bloqué par le navigateur (story 2.9, sons.js) : bandeau en haut à gauche de l'écran du jeu, masqué pendant l'intro (qui a son bouton « Son »). */
 .slc-snd-lock{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;z-index:50;display:flex;align-items:center;gap:.4em;max-width:calc(100% - 128px);padding:.35em .8em;font:600 clamp(16px,1.46vw,28px)/1.2 var(--disp);text-align:left;background:#0A0F33;border:3px solid var(--p1);border-radius:999px;color:var(--ink);box-shadow:none}
 .slc-snd-lock b{color:var(--p1)}
