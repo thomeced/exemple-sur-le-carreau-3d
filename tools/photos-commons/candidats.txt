@@ -1,64 +1,66 @@
-pho_medical/seringue | syringe medical
-pho_medical/stethoscope | stethoscope
-pho_medical/thermometre | clinical thermometer
-pho_medical/pansement | adhesive bandage plaster strip
-pho_medical/bequilles | crutches
-pho_medical/fauteuil | wheelchair
-pho_medical/masque | surgical mask
-pho_medical/gants | medical gloves
-pho_medical/platre | orthopedic cast arm
-pho_medical/comprimes | pills tablets medicine
-pho_medical/gelules | capsules medicine
-pho_medical/tensiometre | sphygmomanometer
-pho_medical/bande | elastic bandage roll
-pho_medical/scalpel | scalpel
-pho_medical/lit | hospital bed
-pho_medical/defibrillateur | automated external defibrillator
-pho_medical/perfusion | intravenous drip bag stand
-pho_medical/radio | X-ray hand
-pho_medical/irm | MRI scanner
-pho_medical/compresses | gauze pads
-pho_medical/attelle | splint wrist brace
-pho_medical/minerve | cervical collar
-pho_medical/deambulateur | walker mobility frame
-pho_medical/brancard | stretcher ambulance
-pho_medical/coton-tige | cotton swabs
-pho_medical/otoscope | otoscope
-pho_medical/inhalateur | asthma inhaler
-pho_medical/oxymetre | pulse oximeter
-pho_medical/masque-oxygene | oxygen mask
-pho_medical/microscope | optical microscope laboratory
-pho_medical/prothese | prosthetic leg
-pho_medical/audition | hearing aid
-pho_medical/pacemaker | artificial pacemaker
-pho_medical/glycemie | blood glucose meter
-pho_medical/garrot | tourniquet medical
-pho_medical/forceps | obstetric forceps
-pho_medical/abaisse-langue | tongue depressor
-pho_medical/catheter | cannula intravenous catheter
-pho_medical/tubes | blood collection tubes
-pho_medical/echographe | ultrasound machine
-pho_medical/ecg | electrocardiogram paper
-pho_medical/respirateur | medical ventilator
-pho_medical/couveuse | neonatal incubator
-pho_medical/fraise | dental drill handpiece
-pho_medical/miroir | dental mirror
-pho_medical/marteau | reflex hammer
-pho_medical/ophtalmoscope | ophthalmoscope
-pho_medical/laryngoscope | laryngoscope
-pho_medical/pilulier | pill organizer box
-pho_medical/bassin | bedpan
-pho_medical/bouillotte | hot water bottle
-pho_medical/scialytique | surgical light operating room
-pho_medical/autoclave | autoclave medical
-pho_medical/bagues | dental braces
-pho_medical/dentier | dentures
-pho_medical/fauteuil-dentaire | dental chair
-pho_medical/trousse | first aid kit
-pho_medical/hemostat | hemostat surgical clamp
-pho_medical/canne | walking cane medical
-pho_medical/scanner | CT scanner
-pho_medical/stent | coronary stent
-pho_medical/mannequin | mortar and pestle pharmacy
-pho_medical/suture | surgical suture needle
-pho_medical/poche-sang | blood bag
+pho_tiroir/piles | AA batteries
+pho_tiroir/ficelle | ball of twine string
+pho_tiroir/elastiques | rubber bands
+pho_tiroir/trombone | paper clips
+pho_tiroir/ruban-adhesif | adhesive tape roll
+pho_tiroir/cles | keys bunch
+pho_tiroir/bougies | birthday candles
+pho_tiroir/allumettes | matches box
+pho_tiroir/briquet | cigarette lighter
+pho_tiroir/stylo | ballpoint pen
+pho_tiroir/gomme | eraser rubber
+pho_tiroir/punaises | drawing pins thumbtacks
+pho_tiroir/agrafeuse | stapler
+pho_tiroir/de-a-coudre | thimble
+pho_tiroir/boutons | sewing buttons
+pho_tiroir/epingle-nourrice | safety pins
+pho_tiroir/aiguille | sewing needle thread
+pho_tiroir/chargeur | phone charger cable USB
+pho_tiroir/lampe | flashlight torch
+pho_tiroir/ampoule | light bulb incandescent
+pho_tiroir/tire-bouchon | corkscrew
+pho_tiroir/decapsuleur | bottle opener
+pho_tiroir/pieces | euro coins
+pho_tiroir/des | dice
+pho_tiroir/bouchon | wine corks
+pho_tiroir/regle | ruler
+pho_tiroir/taille-crayon | pencil sharpener
+pho_tiroir/notes | sticky notes
+pho_tiroir/pince-linge | clothespins
+pho_tiroir/pailles | drinking straws
+pho_tiroir/cure-dents | toothpicks
+pho_tiroir/calculatrice | pocket calculator
+pho_tiroir/montre | wristwatch
+pho_tiroir/porte-cles | keychain
+pho_tiroir/colle | glue stick
+pho_tiroir/ouvre-boite | can opener
+pho_tiroir/billes | glass marbles
+pho_tiroir/cartes | playing cards deck
+pho_tiroir/timbres | postage stamps
+pho_tiroir/crochet | metal hook
+pho_tiroir/vis | screws
+pho_tiroir/chevilles | wall plugs plastic anchor
+pho_tiroir/adaptateur | travel plug adapter
+pho_tiroir/fusible | glass fuse electrical
+pho_tiroir/cle-allen | hex keys Allen
+pho_tiroir/coupe-ongles | nail clipper
+pho_tiroir/lime-ongles | nail file emery board
+pho_tiroir/loupe | magnifying glass
+pho_tiroir/sifflet | whistle
+pho_tiroir/boussole | compass
+pho_tiroir/chouchou | hair tie scrunchie
+pho_tiroir/aimant | fridge magnets
+pho_tiroir/attache-parisienne | brass fasteners split pins
+pho_tiroir/collier-serrage | cable ties
+pho_tiroir/lien-torsade | twist ties
+pho_tiroir/mousqueton | carabiner
+pho_tiroir/couteau-suisse | Swiss army knife
+pho_tiroir/yoyo | yo-yo
+pho_tiroir/ecouteurs | earphones wired tangled
+pho_tiroir/lunettes | reading glasses
+pho_tiroir/thermometre-cuisine | egg timer kitchen
+pho_tiroir/craie | chalk sticks
+pho_tiroir/pinces-dessin | binder clips
+pho_tiroir/rallonge | extension cord
+pho_tiroir/ballons | deflated balloons
+pho_tiroir/ruban-gaffeur | duct tape roll
