@@ -380,7 +380,7 @@
 1|nuage|cumulus > File:White Cumulus Clouds against Blue Sky (4).jpg
 1|pluie|averse > File:Monsoon rain in Shanghai - 20090730 2171.jpg
 1|tornade > File:F5 tornado Elie Manitoba 2007.jpg
-1|brouillard|brume > File:Vallee-brouillard.jpg
+1|brouillard|brume|mer de nuages > File:Vallee-brouillard.jpg
 1|flocon de neige|flocon > File:Snowflake macro photography 1.jpg
 2|inondation|crue > File:Flooded building and tree trunk in the muddy water of the Mekong in Si Phan Don, Laos, September 2019.jpg
 2|sécheresse > File:CSIRO ScienceImage 607 Effects of Drought on the Soil.jpg
@@ -393,7 +393,7 @@
 3|aurore boréale|aurore polaire > File:Northern lights in Tromsoe.jpg
 3|givre|gelée blanche > File:Dülmen, Kirchspiel, Börnste -- 2016 -- 5648.jpg
 3|tempête de sable > File:Approaching sandstorm in Riyadh (3344193989).jpg
-3|mer de nuages > File:Wuyi Mountains Sea of clouds 1.jpg
+3|mer de nuages|mer de brouillard|brouillard > File:Wuyi Mountains Sea of clouds 1.jpg
 3|verglas|pluie verglaçante > File:Tree branch after ice storm.JPG
 3|traînée de condensation|traînée d’avion > File:Contrails in the sky at sunset.jpg
 3|trombe marine|trombe > File:Waterspout at sea (4499796325).jpg

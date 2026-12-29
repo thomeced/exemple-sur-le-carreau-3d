@@ -321,7 +321,7 @@ navette-spatiale.jpg ; 2 ; space shuttle
 jupiter.png ; 3 ; Jupiter
 comete.jpg ; 3 ; comet
 eclipse.jpg ; 3 ; eclipse|solar eclipse
-loupe.jpg ; 3 ; magnifying glass
+loupe.png ; 3 ; magnifying glass
 voie-lactee.jpg ; 3 ; Milky Way
 mercure.jpg ; 3 ; Mercury
 trou-noir.jpg ; 3 ; black hole
@@ -731,7 +731,7 @@ neige.jpg ; 1 ; snow
 nuage.jpg ; 1 ; cloud|cumulus
 pluie.jpg ; 1 ; rain|downpour
 tornade.jpg ; 1 ; tornado|twister
-brouillard.jpg ; 1 ; fog|mist
+brouillard.jpg ; 1 ; fog|mist|sea of clouds
 flocon-de-neige.jpg ; 1 ; snowflake
 inondation.jpg ; 2 ; flood|flooding
 secheresse.jpg ; 2 ; drought
@@ -744,7 +744,7 @@ rosee.jpg ; 2 ; dew
 aurore-boreale.jpg ; 3 ; northern lights|aurora|aurora borealis
 givre.jpg ; 3 ; frost|hoar frost
 tempete-de-sable.jpg ; 3 ; sandstorm|dust storm
-mer-de-nuages.jpg ; 3 ; sea of clouds|cloud inversion
+mer-de-nuages.jpg ; 3 ; sea of clouds|cloud inversion|fog
 verglas.jpg ; 3 ; ice storm|freezing rain|ice
 trainee-de-condensation.jpg ; 3 ; vapour trail|contrail
 trombe-marine.jpg ; 3 ; waterspout
@@ -758,7 +758,7 @@ altocumulus.jpg ; 4 ; altocumulus|mackerel sky
 orage-volcanique.jpg ; 4 ; volcanic lightning
 supercellule.jpg ; 4 ; supercell
 parhelie.jpg ; 5 ; sun dog|parhelion
-mammatus.jpg ; 5 ; mammatus
+mammatus.png ; 5 ; mammatus
 nuage-lenticulaire.jpg ; 5 ; lenticular cloud
 arcus.jpg ; 5 ; shelf cloud|arcus
 gloire.jpg ; 5 ; Brocken spectre|glory
@@ -819,7 +819,7 @@ radiographie.jpg ; 1 ; X-ray
 dentier.jpg ; 1 ; dentures|false teeth
 gant.jpg ; 2 ; surgical glove|glove
 platre.jpg ; 2 ; plaster cast|cast
-comprimes.jpg ; 2 ; tablets|pills
+comprimes.png ; 2 ; tablets|pills
 gelules.jpg ; 2 ; capsules
 scalpel.jpg ; 2 ; scalpel
 lit-d-hopital.jpg ; 2 ; hospital bed
@@ -880,7 +880,7 @@ porte-cles.jpg ; 4 ; keyring|key ring|keychain
 coupe-ongles.jpg ; 4 ; nail clippers
 notes-adhesives.jpg ; 4 ; Post-it notes|sticky notes
 rallonge.jpg ; 4 ; extension lead|extension cord
-loupe.jpg ; 4 ; magnifying glass
+loupe.png ; 4 ; magnifying glass
 decapsuleur.jpg ; 4 ; bottle opener
 minuteur.jpg ; 4 ; kitchen timer|egg timer|timer
 de-a-coudre.jpg ; 5 ; thimble
