@@ -75,19 +75,21 @@ export function monter(S3){
   }
 
   /* ---------- Estrade du duel ---------- */
+  // Finale : l'estrade s'élargit avec le grand écran, pour que les candidats restent de part et d'autre (tailleEcran).
+  let LARGES=[];
   function construireDuel(k){
-    vider(duel);
+    vider(duel);LARGES=[];
     const metal=new THREE.MeshStandardMaterial({color:0x14205A,roughness:.35,metalness:.5}),blanc=new THREE.MeshStandardMaterial({color:0xE8ECFF,roughness:.3,metalness:.2});
     const Rd=3.1*k,hD=.3*k;
-    const di=new THREE.Mesh(new THREE.CylinderGeometry(Rd,Rd+.08*k,hD,64),new THREE.MeshStandardMaterial({color:0x0A1240,roughness:.45,metalness:.6}));di.position.y=hD/2;duel.add(di);
-    const anneau=(r,y,e,ph,f)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(r,e,8,96),luminaire(f,ph));m.rotation.x=Math.PI/2;m.position.y=y;duel.add(m)};
+    const di=new THREE.Mesh(new THREE.CylinderGeometry(Rd,Rd+.08*k,hD,64),new THREE.MeshStandardMaterial({color:0x0A1240,roughness:.45,metalness:.6}));di.position.y=hD/2;duel.add(di);LARGES.push([di,0]);
+    const anneau=(r,y,e,ph,f)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(r,e,8,96),luminaire(f,ph));m.rotation.x=Math.PI/2;m.position.y=y;duel.add(m);LARGES.push([m,0])};
     anneau(Rd+.02*k,hD,.03*k,0,1.35);anneau(Rd*.62,hD+.01,.022*k,Math.PI,1.15);anneau(Rd+1.1*k,.02,.026*k,Math.PI/2,1.1);
     for(let i=0;i<2;i++){const h=hD/2*(i+1),m=new THREE.Mesh(new THREE.BoxGeometry(2.2*k,h,.45*k),metal);m.position.set(0,h/2,Rd+.2*k-i*.45*k);duel.add(m)}
     const arcF=(r1,r2,a)=>{const s=new THREE.Shape();s.absarc(0,0,r2,Math.PI/2-a,Math.PI/2+a,false);s.absarc(0,0,r1,Math.PI/2+a,Math.PI/2-a,true);return s};
     const ext=(sh,d,mat,y)=>{const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:24}),mat);m.rotation.x=Math.PI/2;m.position.set(0,y,-1.5*k);duel.add(m)};
     ext(arcF(.95*k,1.3*k,.62),1.05*k,metal,hD+1.05*k);ext(arcF(.9*k,1.38*k,.66),.06*k,blanc,hD+1.11*k);ext(arcF(1.3*k,1.34*k,.6),.12*k,luminaire(1.3,0),hD+.62*k);
     for(const s of[-1,1]){
-      const g=new THREE.Group();g.position.set(s*2.45*k,hD,.95*k);g.rotation.y=-s*.5;duel.add(g);
+      const g=new THREE.Group();g.position.set(s*2.45*k,hD,.95*k);g.rotation.y=-s*.5;duel.add(g);LARGES.push([g,g.position.x]);
       const c=new THREE.Mesh(new THREE.CylinderGeometry(.42*k,.3*k,1.0*k,6),metal);c.position.y=.5*k;g.add(c);
       const t=new THREE.Mesh(new THREE.CylinderGeometry(.55*k,.48*k,.07*k,6),blanc);t.position.y=1.03*k;g.add(t);
       const l=new THREE.Mesh(new THREE.TorusGeometry(.5*k,.02*k,6,6),luminaire(1.4,s>0?Math.PI:0));l.rotation.x=Math.PI/2;l.rotation.z=Math.PI/6;l.position.y=1.0*k;g.add(l);
@@ -99,7 +101,7 @@ export function monter(S3){
       const b=new THREE.Mesh(new THREE.CapsuleGeometry(.22*k,h*.55*k,6,12),corps);b.position.y=h*.5*k;p.add(b);
       const t=new THREE.Mesh(new THREE.SphereGeometry(.15*k,16,12),corps);t.position.y=h*.98*k;p.add(t);duel.add(p);return p};
     // L'animateur (story 14.6) sort à droite quand la caméra arrive en vue Duel : il ne cache plus le grand écran.
-    ANIM=pers(0,-1.2*k,0,1.85);ANIM.userData={x0:0,t0:0,k};pers(-2.68*k,.4*k,.5,1.8);pers(2.68*k,.4*k,-.5,1.74);
+    ANIM=pers(0,-1.2*k,0,1.85);ANIM.userData={x0:0,t0:0,k};for(const p of[pers(-2.68*k,.4*k,.5,1.8),pers(2.68*k,.4*k,-.5,1.74)])LARGES.push([p,p.position.x]);
     const face=new THREE.SpotLight(0xFFF1DC,26*k*k,9*k,.5,.8,1.6);LAMPES=[[face,26*k*k]];face.position.set(0,3.2*k,6*k);face.target.position.set(0,.6*k,-.4*k);duel.add(face,face.target);
     const contre=new THREE.PointLight(0x5A8CFF,18*k*k,8*k,1.6);LAMPES.push([contre,18*k*k]);CONTRE=contre;contre.position.set(0,3*k,-3*k);duel.add(contre);
   }
@@ -397,7 +399,8 @@ export function monter(S3){
     const F=gfinActive()?G.fin:null,rouge=!!(F&&F.rouge);let actif=false;
     if(!F){
       if(FB.on){FB.on=false;FB.sal=FB.lum=FB.lis=FB.cadre=FB.logo=1;FB.ecl=0;FE.vu=FE.but='|';FE.texte.visible=FE.ligne.visible=false;SPOTS.forEach((q,k)=>{q.m.visible=false;q.sp.intensity=0});bloom.strength=.45}
-      if(FB.gros>0){FB.gros=FB.gros<.004?0:FB.gros*.93;tailleEcran();actif=true}
+      // Sacre compris : l'écran garde sa taille de finale jusqu'à la partie suivante.
+      const c=typeof G!=='undefined'&&G&&G.fin&&G.fin.rouge?1:0;if(FB.gros!==c){FB.gros=c;tailleEcran();cadrer();actif=true}
       // Sacre ou partie arrêtée : l'écran reprend son fond bleu en fondu.
       if(FE.k>0){FE.k=Math.max(0,FE.k-.04);FE.fond.material.opacity=FE.k;FE.fond.visible=FE.k>0;actif=true}
       return actif;
@@ -405,8 +408,9 @@ export function monter(S3){
     FB.on=true;
     const e=F.t0?now-F.t0:1e9,seq=F.t0&&!F.tFin,ap=F.tFin?now-F.tFin:0,s=(t,b,d)=>ease((t-b)/d),bat=(t,b)=>t<b?0:Math.exp(-(t-b)/170)+(t<b+260?0:.55*Math.exp(-(t-b-260)/130));
     let f0=0,f1=0,msg=0;
-    // Écran agrandi : d'un coup dans le noir, puis en suivant la caméra vers le duel et au retour.
-    {const c=rouge&&P.vue!=='duel'?1:0;if(seq)FB.gros=c;else if(FB.gros!==c){const d=c-FB.gros;FB.gros=Math.abs(d)<.004?c:FB.gros+d*.05;actif=true}tailleEcran()}
+    /* Écran agrandi une seule fois, dès que la salle est noire et avant le premier battement, puis de taille fixe jusqu'au
+       bout de la finale, duels et sacre compris (correctif du 29/12) : seule la caméra bouge. */
+    {const c=rouge||(seq&&e>=FT.noir)?1:0;if(FB.gros!==c){FB.gros=c;tailleEcran();actif=true}}
     if(seq){
       const nuit=s(e,FT.rangs,FT.eteint);actif=true;
       if(!rouge){FB.sal=1-nuit;FB.lum=1-nuit;FB.cadre=1-nuit;FB.lis=e<FT.rangs+FT.eteint?1:0;FB.logo=1-s(e,FT.rangs+FT.eteint*.6,300);FE.k=s(e,FT.rangs+FT.eteint*.6,300)}
@@ -621,7 +625,10 @@ export function monter(S3){
   function demander(){if(!visible||id)return;clearTimeout(minu);minu=0;id=requestAnimationFrame(tic)}
   function tic(){id=0;if(!visible||S3.introActive)return; /* intro 3D en cours (story 14.8) : elle a le canvas */const now=performance.now(),actif=majAnim(now);couleurs(now);majEcran();comp.render();
     if(actif)demander();else if(!minu)minu=setTimeout(()=>{minu=0;demander()},66)}
-  function tailleEcran(){const g=GROS*FB.gros;ecran.scale.setScalar(P.k*(1+g));ecran.position.copy(P.ec);ecran.position.y+=g*ECH/2*P.k}
+  function tailleEcran(){const q=mesureEcran();ecran.scale.setScalar(q.k);ecran.position.copy(q.c);
+    const l=1+GROS*FB.gros;for(const[m,x]of LARGES){if(x)m.position.x=x*l;else m.scale.x=l}}
+  // Échelle et centre du grand écran, à sa taille du moment (agrandi en finale, posé sur le même bas).
+  function mesureEcran(){const g=GROS*FB.gros,c=P.ec.clone();c.y+=g*ECH/2*P.k;return{k:P.k*(1+g),c}}
   function disposer(nx,ny){
     const k=Math.max(nx,ny)/4,W=nx*S,D=ny*S,zS=-D/2-4.2*k;
     LUM=[];construirePlateau(nx,ny);construireDuel(k);construireSalle(W,D,zS,k);
@@ -638,7 +645,7 @@ export function monter(S3){
   const vueVoulue=()=>enDuel()?'duel':gfinActive()&&G.fin.ecran?'finale':typeof G!=='undefined'&&G&&G.lit===true?'grille':'gradins';
   /* Cadrage de la finale : la caméra, à hauteur fixe au-dessus du plateau, recule jusqu'à ce que le haut de l'écran, le bord
      avant du plateau et sa largeur tiennent dans l'image ; le regard est centré entre les deux. */
-  const GROS=.5; // grand écran agrandi en finale (posé sur le même bas), rangé pendant les duels
+  const GROS=.5; // grand écran agrandi en finale (posé sur le même bas), de la bascule au sacre
   function poseFinale(asp,t){
     const ec=P.ec,g=1+GROS,haut=ec.y+(GROS*ECH/2+(ECH/2+.12)*g)*P.k,zE=ec.z,zB=P.D/2+.2,fy=Math.atan(t);
     let q=null;for(let z=zB+1;z<zB+60;z+=.1){const y=P.D*.62+(z-zB)*.3,aH=Math.atan2(haut-y,z-zE),aB=Math.atan2(-y,z-zB),ouv=aH-aB;
@@ -647,7 +654,7 @@ export function monter(S3){
     return q||{p:new THREE.Vector3(0,P.D,P.D*3),c:new THREE.Vector3(0,ec.y*.5,0)};
   }
   function poses(){
-    const asp=innerWidth/Math.max(1,innerHeight),t=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),fovH=2*Math.atan(t*asp);
+    const asp=innerWidth/Math.max(1,innerHeight),t=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),fovH=2*Math.atan(t*asp),{k,c:ec}=mesureEcran();
     const d=Math.max((P.W*2.05)/(2*Math.tan(fovH/2)),P.D*2.05),dh=Math.max(P.D*1.22/(2*t),P.W*1.2/(2*Math.tan(fovH/2))),a=THREE.MathUtils.degToRad(13);
     return{gradins:{p:new THREE.Vector3(0,d*.5,d*.86+P.D*.2),c:new THREE.Vector3(0,1.15*P.k,-P.D*.36)},
       /* Finale (story 16.2) : le grand écran en haut et le plateau en bas, dans la même image. */
@@ -655,18 +662,18 @@ export function monter(S3){
       grille:{p:new THREE.Vector3(0,dh*Math.cos(a)*1.04,dh*Math.sin(a)*1.04),c:new THREE.Vector3(0,0,-P.D*.02)},
       /* Duel (story 14.6, photo de l'émission fournie par Ced) : face au grand écran, à hauteur d'homme, l'écran occupe
          environ 58 % de la largeur et le haut de l'image ; les candidats sont sur les côtés, le bandeau du duel en bas. */
-      duel:(()=>{const ec=P.ec,de=Math.max(ECW*P.k/DUEL.larg/(2*Math.tan(fovH/2)),ECH*P.k/.5/(2*t));
-        return{p:new THREE.Vector3(0,ec.y-DUEL.bas*P.k,ec.z+de),c:new THREE.Vector3(0,ec.y-DUEL.vise*P.k,ec.z)}})(),
+      duel:(()=>{const de=Math.max(ECW*k/DUEL.larg/(2*Math.tan(fovH/2)),ECH*k/.5/(2*t));
+        return{p:new THREE.Vector3(0,ec.y-DUEL.bas*k,ec.z+de),c:new THREE.Vector3(0,ec.y-DUEL.vise*k,ec.z)}})(),
       /* Zoom de la vue Duel (story 14.10) : l'écran, cadre compris, remplit l'espace entre une marge en haut et le haut du
          bandeau (au plus zoom.larg de la largeur) ; caméra abaissée face à l'écran, sans inclinaison (pas d'effet de trapèze). */
-      zoom:(()=>{const ec=P.ec,Z=DUEL.zoom,b=document.querySelector('#game .dband'),r=b&&b.getBoundingClientRect(),H=Math.max(1,innerHeight);
-        const bas=(r&&r.height?r.top/H:.72)-Z.ecart,haut=Z.marge,Ef=(ECW+.3)*P.k,Eh=(ECH+.3)*P.k;
+      zoom:(()=>{const Z=DUEL.zoom,b=document.querySelector('#game .dband'),r=b&&b.getBoundingClientRect(),H=Math.max(1,innerHeight);
+        const bas=(r&&r.height?r.top/H:.72)-Z.ecart,haut=Z.marge,Ef=(ECW+.3)*k,Eh=(ECH+.3)*k;
         let h=Math.max(.2,bas-haut);if(h*(Ef/Eh)/asp>Z.larg)h=Z.larg*asp*Eh/Ef;
         const d=Eh/(2*h*t),y=ec.y-(1-(haut+bas))*t*d;
         return{p:new THREE.Vector3(0,y,ec.z+d),c:new THREE.Vector3(0,y,ec.z)}})(),
       // Sacre (story 14.5) : face au grand écran, un peu au-dessus ; l'écran occupe environ 70 % de la largeur.
-      ecran:(()=>{const ec=P.ec,de=Math.max(ECW*P.k*1.42/(2*Math.tan(fovH/2)),ECH*P.k*1.9/(2*t)),dir=new THREE.Vector3(0,.2,1).normalize();
-        return{p:ec.clone().addScaledVector(dir,de),c:ec.clone().add(new THREE.Vector3(0,-.12*P.k,0))}})()};
+      ecran:(()=>{const de=Math.max(ECW*k*1.42/(2*Math.tan(fovH/2)),ECH*k*1.9/(2*t)),dir=new THREE.Vector3(0,.2,1).normalize();
+        return{p:ec.clone().addScaledVector(dir,de),c:ec.clone().add(new THREE.Vector3(0,-.12*k,0))}})()};
   }
   function cadrer(){
     if(!P)return;cam.aspect=innerWidth/Math.max(1,innerHeight);cam.updateProjectionMatrix();
@@ -705,18 +712,30 @@ export function monter(S3){
     if(!u.t0)return false;const e=(now-u.t0)/DUEL.marche;if(e>=1){ANIM.visible=false;return false}
     ANIM.rotation.y=-Math.PI/2*ease(Math.min(1,e*4));ANIM.position.x=u.x0+Math.pow(e,1.25)*5.5*u.k;ANIM.position.y=.3*u.k+Math.abs(Math.sin(e*Math.PI*7))*.05*u.k;return true;
   }
-  /* Position du grand écran à l'image (story 14.6) : le contenu HTML du duel (.dscreen) est posé exactement dessus, par les
-     variables --e3l, --e3t, --e3w, --e3h (style.css, html.slc3d-duel). html.slc3d-pose : la caméra est arrivée. */
-  const C4=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>new THREE.Vector3(x,y,0)),pv=new THREE.Vector3();
+  /* Contenu HTML du duel (.dscreen) incrusté dans le grand écran (story 14.6, revu le 29/12) : il est mis en page une fois
+     pour toutes à la taille qu'a l'écran en fin de zoom (--e3w, --e3h), puis déformé par --e3m (matrix3d) pour que ses quatre
+     coins tombent sur ceux de l'écran 3D. Textes et photos suivent donc la caméra, taille et perspective comprises, comme
+     une image diffusée sur une télévision. html.slc3d-pose : la caméra est arrivée. */
+  const C4=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>new THREE.Vector3(x,y,0)),pv=new THREE.Vector3(),camZ=new THREE.PerspectiveCamera();
+  // Coins de l'écran vus par une caméra, en pixels : bas gauche, bas droit, haut droit, haut gauche.
+  const coins=c=>C4.map(v=>{pv.set(v.x*ECW/2,v.y*ECH/2,.06).applyMatrix4(ecran.matrixWorld).project(c);return[(pv.x+1)/2*innerWidth,(1-pv.y)/2*innerHeight]});
+  // Transformation projective du rectangle w × h (origine en haut à gauche) vers quatre coins, au format matrix3d.
+  function projection(w,h,[[x3,y3],[x2,y2],[x1,y1],[x0,y0]]){
+    const dx1=x1-x2,dx2=x3-x2,sx=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,sy=y0-y1+y2-y3,D=dx1*dy2-dx2*dy1;
+    if(Math.abs(D)<1e-6)return'none';
+    const g=(sx*dy2-dx2*sy)/D,i=(dx1*sy-sx*dy1)/D,n=v=>+v.toFixed(9);
+    return'matrix3d('+[(x1-x0+g*x1)/w,(y1-y0+g*y1)/w,0,g/w,(x3-x0+i*x3)/h,(y3-y0+i*y3)/h,0,i/h,0,0,1,0,x0,y0,0,1].map(n).join()+')';
+  }
   function majEcran(){
     const duelV=visible&&ecranDuel(),pose=duelV&&enDuel()&&P&&P.vue==='duel'&&!anc;
     // slc3d-quitte : la caméra quitte la vue Duel, le bandeau et l'écran s'effacent en fondu (correctif du 18/12).
     root.classList.toggle('slc3d-quitte',duelV&&!pose&&(root.classList.contains('slc3d-pose')||root.classList.contains('slc3d-quitte')));
     root.classList.toggle('slc3d-duel',duelV);root.classList.toggle('slc3d-pose',!!pose);root.classList.toggle('slc3d-logo',!!(duelV&&ZD.logo));
     if(!duelV||!P)return;
-    ecran.updateMatrixWorld();let l=1e9,t=1e9,r=-1e9,b=-1e9;
-    for(const c of C4){pv.set(c.x*ECW/2,c.y*ECH/2,.06).applyMatrix4(ecran.matrixWorld).project(cam);const x=(pv.x+1)/2*innerWidth,y=(1-pv.y)/2*innerHeight;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
-    const st=root.style;st.setProperty('--e3l',l.toFixed(1)+'px');st.setProperty('--e3t',t.toFixed(1)+'px');st.setProperty('--e3w',(r-l).toFixed(1)+'px');st.setProperty('--e3h',(b-t).toFixed(1)+'px');
+    ecran.updateMatrixWorld();cam.updateMatrixWorld();
+    const z=poses().zoom;camZ.fov=cam.fov;camZ.aspect=cam.aspect;camZ.near=cam.near;camZ.far=cam.far;camZ.updateProjectionMatrix();camZ.position.copy(z.p);camZ.lookAt(z.c);camZ.updateMatrixWorld();
+    const f=coins(camZ),w=Math.round(f[1][0]-f[0][0]),h=Math.round(f[0][1]-f[3][1]),st=root.style;if(w<1||h<1)return;
+    st.setProperty('--e3w',w+'px');st.setProperty('--e3h',h+'px');st.setProperty('--e3m',projection(w,h,coins(cam)));
   }
   /* ---------- Rendu, affichage et clics ---------- */
   let visible=false;
@@ -752,6 +771,8 @@ export function monter(S3){
   document.fonts&&document.fonts.ready.then(()=>{if(P)P.refaire=true;plus()});
   S3.rendre=rendre;
   S3.plateau={recopier,finVague,sacre,duel:DUEL,vers:()=>P&&visible?vers(vueVoulue()):0,
+    rendu:comp, // tests : rendu suspendu entre deux captures
+    ecran:()=>P?{k:ecran.scale.x/P.k,coins:coins(cam)}:null, // taille relative et coins à l'image (tests)
     finale:()=>({...FB,rubis,vu:FE.vu,spots:SPOTS.map(q=>q.sp.intensity)}),etat:()=>({niv,tamis,zoom:ZD.v,vue:P&&P.vue,glisse:!!anc,anim:ANIM?{x:ANIM.position.x,vu:ANIM.visible}:null,trace:P&&P.neons?Math.min(1,P.neons[0].geometry.drawRange.count/P.neons[0].geometry.index.count):0,logo:logoMat.opacity,vague:VG.uR.value,sacre:SC?{t:SC.t,carton:CART.material.opacity,pen:SB.pen,or:orForce,ecran:SC.u}:null,or:orForce,gain:!!(P&&P.gain),plus:!!(P&&P.plus),perdant:P&&P.vk?P.fOld:1}),focus:()=>P&&P.focusI!=null?P.pos(P.focusI):null,dalles:()=>P?P.dalles:[],etiquettes:()=>P?P.etiq:new Map(),sortants:()=>P?P.sortants:new Set(),lignes:()=>P?P.traits:[],camera:cam,visible:()=>visible};
   majVisible();
 }
