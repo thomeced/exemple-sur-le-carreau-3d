@@ -1,33 +1,18 @@
-pho_epices/sel | sea salt crystals
-pho_epices/moutarde | mustard condiment
-pho_epices/ketchup | tomato ketchup
-pho_epices/piment | Capsicum chili pepper fruit
-pho_epices/vanille | vanilla beans spice
-pho_epices/gingembre | ginger rhizome
-pho_epices/thym | Thymus vulgaris
-pho_epices/romarin | Rosmarinus officinalis branch
-pho_epices/cornichon | cornichons
-pho_epices/capres | pickled capers
-pho_epices/huile-olive | olive oil
-pho_epices/cannelle | cinnamon stick
-pho_epices/harissa | harissa paste
-pho_epices/pesto | pesto sauce
-pho_epices/tahini | tahini
-pho_epices/sumac | sumac spice
-pho_epices/fenugrec | fenugreek seeds
-pho_epices/genievre | juniper berries dried
-pho_epices/sichuan | Sichuan pepper
-pho_epices/raifort | horseradish root
-pho_epices/tonka | tonka beans
-pho_epices/macis | mace spice nutmeg aril
-pho_epices/galanga | galangal root
-pho_epices/nigelle | nigella seeds
-pho_epices/tamarin | tamarind pods
-pho_epices/graines-moutarde | mustard seeds
-pho_epices/sauce-barbecue | barbecue sauce
-pho_epices/echalote | shallots
-pho_epices/anis | anise seeds
-pho_epices/combava | kaffir lime leaves
-pho_epices/sel-himalaya | pink Himalayan salt
-pho_epices/sauce-pimentee | hot sauce sriracha
-pho_epices/miel | honey jar dipper
+pho_medical/pansement | sticking plaster band-aid finger
+pho_medical/pansement2 | Pflaster Wundschnellverband
+pho_medical/perfusion | intravenous infusion drip stand
+pho_medical/minerve | cervical collar neck brace foam
+pho_medical/bande | gauze bandage roll
+pho_medical/trousse | first aid kit
+pho_medical/marteau | reflex hammer
+pho_medical/ophtalmoscope | ophthalmoscope
+pho_medical/laryngoscope | laryngoscope
+pho_medical/pilulier | pill organizer
+pho_medical/bouillotte | hot water bottle rubber
+pho_medical/dentier | dentures
+pho_medical/bagues | dental braces teeth
+pho_medical/fauteuil-dentaire | dental chair
+pho_medical/scialytique | surgical lamp operating theatre
+pho_medical/hemostat | hemostat forceps clamp
+pho_medical/mortier | mortar and pestle pharmacy
+pho_medical/bassin | bedpan
