@@ -214,6 +214,7 @@ Plans `plans/retours-tests-noel-2026.md` et `plans/nouvelles-categories-lot-2.md
 | [17.8](17.8-photos-fromages.md) | « Fromages en photo » en français et en anglais (40), et chaîne photo sans Mac par une tâche GitHub | — | Faite (PR #36) |
 | [17.9](17.9-cinq-categories-photo.md) | Cinq catégories photo en français et en anglais (races de chiens, phénomènes météo, épices et condiments, matériel médical, tiroir à bazar) ; « Nature et météo » devient « Nature » | 17.8 | En revue |
 | [17.10](17.10-lumieres-duel.md) | Lumières du duel : la salle réagit aux réponses, 1 s de pause après une bonne réponse, chrono qui défile de 3 s après un « Passé » | 14.10, 16.2 | En revue |
+| [17.11](17.11-sons-duel-plateau.md) | Nouveaux sons du duel (bonne réponse, « Passé », 5 dernières secondes, temps écoulé), de l'allumage du plateau et du tirage, choisis à l'écoute | 6.2, 17.10 | En revue |
 
 ## Correctifs
 | Correctif | Titre | Statut |

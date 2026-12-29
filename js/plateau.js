@@ -280,7 +280,7 @@ function gallumage(){
   at(LIT.noir,()=>{
     show('grid');gridRender();noir.classList.remove('on');
     at(LIT.pause,()=>{
-      G.litTrace=true;GV.svg.setAttribute('class','gtrace');snd('select');
+      G.litTrace=true;GV.svg.setAttribute('class','gtrace');snd('trace');
       at(LIT.trace,()=>{
         const rang=()=>{
           const y=n-1-G.litRows,V0=GV;G.litRows++;
@@ -291,7 +291,7 @@ function gallumage(){
             const t=V0.gl.querySelector('[data-i="'+i+'"]');if(t)t.style.opacity='';
           }
           gedges(i=>G.cells[i].owner);
-          snd(G.litRows%2?'tick':'tock');
+          snd('rang',G.litRows);
           at(G.litRows<n?LIT.rang:LIT.rang+LIT.fin,G.litRows<n?rang:pret);
         };
         rang();
@@ -315,6 +315,7 @@ function gtirage(pool,fresh,ouv){
   const alive=()=>G===g0&&GV===V0&&G.draw;
   // En 3D (story 14.3), le tirage se joue en vue Grille : on attend que la caméra y soit arrivée (1,8 s).
   const cam3d=g3d()?SLC3D.plateau.vers():0;
+  const monte=()=>{if(!reduce)try{SLC_SND.montee(()=>alive()&&performance.now()-t0d<DUREE)}catch(e){}};
   const land=()=>{
     if(!alive())return;
     clear();paint(pick,GC.pick);cellsOf(pick).forEach(i=>V0.zones[i].classList.add('pick'));
@@ -335,10 +336,10 @@ function gtirage(pool,fresh,ouv){
       let o,guard=0;do{o=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>n&&(o===last||lit.includes(o))&&++guard<20);
       lit.push(o);paint(o,GC.flash[Math.floor(Math.random()*GC.flash.length)]);
     }
-    last=lit[0];snd(k++%2?'tock':'tick');
+    last=lit[0];snd('tirage',k++);
     const p=el/DUREE;G.drawT=setTimeout(step,75+185*p*p);
   };
-  if(cam3d)G.drawT=setTimeout(()=>{if(!alive())return;t0d=performance.now();step()},cam3d+100);else step();
+  if(cam3d)G.drawT=setTimeout(()=>{if(!alive())return;t0d=performance.now();monte();step()},cam3d+100);else{monte();step()}
 }
 /* Annonce du plateau (#gnote : catégorie héritée, case d'or gagnée) : visible 5 s, puis fondu sortant de 0,5 s
    (correctif du 18/12) ; elle est alors retirée de G.note pour ne pas revenir au rendu suivant. */
