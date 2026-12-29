@@ -1,70 +1,63 @@
-pho_meteo/pluie | heavy rain street
-pho_meteo/vent | trees bent by strong wind
-pho_meteo/coucher | flooded street
-pho_meteo/inondation | flood houses water
-pho_meteo/secheresse | drought cracked soil
-pho_meteo/avalanche | snow avalanche mountain
-pho_meteo/ouragan | hurricane satellite image eye
-pho_meteo/flocon | snowflake macro
-pho_meteo/rosee | dew drops grass
-pho_meteo/tempete-sable | sandstorm approaching
-pho_meteo/blizzard | blizzard snow storm
-pho_meteo/double-arc | double rainbow
-pho_meteo/verglas | ice storm branches freezing rain
-pho_meteo/congere | snowdrift
-pho_meteo/trombe | waterspout sea
-pho_meteo/mirage | inferior mirage road desert
-pho_meteo/cumulus | cumulus humilis clouds
-pho_meteo/stratus | stratus cloud
-pho_meteo/parhelie | sun dog parhelion
-pho_meteo/mer-de-nuages | sea of clouds mountain
-pho_meteo/mammatus | mammatus clouds
-pho_meteo/lenticulaire | lenticular cloud
-pho_meteo/altocumulus | altocumulus clouds
-pho_meteo/arcus | shelf cloud arcus
-pho_meteo/virga | virga cloud
-pho_meteo/rayons | crepuscular rays
-pho_meteo/pilier | light pillars ice
-pho_meteo/dust-devil | dust devil
-pho_meteo/asperitas | asperitas clouds
-pho_meteo/penitents | penitentes snow ice
-pho_meteo/noctulescent | noctilucent clouds
-pho_meteo/gloire | glory optical phenomenon shadow
-pho_meteo/iridescent | iridescent cloud
-pho_meteo/glacons | icicles roof
-pho_meteo/averse | rain shaft distant shower
-pho_meteo/kelvin | Kelvin Helmholtz clouds
-pho_meteo/brume | morning mist valley
-pho_meteo/arc-blanc | fogbow
-pho_meteo/supercellule | supercell thunderstorm
-pho_meteo/fumulus | pyrocumulus cloud
-pho_meteo/canicule | thermometer heat wave
-pho_meteo/tempete-mer | storm waves lighthouse
-pho_meteo/arc-circumzenithal | circumzenithal arc
-pho_meteo/gelee-blanche | hoar frost leaves
-pho_meteo/mousson | monsoon rain
-pho_meteo/foudre-boule | volcanic lightning
-pho_meteo/cirrocumulus | cirrocumulus clouds
-pho_meteo/trainee | contrail sky
-pho_meteo/n-foret | forest path trees
-pho_meteo/n-riviere | river nature landscape
-pho_meteo/n-prairie | meadow flowers landscape
-pho_meteo/n-lave | lava flow volcano
-pho_meteo/n-cratere | crater lake volcano
-pho_meteo/n-arche | natural arch rock
-pho_meteo/n-recif | coral reef underwater
-pho_meteo/n-fougere | fern leaves
-pho_meteo/n-coquillage | seashell
-pho_meteo/n-lichen | lichen on rock
-pho_meteo/n-salar | salt flat Uyuni
-pho_meteo/n-estuaire | estuary aerial
-pho_meteo/n-calanque | calanque Marseille
-pho_meteo/n-rapides | river rapids
-pho_meteo/n-steppe | steppe landscape
-pho_meteo/n-savane | savanna acacia
-pho_meteo/n-tourbiere | peat bog
-pho_meteo/n-stalagmite | stalagmite cave
-pho_meteo/n-jungle | tropical rainforest
-pho_meteo/n-moraine | moraine glacier
-pho_meteo/n-source | hot spring Grand Prismatic
-pho_meteo/n-rizieres | basalt columns
+pho_epices/sel | table salt spoon
+pho_epices/poivre | black peppercorns
+pho_epices/ketchup | ketchup bowl
+pho_epices/moutarde | Dijon mustard jar spoon
+pho_epices/mayonnaise | mayonnaise bowl
+pho_epices/ail | garlic bulb cloves
+pho_epices/persil | parsley leaves herb
+pho_epices/cannelle | cinnamon sticks
+pho_epices/basilic | basil leaves
+pho_epices/piment | red chili peppers
+pho_epices/vanille | vanilla pods
+pho_epices/gingembre | ginger root
+pho_epices/curry | curry powder
+pho_epices/paprika | paprika powder
+pho_epices/menthe | mint leaves
+pho_epices/thym | thyme sprigs herb
+pho_epices/laurier | bay leaves dried
+pho_epices/romarin | rosemary sprig
+pho_epices/cornichon | cornichons gherkins pickles
+pho_epices/capres | capers
+pho_epices/huile-olive | olive oil bowl
+pho_epices/vinaigre | balsamic vinegar
+pho_epices/sauce-soja | soy sauce dish
+pho_epices/safran | saffron threads
+pho_epices/curcuma | turmeric powder root
+pho_epices/muscade | nutmeg
+pho_epices/girofle | cloves spice
+pho_epices/badiane | star anise
+pho_epices/cumin | cumin seeds
+pho_epices/coriandre | coriander seeds
+pho_epices/coriandre-feuille | cilantro leaves
+pho_epices/ciboulette | chives herb
+pho_epices/aneth | dill herb
+pho_epices/sauge | sage leaves herb
+pho_epices/wasabi | wasabi paste
+pho_epices/cardamome | green cardamom pods
+pho_epices/sesame | sesame seeds
+pho_epices/pavot | poppy seeds
+pho_epices/baies-roses | pink peppercorns
+pho_epices/citronnelle | lemongrass stalks
+pho_epices/estragon | tarragon herb
+pho_epices/origan | dried oregano
+pho_epices/harissa | harissa paste
+pho_epices/pesto | pesto sauce
+pho_epices/tahini | tahini
+pho_epices/sumac | sumac spice
+pho_epices/fenugrec | fenugreek seeds
+pho_epices/genievre | juniper berries dried
+pho_epices/sichuan | Sichuan pepper
+pho_epices/raifort | horseradish root
+pho_epices/tonka | tonka beans
+pho_epices/macis | mace spice nutmeg aril
+pho_epices/galanga | galangal root
+pho_epices/nigelle | nigella seeds
+pho_epices/tamarin | tamarind pods
+pho_epices/graines-moutarde | mustard seeds
+pho_epices/sauce-barbecue | barbecue sauce
+pho_epices/echalote | shallots
+pho_epices/anis | anise seeds
+pho_epices/combava | kaffir lime leaves
+pho_epices/sel-himalaya | pink Himalayan salt
+pho_epices/sauce-pimentee | hot sauce sriracha
+pho_epices/miel | honey jar dipper
