@@ -80,11 +80,12 @@ lancer('duel',async env=>{
   await regie.click('#bok');await pause(150);
   e=await etat(jeu);
   attendu(/\bgood\b/.test(e.dans)&&e.tag===0&&e.txt===rep,'Bonne réponse : '+JSON.stringify(e));
-  attendu(e.turn===(avant^1)&&e.on[avant^1],'La main n’est pas passée');
+  attendu(e.turn===avant&&e.on[avant],'La main ne doit passer qu’après 1 s (story 17.10)');
   verifier(e,'Bonne réponse');
   await jeu.clock.runFor(1500);await pause(100);
   e=await etat(jeu);
-  attendu(/\brun\b/.test(e.dans),'La zone de réponse ne revient pas au niveau après 1,4 s : '+e.dans);
+  attendu(/\brun\b/.test(e.dans),'La zone de réponse ne se vide pas après 1 s : '+e.dans);
+  attendu(e.turn===(avant^1)&&e.on[avant^1],'La main n’est pas passée');
 
   etape('5 indices tiennent dans le grand écran (story 10.2)');
   const ind=await jeu.evaluate(()=>{const c=document.getElementById('card'),trop=[];let n=0;

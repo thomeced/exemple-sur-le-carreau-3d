@@ -351,6 +351,16 @@ export function monter(S3){
   const TRACE=1650,CASCADE=2500; // liseré fini juste avant le premier rang (LIT3D.trace = 1,8 s, js/plateau.js)
   let tamis=1,niv=1,anc=0,orForce=0,logoD=1,rubis=0;
   const allume=ph=>Math.max(0,Math.min(1,(niv*(Math.PI*2+1.2)-(ph%(Math.PI*2)+Math.PI*2)%(Math.PI*2))/1.2));
+  /* Verdicts du duel (story 17.10) : dans la salle au noir, le cadre de l'écran et le mur de points claquent en blanc
+     (bonne réponse) ou passent au rouge (« Passé » ; jaune en finale, déjà rouge). Réglage : verdictLum, js/duel.js. */
+  const VL={f:0,pts:0,em:0,c:new THREE.Color()},V_BON=new THREE.Color(0xFFFFFF),V_CADRE=new THREE.Color(0x7E8394),V_PASSE=new THREE.Color(0xFF0A12),V_JAUNE=new THREE.Color(0xFFA800);
+  function verdictAnim(now){
+    const v=P&&P.vue==='duel'&&enDuel()?verdictLum(now):null,av=VL.f;VL.f=v?v.f:0;VL.pts=0;
+    if(VL.f){const fin=gfinRouge();VL.c.copy(v.k==='good'?V_BON:fin?(v.eclair?V_BON:V_JAUNE):v.eclair?V_JAUNE:V_PASSE);
+      // Blanc bien plus lumineux que le rouge à valeur égale : dosé plus bas, pour que le halo ne voile pas la photo.
+      VL.em=v.k==='good'?.5:.4+.25*v.bat;VL.pts=VL.f*(v.k==='good'?1.12:v.eclair?1.4:fin?1.25+.6*v.bat:1.6+1*v.bat)}
+    return VL.f>0||av>0;
+  }
   function couleurs(now){
     const w=now/1400,sb=(1-SB.pen*.8)*(1+SB.ecl*.6);
     // orForce (story 14.4) : la salle vire à l'or au gain de la case d'or, et brièvement à sa mise en jeu.
@@ -365,19 +375,20 @@ export function monter(S3){
     if(POINTS){const{m,cols}=POINTS,c=new THREE.Color();for(let i=0;i<m.count;i++){const x=(i%cols)/(cols-1),on=Math.max(0,Math.min(1,(niv*1.25-Math.abs(x-.5)*2)/.25));
       // Sacre : le mur de points ondule doucement, rang par rang, une fois la salle dorée.
       const ond=SB.ond?1-SB.ond*.35+SB.ond*.35*(.5+.5*Math.sin(Math.floor(i/cols)*.9-now/260)):1;
-      teinte(x*Math.PI*2+w,c).lerp(RUBIS,rubis).lerp(OR,orForce).multiplyScalar(1.25*on*(.4+.6*tamis)*sb*ond*nz*FB.sal);m.setColorAt(i,c)}m.instanceColor.needsUpdate=true}
+      teinte(x*Math.PI*2+w,c).lerp(RUBIS,rubis).lerp(OR,orForce).multiplyScalar(1.25*on*(.4+.6*tamis)*sb*ond*nz*FB.sal*(1-VL.f));if(VL.pts)c.add(VLC.copy(VL.c).multiplyScalar(VL.pts));m.setColorAt(i,c)}m.instanceColor.needsUpdate=true}
     LAMPES.forEach(([l,i])=>l.intensity=i*(.15+.85*niv)*am);HEMI.intensity=.5*am;DIRL.intensity=am;
     ambiance();
     if(LISERE)LISERE.color.set(GC0.neon).lerp(RUBIS,rubis).multiplyScalar(1.15*Math.min(1,.25+niv)*(1+SB.ecl*.8+FB.ecl*.8)*FB.cadre);
   }
   // Teintes fixes du décor (fond, grille du sol, cadre de l'écran, liseré du plateau, lumières d'appoint) : du bleu au rubis.
-  const RUB=new THREE.Color(),CHAUD=new THREE.Color(0xFFD9CC),mel=(c,a,b,v)=>c.setHex(a).lerp(RUB.setHex(b),v);let ambVu='',ambP=null;
+  const VLC=new THREE.Color(),RUB=new THREE.Color(),CHAUD=new THREE.Color(0xFFD9CC),mel=(c,a,b,v)=>c.setHex(a).lerp(RUB.setHex(b),v);let ambVu='',ambP=null;
   function ambiance(){
-    const cle=rubis.toFixed(3)+FB.lum.toFixed(3)+FB.cadre.toFixed(3)+(P===ambP);if(cle===ambVu)return;ambVu=cle;ambP=P;const r=rubis,l=FB.lum;
+    const cle=rubis.toFixed(3)+FB.lum.toFixed(3)+FB.cadre.toFixed(3)+(P===ambP)+(VL.f?VL.f.toFixed(3)+VL.c.getHex()+VL.pts.toFixed(2):'');if(cle===ambVu)return;ambVu=cle;ambP=P;const r=rubis,l=FB.lum;
     mel(scene.background,0x03040E,0x0B0204,r).multiplyScalar(.15+.85*l);scene.fog.color.copy(scene.background);mel(HEMI.color,0x8FA8FF,0xFFA0A8,r);mel(HEMI.groundColor,0x0A0F30,0x2A0408,r);scene.environmentIntensity=.28*l*(1-.6*r);
     if(CONTRE)mel(CONTRE.color,0x5A8CFF,0xFF4A5E,r);if(GRILLE)mel(GRILLE.color,0xFFFFFF,0xFF1C22,r).multiplyScalar(l);
     if(CORPS){mel(CORPS.color,0x2A3160,0x4A1822,r).multiplyScalar(.1+.9*l);mel(CORPS.emissive,0x0A0F30,0x1C0408,r).multiplyScalar(l)}
-    if(CADRE){mel(CADRE.color,0x7B52E6,0xC81E38,r).multiplyScalar(FB.cadre);mel(CADRE.emissive,0x220E55,0x5A0814,r).multiplyScalar(FB.cadre)}
+    if(CADRE){mel(CADRE.color,0x7B52E6,0xC81E38,r).multiplyScalar(FB.cadre);mel(CADRE.emissive,0x220E55,0x5A0814,r).multiplyScalar(FB.cadre);
+      if(VL.f){CADRE.color.lerp(VL.c.r===VL.c.b?V_CADRE:VL.c,VL.f);CADRE.emissive.lerp(VLC.copy(VL.c).multiplyScalar(VL.em),VL.f)}}
     if(P)mel(P.neons[0].material.color,0xA77BE0,0xFF3350,r).multiplyScalar(.95);
   }
   /* ---------- Bascule en finale (story 16.2) ----------
@@ -509,6 +520,7 @@ export function monter(S3){
       cam.lookAt(CIBLE);
       if(u>=1)anc=0;else actif=true}
     if(zoomDuel(now))actif=true;
+    if(verdictAnim(now))actif=true;
     if(!SC&&!anc&&P.vue==='duel'&&(ZD.v>0||ZD.vers)){const q=poseDuel();cam.position.copy(q.p);CIBLE.copy(q.c);cam.lookAt(CIBLE)}
     return actif||enAllumage;
   }
@@ -773,7 +785,7 @@ export function monter(S3){
   S3.plateau={recopier,finVague,sacre,duel:DUEL,vers:()=>P&&visible?vers(vueVoulue()):0,
     rendu:comp, // tests : rendu suspendu entre deux captures
     ecran:()=>P?{k:ecran.scale.x/P.k,coins:coins(cam)}:null, // taille relative et coins à l'image (tests)
-    finale:()=>({...FB,rubis,vu:FE.vu,spots:SPOTS.map(q=>q.sp.intensity)}),etat:()=>({niv,tamis,zoom:ZD.v,vue:P&&P.vue,glisse:!!anc,anim:ANIM?{x:ANIM.position.x,vu:ANIM.visible}:null,trace:P&&P.neons?Math.min(1,P.neons[0].geometry.drawRange.count/P.neons[0].geometry.index.count):0,logo:logoMat.opacity,vague:VG.uR.value,sacre:SC?{t:SC.t,carton:CART.material.opacity,pen:SB.pen,or:orForce,ecran:SC.u}:null,or:orForce,gain:!!(P&&P.gain),plus:!!(P&&P.plus),perdant:P&&P.vk?P.fOld:1}),focus:()=>P&&P.focusI!=null?P.pos(P.focusI):null,dalles:()=>P?P.dalles:[],etiquettes:()=>P?P.etiq:new Map(),sortants:()=>P?P.sortants:new Set(),lignes:()=>P?P.traits:[],camera:cam,visible:()=>visible};
+    finale:()=>({...FB,rubis,vu:FE.vu,spots:SPOTS.map(q=>q.sp.intensity)}),etat:()=>({niv,tamis,verdict:{f:VL.f,pts:VL.pts,c:VL.c.getHexString()},zoom:ZD.v,vue:P&&P.vue,glisse:!!anc,anim:ANIM?{x:ANIM.position.x,vu:ANIM.visible}:null,trace:P&&P.neons?Math.min(1,P.neons[0].geometry.drawRange.count/P.neons[0].geometry.index.count):0,logo:logoMat.opacity,vague:VG.uR.value,sacre:SC?{t:SC.t,carton:CART.material.opacity,pen:SB.pen,or:orForce,ecran:SC.u}:null,or:orForce,gain:!!(P&&P.gain),plus:!!(P&&P.plus),perdant:P&&P.vk?P.fOld:1}),focus:()=>P&&P.focusI!=null?P.pos(P.focusI):null,dalles:()=>P?P.dalles:[],etiquettes:()=>P?P.etiq:new Map(),sortants:()=>P?P.sortants:new Set(),lignes:()=>P?P.traits:[],camera:cam,visible:()=>visible};
   majVisible();
 }
 // Générateur pseudo-aléatoire stable (étoiles identiques d'une partie à l'autre).
