@@ -92,13 +92,9 @@ const repTxt=it=>{const a=String(it&&it[1]||'').split('|')[0].trim();return a.ch
 function dphase(){
   const g=$('game'),ph=S.over?'end':S.counting?'cd':S.started?'run':'wait';
   if(g.dataset.ph!==ph){g.dataset.ph=ph;g.className='ph-'+ph}
+  if(!S.lock&&g.dataset.verdict)delete g.dataset.verdict; // duel quitté pendant un verdict
 }
-let bandT=0;
-function bandSet(k,tag,txt,ms){
-  S.band={k,tag,txt};clearTimeout(bandT);
-  const me=S;if(ms)bandT=setTimeout(()=>{if(me.band&&me.band.k===k){me.band=null;if(me===S)bandRender()}},ms);
-  bandRender();
-}
+function bandSet(k,tag,txt){S.band={k,tag,txt};bandRender()} // effacée à la fin du verdict (verdictFin)
 function bandRender(){
   if(!S)return;
   const b=S.band;let k='',tag='',txt='';
@@ -122,7 +118,7 @@ function revele(){
 }
 function push(){
   if(!(S&&S.oral&&S.link))return;
-  const k=S.cur[0],d={names:S.names,t:S.t.map(Math.round),sc:S.sc,turn:S.turn,card:[k,S.cur[1],S.cur[2]],disp:S.disp,lvl:S.lvl,over:S.over,lock:S.lock,started:S.started,count:S.counting?S.count:0,cat:S.cat,type:S.type,tnom:TYPES[S.type].nom,icone:TYPES[S.type].icone,consigne:S.consigne||TYPES[S.type].consigne,ccons:S.consigne?1:0,aff:S.affichage||'',gold:S.gold,md:S.pid?S.fin?2:1:0}; // md : 1 = duel en grille, 2 = manche de la finale (répliques de l'animateur, story 1.6)
+  const k=S.cur[0],d={names:S.names,t:S.t.map(Math.round),sc:S.sc,turn:S.turn,card:[k,S.cur[1],S.cur[2]],disp:S.disp,lvl:S.lvl,over:S.over,lock:S.lock,fige:!!S.fige,started:S.started,count:S.counting?S.count:0,cat:S.cat,type:S.type,tnom:TYPES[S.type].nom,icone:TYPES[S.type].icone,consigne:S.consigne||TYPES[S.type].consigne,ccons:S.consigne?1:0,aff:S.affichage||'',gold:S.gold,md:S.pid?S.fin?2:1:0}; // md : 1 = duel en grille, 2 = manche de la finale (répliques de l'animateur, story 1.6)
   // Photo : la vignette n'est envoyée à l'arbitre qu'au changement d'image (et de temps en temps, au cas où).
   if(S.type==='photo'&&S.cur[3]&&(S.imgK!==k||++S.imgN%8===0)){d.img=S.cur[3].thumb;S.imgK=k}
   S.link.send('st',d);
@@ -155,10 +151,16 @@ function finish(){
   }
 }
 function tick(){
-  const n=performance.now(),s0=Math.ceil(S.t[S.turn]/1000);S.t[S.turn]-=n-S.last;S.last=n;
-  if(S.t[S.turn]<=0){S.t[S.turn]=0;render();return finish()}
+  const n=performance.now(),V=S.lock?S.verdict:null,s0=Math.ceil(S.t[S.turn]/1000);
+  // Bonne réponse : chronos figés, puis la main passe (story 17.10).
+  if(S.fige){S.last=n;if(n-V.t0>=VERDICT.bon){S.turn^=1;suivant()}else if(++S.n%10===0)push();return}
+  S.t[S.turn]-=n-S.last;S.last=n;
+  const passe=V&&S.t[S.turn]<=V.t-VERDICT.passe;if(passe)S.t[S.turn]=V.t-VERDICT.passe; // 3 s tout rond
+  if(S.t[S.turn]<=0){S.t[S.turn]=0;verdictFin();render();return finish()}
   // Tic-tac des 5 dernières secondes : un son à chaque seconde franchie (5, 4, 3, 2, 1) du joueur qui a la main.
-  const s1=Math.ceil(S.t[S.turn]/1000);if(s1<s0&&s1<=5)snd('urgent',s1);
+  // Pendant un « Passé », chaque seconde qui tombe s'entend et fait battre les lumières.
+  const s1=Math.ceil(S.t[S.turn]/1000);if(s1<s0){if(s1<=5)snd('urgent',s1);else if(V)snd('tock');if(V)V.bat=n}
+  if(passe)return suivant();
   render();if(++S.n%10===0)push();
 }
 function launch(){
@@ -174,13 +176,39 @@ function launch(){
   S.cd=setInterval(()=>{S.count--;if(S.count>0)return step();clearInterval(S.cd);S.counting=false;S.count=0;begin()},1000);
 }
 function begin(){snd('go');S.started=true;ambDuel();dphase();showCard();S.last=performance.now();S.h=setInterval(tick,100);$('wait').hidden=true;push();$('ans').focus()}
-function good(){const r=repTxt(S.cur);snd('good');S.sc[S.turn]++;S.joues++;S.turn^=1;card();flash('ok',T('verdict.bonne'));bandSet('good',T('verdict.bonne'),r,1400);render();push()}
+/* Verdicts (story 17.10, d'après l'émission ; maquette validée par Ced le 29/12) :
+   - bonne réponse : l'élément et la réponse restent 1 s, chronos figés (S.fige), puis la main passe ;
+   - « Passé » : réponse révélée, et le chrono défile de 3 s au lieu de les perdre d'un coup ; s'il tombe à 0, c'est perdu.
+   S.lock bloque tout nouveau verdict pendant ce temps ; tick() met fin au verdict. S.verdict pilote les lumières. */
+const VERDICT={bon:1000,passe:3000,eclair:120,monte:60,tient:300,descend:500,retour:350,doux:300};
+function verdictSet(k){
+  const now=performance.now();S.lock=true;S.last=now;
+  S.verdict={k,t0:now,fin:0,bat:0,t:S.t[S.turn]};$('game').dataset.verdict=k;
+}
+function verdictFin(){
+  if(S.verdict&&!S.verdict.fin)S.verdict.fin=performance.now();
+  S.lock=false;S.fige=false;S.band=null;delete $('game').dataset.verdict;
+}
+function suivant(){verdictFin();card();$('msg').textContent='';render();push();$('ans').focus()}
+/* Lumières du verdict à l'instant now, pour la salle 3D (sans 3D : style.css, [data-verdict]). f : force de 0 à 1 ;
+   eclair : premier éclair du « Passé » ; bat : battement à chaque seconde qui tombe. Mode allégé ou mouvement réduit :
+   ni éclair ni battement, un fondu plus doux. */
+const verdictDoux=()=>LITE||matchMedia('(prefers-reduced-motion: reduce)').matches;
+function verdictLum(now){
+  const V=typeof S!=='undefined'&&S&&S.verdict;if(!V)return null;
+  const t=Math.max(0,now-V.t0),D=VERDICT,x=verdictDoux(),m=x?D.doux:V.k==='good'?D.monte:D.monte/2;
+  if(V.k==='good')return{k:V.k,f:(t<m?t/m:t<Math.max(m,D.tient)?1:Math.max(0,1-(t-Math.max(m,D.tient))/D.descend))*(x?.5:1),eclair:false,bat:0};
+  return{k:V.k,f:Math.min(1,t/m)*(V.fin?Math.max(0,1-(now-V.fin)/D.retour):1)*(x?.6:1),eclair:!x&&t<D.eclair,bat:x||!V.bat?0:Math.exp(-Math.max(0,now-V.bat)/200)};
+}
+function good(){
+  if(!S.started||S.lock||S.over)return;
+  snd('good');S.sc[S.turn]++;S.joues++;verdictSet('good');S.fige=true;
+  flash('ok',T('verdict.bonne'));bandSet('good',T('verdict.bonne'),repTxt(S.cur));render();push();
+}
 function skip(){
   if(!S.started||S.lock||S.over)return;
-  S.lock=true;S.joues++;S.t[S.turn]-=3000;
-  if(S.t[S.turn]<=0){S.t[S.turn]=0;render();return finish()}
+  S.joues++;verdictSet('pass');
   snd('pass');clearTimeout(flashT);$('msg').className='';$('msg').textContent=T('duel.cetait',{rep:S.cur[1].split('|')[0]});
-  bandSet('pass',T('duel.passe.band',{nom:S.names[S.turn]}),repTxt(S.cur),1300);revele();
+  bandSet('pass',T('duel.passe.band',{nom:S.names[S.turn]}),repTxt(S.cur));revele();
   render();push();
-  setTimeout(()=>{if(S.over)return;S.lock=false;card();$('msg').textContent='';render();push();$('ans').focus()},1300);
 }

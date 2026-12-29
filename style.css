@@ -550,6 +550,33 @@ html.lite .dband{--bv:linear-gradient(#141E58,#060A28);--bm:linear-gradient(#7A3
 html.lite #game .nm,html.lite #game .tm,html.lite .dtab,html.lite .dans{-webkit-backdrop-filter:none;backdrop-filter:none}
 html.lite #game .side.on .nm,html.lite #game .side.on .tm,html.lite #game.ph-end .side:not(.on) .nm,html.lite #game.ph-end .side:not(.on) .tm{box-shadow:var(--bh)}
 html.lite .dans.good{background:#16A066}html.lite .dans.pass{background:#D9483B}
+/* Verdicts (story 17.10) : « Passé » : nom et chrono du joueur en rouge pendant que son temps défile (jaune en finale, déjà
+   rouge). Sans 3D, le cadre du grand écran et les colonnes néon réagissent : blanc d'un coup, ou éclair jaune puis rouge. */
+#game[data-verdict=pass] .side.on .nm,#game[data-verdict=pass] .side.on .tm{background:linear-gradient(#FF3B3B,#A60F16);color:#fff;box-shadow:0 0 1.75vw rgba(255,60,60,.5),inset 0 1px 0 rgba(255,255,255,.22)}
+html.slc-finale #game[data-verdict=pass] .side.on .nm,html.slc-finale #game[data-verdict=pass] .side.on .tm,html.slc-finale .dans.pass{background:linear-gradient(#FFC928,#C98200);color:#1A0E00}
+html.slc-finale .dans.pass .dtxt{color:#1A0E00}
+#game[data-verdict=good]{--vc:#fff}#game[data-verdict=pass]{--vc:#FF1C22;--ve:#FFC42E}
+html.slc-finale #game[data-verdict=pass]{--vc:#FFB81E;--ve:#fff}
+#game[data-verdict=good] .dscreen{animation:vbonc .8s ease-out}
+#game[data-verdict=good] .dstage::before,#game[data-verdict=good] .dstage::after{animation:vbonn .8s ease-out}
+#game[data-verdict=pass] .dscreen{border-color:var(--vc);box-shadow:0 0 0 clamp(7px,.73vw,14px) var(--vc),0 0 4vw var(--vc);animation:vpassc .12s steps(1)}
+#game[data-verdict=pass] .dstage::before,#game[data-verdict=pass] .dstage::after{background:var(--vc);box-shadow:0 0 2vw .4vw var(--vc);animation:vpassn .12s steps(1)}
+@keyframes vbonc{0%,38%{border-color:var(--vc);box-shadow:0 0 0 clamp(7px,.73vw,14px) var(--vc),0 0 5vw var(--vc)}}
+@keyframes vbonn{0%,38%{background:var(--vc);box-shadow:0 0 2vw .4vw var(--vc)}}
+@keyframes vpassc{from{border-color:var(--ve);box-shadow:0 0 0 clamp(7px,.73vw,14px) var(--ve),0 0 5vw var(--ve)}}
+html.slc3d-duel #game[data-verdict] .dscreen{animation:none} /* en 3D, c'est le cadre de la salle qui réagit */
+@keyframes vpassn{from{background:var(--ve);box-shadow:0 0 2vw .4vw var(--ve)}}
+/* Mode allégé et mouvement réduit : ni éclair ni lueur, un simple fondu de couleur. */
+html.lite .dscreen,html.lite .dstage::before,html.lite .dstage::after{transition:border-color .3s,background-color .3s}
+html.lite #game[data-verdict] .dscreen,html.lite #game[data-verdict] .dstage::before,html.lite #game[data-verdict] .dstage::after{animation:none}
+html.lite #game[data-verdict] .dstage::before,html.lite #game[data-verdict] .dstage::after{box-shadow:none;background:var(--vc)}
+html.lite #game[data-verdict] .dscreen{border-color:var(--vc);box-shadow:0 0 0 clamp(7px,.73vw,14px) var(--vc)}
+html.lite #game[data-verdict] .side.on .nm,html.lite #game[data-verdict] .side.on .tm{box-shadow:none}
+@media(prefers-reduced-motion:reduce){
+  .dscreen,.dstage::before,.dstage::after{transition:border-color .3s,background-color .3s}
+  #game[data-verdict] .dscreen,#game[data-verdict] .dstage::before,#game[data-verdict] .dstage::after{animation:none!important}
+  #game[data-verdict] .dscreen{border-color:var(--vc);box-shadow:0 0 0 clamp(7px,.73vw,14px) var(--vc)}#game[data-verdict] .dstage::before,#game[data-verdict] .dstage::after{background:var(--vc)}
+}
 @media(prefers-reduced-motion:reduce){.dans{transition:none}}
 #game .answer,#game #pass{width:min(100%,600px)}
 @media(max-width:700px){

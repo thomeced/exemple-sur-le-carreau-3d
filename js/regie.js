@@ -7,7 +7,7 @@ let RJOIN=0,RLST='',RLMODE=null,ATK='',R,L,cool=false,AFACE='',AIMG={k:null,src:
 function arbRender(){
   if(!R){$('ast').textContent=T('regie.attente.duel');$('bok').disabled=$('bpass').disabled=true;if(typeof animRender==='function')animRender();return}
   $('ast').textContent='';
-  const t=R.t.slice();if(R.started&&!R.over)t[R.turn]-=performance.now()-R.at;
+  const t=R.t.slice();if(R.started&&!R.over&&!R.fige)t[R.turn]-=performance.now()-R.at;
   for(let i=0;i<2;i++){const s=$('a'+i);s.querySelector('.nm').textContent=R.names[i];s.querySelector('.tm').textContent=Math.ceil(Math.max(0,t[i])/1000);s.classList.toggle('on',R.turn===i&&!R.over);s.classList.toggle('low',t[i]<=5000)}
   // Story 5.4 : « A contre B » avant le départ ; catégorie et niveau à côté de la vignette ; réponse attendue en grand.
   const avant=!R.started&&!R.count;

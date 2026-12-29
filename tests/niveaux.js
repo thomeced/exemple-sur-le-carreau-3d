@@ -49,7 +49,7 @@ lancer('niveaux',async env=>{
       // Deux verdicts pour le même élément (double clic sur deux téléphones, message répété) : un seul compte.
       await jeu.evaluate(k=>{onmsg('act',{a:'ok',c:k});onmsg('act',{a:'ok',c:k})},k0);
     }else await regie.click(bouton);
-    if(bouton==='#bpass')await jeu.clock.runFor(1500); // la réponse reste affichée 1,3 s
+    await jeu.clock.runFor(bouton==='#bpass'?3300:1300); // « Passé » : 3 s ; bonne réponse : 1 s (story 17.10)
     await jeu.waitForFunction(k=>S.cur[0]!==k,k0);
     await jeu.clock.runFor(300);await pause(30);
     return niv;

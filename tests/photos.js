@@ -41,7 +41,7 @@ lancer('photos',async env=>{
     await regie.waitForFunction(()=>!document.getElementById('bok').disabled);
     const k0=await jeu.evaluate(()=>S.cur[0]);
     await regie.click(verdict);
-    if(verdict==='#bpass')await jeu.clock.runFor(1500); // la réponse reste affichée 1,3 s
+    await jeu.clock.runFor(verdict==='#bpass'?3300:1300); // « Passé » : 3 s ; bonne réponse : 1 s (story 17.10)
     await jeu.waitForFunction(k=>S.cur[0]!==k,k0);
     const img=await jeu.evaluate(()=>decodeURIComponent(S.cur[3].img));
     attendu(avant.includes(img),'Photo affichée sans préchargement : '+img);

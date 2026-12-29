@@ -108,9 +108,10 @@ lancer('regie',async env=>{
   if(e0.scores.join()!=='0,0')throw new Error('Scores de départ inattendus : '+e0.scores.join(', '));
 
   etape('Bonne réponse');
-  // « Bonne réponse » : +1 pour le joueur qui avait la main, la main passe, les chronos ne bougent pas.
+  // « Bonne réponse » : +1 pour le joueur qui avait la main, puis la main passe après 1 s, chronos figés (story 17.10).
   await regie.waitForSelector('#bok:not([disabled])');
   await regie.click('#bok');
+  await jeu.waitForFunction(()=>S.fige);await jeu.clock.runFor(1050);
   await jeu.waitForFunction(m=>!document.getElementById('s'+m).classList.contains('on'),e0.main);
   const e1=await etat(jeu);
   if(e1.scores[e0.main]!==1||e1.scores[e0.main^1]!==0)throw new Error('Score après « Bonne réponse » : '+e1.scores.join(', '));
@@ -127,7 +128,7 @@ lancer('regie',async env=>{
   attendu(await regie.textContent('#rgst')==='Guide fermé.','Fermeture non annoncée');
 
   etape('Passé');
-  // « Passé » : réponse révélée, −3 s pour le joueur qui a la main, qui la garde.
+  // « Passé » : réponse révélée, chrono qui défile de 3 s pour le joueur qui a la main, qui la garde (story 17.10).
   // L'horloge simulée est commune aux deux onglets : on l'avance un peu pour que la régie réactive ses boutons
   // (pause de 0,7 s contre les doubles clics). Le chrono du joueur qui a la main baisse d'autant.
   await jeu.clock.runFor(800);
@@ -135,9 +136,10 @@ lancer('regie',async env=>{
   const e1b=await etat(jeu);
   await regie.click('#bpass');
   await jeu.waitForFunction(()=>/^C'était/.test(document.getElementById('msg').textContent));
+  await jeu.clock.runFor(2900);
   const e2=await etat(jeu);
   const j=e1.main;
-  if(e2.chronos[j]!==e1b.chronos[j]-3)throw new Error('Chrono après « Passé » : '+e1b.chronos[j]+' s → '+e2.chronos[j]+' s (attendu −3 s)');
+  if(![3,4].includes(e1b.chronos[j]-e2.chronos[j]))throw new Error('Chrono après « Passé » : '+e1b.chronos[j]+' s → '+e2.chronos[j]+' s (attendu −3 s)');
   if(e2.chronos[j^1]!==e1b.chronos[j^1])throw new Error('Le chrono de l’autre joueur a bougé après « Passé »');
   if(e2.main!==j)throw new Error('La main a changé après « Passé »');
   if(e2.scores.join()!==e1.scores.join())throw new Error('Score modifié par « Passé »');
