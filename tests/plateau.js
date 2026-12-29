@@ -21,7 +21,7 @@
    - vague de capture : dure au moins 2 s (on vérifie qu'elle est encore en cours à 1,5 s et finie à 3,5 s) ;
    - mode allégé : délai de 260 ms par case de distance.
    Le test échoue à la moindre erreur JavaScript ou console.error. */
-const {lancer,ouvrirEcranEtRegie,pause,etape}=require('./serveur.js');
+const {lancer,ouvrirEcranEtRegie,pause,etape,reveiller}=require('./serveur.js');
 const attendu=(ok,msg)=>{if(!ok)throw new Error(msg)};
 
 lancer('plateau',async env=>{
@@ -127,13 +127,13 @@ lancer('plateau',async env=>{
   await jeu.clock.runFor(400); // fondu de la phrase (0,18 s)
   const d=await jeu.evaluate(()=>({nom:G.players[G.sel].name,cat:DATA[G.cells[G.sel].cat].label}));
   attendu((await jeu.textContent('#gaide'))===n+' défie '+d.nom+' en « '+d.cat+' ».','Phrase après le choix : '+await jeu.textContent('#gaide'));
-  await jeu.click('#gdet');
+  await reveiller(jeu);await jeu.click('#gdet');
   attendu(await jeu.isVisible('#gdetails')&&await jeu.getAttribute('#gdet','aria-expanded')==='true'&&(await jeu.textContent('#gdett'))==='Masquer les détails','« Détails » ne s’ouvre pas');
   for(const t of ['Lancer le duel','Changer d’adversaire','Quitter la partie'])attendu(await jeu.getByRole('button',{name:t}).isVisible(),'Bouton absent des détails : '+t);
   attendu(/en lice/.test(await jeu.textContent('#gstat'))&&/Adversaires possibles/.test(await jeu.textContent('#ghint')),'Légende ou joueurs en lice absents');
   await jeu.evaluate(()=>gridRender());
   attendu(await jeu.isVisible('#gdetails'),'« Détails » se referme après un nouveau rendu');
-  await jeu.click('#gdet');
+  await reveiller(jeu);await jeu.click('#gdet');
   attendu(await jeu.isHidden('#gdetails'),'« Détails » ne se ferme pas');
 
   etape('retour au plateau (story 7.2) puis vague de capture ralentie');

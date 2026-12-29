@@ -7,7 +7,7 @@
    d'une grille 2×2. À chaque étape : pas de défilement, éléments principaux entièrement à l'écran, bandeau du duel sous
    le grand écran. Tous les éléments des catégories Famille (français et anglais) et Pro, hors photos et emojis, tiennent
    dans la carte du duel, et tous les noms de catégorie dans l'onglet. « Détails » garde 44 px. Témoin : au-dessus de 500 px de haut, rien ne change (--hu absent). */
-const {lancer,ouvrirEcranEtRegie,pause,etape,allumerEtTirer}=require('./serveur.js');
+const {lancer,ouvrirEcranEtRegie,pause,etape,allumerEtTirer,reveiller}=require('./serveur.js');
 const attendu=(ok,msg)=>{if(!ok)throw new Error(msg)};
 const TAILLES=[[667,375],[740,360],[844,390],[932,430]];
 
@@ -72,7 +72,7 @@ lancer('paysage',async env=>{
       const s=document.querySelector('#gboard svg').getBoundingClientRect();if(s.height<innerHeight*.75)p.push('plateau trop petit : '+Math.round(s.height));
       const d=document.getElementById('gdet').getBoundingClientRect();for(const z of GV.zones.map(z=>(z.el||z.z||z)).filter(z=>z.getBoundingClientRect)){const b=z.getBoundingClientRect();if(b.right>d.left&&b.left<d.right&&b.bottom>d.top&&b.top<d.bottom){p.push('« Détails » sur une case');break}}
       return p});
-    await jeu.click('#gdet');await tient(jeu,'détails '+t,['#gdetails','#gdet']);await jeu.click('#gdet');
+    await reveiller(jeu);await jeu.click('#gdet');await tient(jeu,'détails '+t,['#gdetails','#gdet']);await reveiller(jeu);await jeu.click('#gdet');
     if(t==='5x4'){await jeu.close();await regie.close()};
   }
   etape('duel : attente');
