@@ -1,66 +1,33 @@
-pho_tiroir/piles | AA batteries
-pho_tiroir/ficelle | ball of twine string
-pho_tiroir/elastiques | rubber bands
-pho_tiroir/trombone | paper clips
-pho_tiroir/ruban-adhesif | adhesive tape roll
-pho_tiroir/cles | keys bunch
-pho_tiroir/bougies | birthday candles
-pho_tiroir/allumettes | matches box
-pho_tiroir/briquet | cigarette lighter
-pho_tiroir/stylo | ballpoint pen
-pho_tiroir/gomme | eraser rubber
-pho_tiroir/punaises | drawing pins thumbtacks
-pho_tiroir/agrafeuse | stapler
-pho_tiroir/de-a-coudre | thimble
-pho_tiroir/boutons | sewing buttons
-pho_tiroir/epingle-nourrice | safety pins
-pho_tiroir/aiguille | sewing needle thread
-pho_tiroir/chargeur | phone charger cable USB
-pho_tiroir/lampe | flashlight torch
-pho_tiroir/ampoule | light bulb incandescent
-pho_tiroir/tire-bouchon | corkscrew
-pho_tiroir/decapsuleur | bottle opener
-pho_tiroir/pieces | euro coins
-pho_tiroir/des | dice
-pho_tiroir/bouchon | wine corks
-pho_tiroir/regle | ruler
-pho_tiroir/taille-crayon | pencil sharpener
-pho_tiroir/notes | sticky notes
-pho_tiroir/pince-linge | clothespins
-pho_tiroir/pailles | drinking straws
-pho_tiroir/cure-dents | toothpicks
-pho_tiroir/calculatrice | pocket calculator
-pho_tiroir/montre | wristwatch
-pho_tiroir/porte-cles | keychain
-pho_tiroir/colle | glue stick
-pho_tiroir/ouvre-boite | can opener
-pho_tiroir/billes | glass marbles
-pho_tiroir/cartes | playing cards deck
-pho_tiroir/timbres | postage stamps
-pho_tiroir/crochet | metal hook
-pho_tiroir/vis | screws
-pho_tiroir/chevilles | wall plugs plastic anchor
-pho_tiroir/adaptateur | travel plug adapter
-pho_tiroir/fusible | glass fuse electrical
-pho_tiroir/cle-allen | hex keys Allen
-pho_tiroir/coupe-ongles | nail clipper
-pho_tiroir/lime-ongles | nail file emery board
-pho_tiroir/loupe | magnifying glass
-pho_tiroir/sifflet | whistle
-pho_tiroir/boussole | compass
-pho_tiroir/chouchou | hair tie scrunchie
-pho_tiroir/aimant | fridge magnets
-pho_tiroir/attache-parisienne | brass fasteners split pins
-pho_tiroir/collier-serrage | cable ties
-pho_tiroir/lien-torsade | twist ties
-pho_tiroir/mousqueton | carabiner
-pho_tiroir/couteau-suisse | Swiss army knife
-pho_tiroir/yoyo | yo-yo
-pho_tiroir/ecouteurs | earphones wired tangled
-pho_tiroir/lunettes | reading glasses
-pho_tiroir/thermometre-cuisine | egg timer kitchen
-pho_tiroir/craie | chalk sticks
-pho_tiroir/pinces-dessin | binder clips
-pho_tiroir/rallonge | extension cord
-pho_tiroir/ballons | deflated balloons
-pho_tiroir/ruban-gaffeur | duct tape roll
+pho_epices/sel | sea salt crystals
+pho_epices/moutarde | mustard condiment
+pho_epices/ketchup | tomato ketchup
+pho_epices/piment | Capsicum chili pepper fruit
+pho_epices/vanille | vanilla beans spice
+pho_epices/gingembre | ginger rhizome
+pho_epices/thym | Thymus vulgaris
+pho_epices/romarin | Rosmarinus officinalis branch
+pho_epices/cornichon | cornichons
+pho_epices/capres | pickled capers
+pho_epices/huile-olive | olive oil
+pho_epices/cannelle | cinnamon stick
+pho_epices/harissa | harissa paste
+pho_epices/pesto | pesto sauce
+pho_epices/tahini | tahini
+pho_epices/sumac | sumac spice
+pho_epices/fenugrec | fenugreek seeds
+pho_epices/genievre | juniper berries dried
+pho_epices/sichuan | Sichuan pepper
+pho_epices/raifort | horseradish root
+pho_epices/tonka | tonka beans
+pho_epices/macis | mace spice nutmeg aril
+pho_epices/galanga | galangal root
+pho_epices/nigelle | nigella seeds
+pho_epices/tamarin | tamarind pods
+pho_epices/graines-moutarde | mustard seeds
+pho_epices/sauce-barbecue | barbecue sauce
+pho_epices/echalote | shallots
+pho_epices/anis | anise seeds
+pho_epices/combava | kaffir lime leaves
+pho_epices/sel-himalaya | pink Himalayan salt
+pho_epices/sauce-pimentee | hot sauce sriracha
+pho_epices/miel | honey jar dipper
