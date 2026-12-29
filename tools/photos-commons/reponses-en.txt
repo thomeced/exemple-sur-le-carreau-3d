@@ -321,7 +321,7 @@ navette-spatiale.jpg ; 2 ; space shuttle
 jupiter.png ; 3 ; Jupiter
 comete.jpg ; 3 ; comet
 eclipse.jpg ; 3 ; eclipse|solar eclipse
-loupe.png ; 3 ; magnifying glass
+loupe.jpg ; 3 ; magnifying glass
 voie-lactee.jpg ; 3 ; Milky Way
 mercure.jpg ; 3 ; Mercury
 trou-noir.jpg ; 3 ; black hole
