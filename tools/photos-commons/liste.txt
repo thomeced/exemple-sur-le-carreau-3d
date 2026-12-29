@@ -289,47 +289,257 @@
 5|fil à plomb
 5|gouge > Gouge (outil)
 5|trusquin
-## pho_nature | Nature et météo | P18
-1|arc-en-ciel
-1|volcan
-1|cascade|chute d'eau > Chute d'eau
-1|éclair|foudre > File:Lightning 14.07.2009 20-42-33.JPG
-1|neige
-1|plage
-1|montagne
-1|nuage > File:White Cumulus Clouds against Blue Sky (4).jpg
-2|tornade
-2|désert
-2|glacier
-2|cactus > Cactaceae
-2|champignon
-2|grotte
-2|lac
-2|île
-3|aurore boréale|aurore polaire > Aurore polaire
-3|geyser
-3|grêle
-3|brouillard
-3|iceberg
+## pho_nature | Nature | P18
+1|volcan > File:Mount St. Helens erupting blue.jpg
+1|cascade|chute d'eau > File:Cachoeira do Bianchini - panoramio.jpg
+1|plage > File:Beach, Gili Meno Island, Indonesia.jpg
+1|montagne > File:Himalayas, Ama Dablam, Nepal.jpg
+1|forêt|bois > File:Forest path surrounded by green trees.jpg
+1|coquillage|coquille Saint-Jacques > File:Flexopecten ponticus 2008 G1.jpg
+1|rivière|rapides > File:Порог Корней на реке Поньгома.jpg
+1|prairie|pré > File:Meadow in the Smoky Mountains (41923p).jpg
+2|désert > File:Libya 4608 Idehan Ubari Dunes Luca Galuzzi 2007.jpg
+2|glacier > File:Perito Moreno Glacier Patagonia Argentina Luca Galuzzi 2005.JPG
+2|cactus > File:Various Cactaceae.jpg
+2|champignon > File:Amanita muscaria (fly agaric).JPG
+2|grotte > File:Hawaiian lava tube.jpg
+2|lac > File:Gentau Pic du Midi Ossau.jpg
+2|île > File:Bled Island 07.jpg
+2|fougère > File:Leaves of a green fern.jpg
+3|geyser > File:00 1555 Pohutu Geyser in Whakarewarewa (Whaka), New Zealand.jpg
+3|iceberg > File:Айсберг в Антарктической проливе.jpg
 3|canyon > File:Fish River Canyon, June 2018.jpg
 3|marais > File:Beautiful marsh wetland landscape.jpg
-3|falaise
-4|stalactite
-4|dune
+3|falaise > File:Скелі Буцького каньйону восени.jpg
+3|lave|coulée de lave > File:Pāhoehoe and Aa flows at Hawaii.jpg
+3|corail|récif corallien > File:Coral Outcrop Flynn Reef.jpg
+3|arche > File:LandscapeArchPano.jpg
+4|stalactite > File:Stalactites at blue john images 2006.JPG
+4|dune > File:Morocco Africa Flickr Rosino December 2005 84514010.jpg
 4|lagune > File:Island lagoon in Bacuit Bay, El Nido, Palawan, Philippines.jpg
-4|fjord
-4|givre > File:Dülmen, Kirchspiel, Börnste -- 2016 -- 5648.jpg
-4|cumulonimbus
-4|oasis
-4|banquise
+4|fjord > File:Sognefjord, Norway.jpg
+4|oasis > File:Libyen-oase1.jpg
+4|banquise > File:Greenland East Coast 7.jpg
+4|lichen > File:Rock covered with multicolored patches of lichen.jpg
+4|calanque > File:En-Vau calanque 10.jpg
 5|atoll > File:Starr 990630-0938 Spit Island (Midway Atoll), aerial view 1999.jpg
-5|mangrove
-5|cirrus
+5|mangrove > File:Mangrove forest in Kannur.jpg
 5|delta > File:Aerial photograph of the area around the Chikugo River sandbar delta on Ono Island.jpg
-5|toundra
-5|méandre
-5|cheminée de fée|demoiselle coiffée > Cheminée de fée
-5|halo > File:Sun halo 22.jpg
+5|toundra > File:Greenland scoresby-sydkapp2 hg.jpg
+5|méandre > File:Nowitna river retusche.jpg
+5|cheminée de fée|demoiselle coiffée > File:VSValDHérence3.jpg
+5|orgues basaltiques > File:Guzelcehisar Basalt Columns, 2, Bartin, Türkiye.jpg
+5|désert de sel|salar > File:Piles of Salt Salar de Uyuni Bolivia Luca Galuzzi 2006 a.jpg
+
+## pho_chiens | Races de chiens | P18
+1|labrador > File:Portrait of a labrador retriever.jpg
+1|golden retriever > File:Dülmen, Hausdülmen, Golden Retriever -- 2022 -- 6055.jpg
+1|berger allemand > File:20110425 German Shepherd Dog 8505.jpg
+1|dalmatien > File:Sun Dog Dalmatian.jpg
+1|caniche > File:AKC Helena Fall Dog Show 2011 (6187041897).jpg
+1|chihuahua > File:Chihuahua lala café claro.jpg
+1|husky|husky sibérien > File:Siberian-husky-1291343 1920.jpg
+1|teckel > Teckel
+2|bouledogue français > File:Französische Bulldogge in Paris-20060505-RM-100032.jpg
+2|beagle > File:A Beagle sitting next to dog food.jpg
+2|rottweiler > File:Rottweiler -52773841920.jpg
+2|boxer > File:A front view of the face of the boxer dog breed.jpg
+2|yorkshire|yorkshire-terrier > File:Yorkshire Terrier, May 2021.jpg
+2|saint-bernard > File:St. Bernard dog with barrel.jpg
+2|carlin > File:Pug fawn.jpg
+2|cocker|cocker anglais > File:English Cocker Spaniel Smiling.jpg
+3|border collie > File:Border-collie-dog-1365525954Aa6.jpg
+3|jack russell|jack russell terrier > File:Jack Russell Terrier 1.jpg
+3|doberman > File:Dobermann handling.jpg
+3|colley > File:Rough-collie-dog-1364826831vnm.jpg
+3|bulldog anglais|bulldog > File:English Bulldog -Dog-220489-1280.jpg
+3|basset hound|basset > File:BassetHoundDog.jpg
+3|corgi|welsh corgi > File:Welsh Pembroke Corgi.jpg
+3|shih tzu > File:Shih Tzu lion dog.jpg
+4|shar-pei > File:Chinese Shar-Pei Westminster Dog Show.jpg
+4|bouvier bernois > File:3-BerneseMountainDogInGrass.jpg
+4|dogue allemand > File:Great-dane-dog-1365445651zZJ.jpg
+4|berger australien > File:Australian Shepherd red merle portrait Canon EOS 700D Pentacon 200mm f4.jpg
+4|westie|west highland white terrier > File:West Highland White Terrier Pippa.jpg
+4|samoyède > File:Samoyed dog two year old female dllu.jpg
+4|chow-chow > File:01 Chow Chow.jpg
+4|shiba inu|shiba > File:Shiba inu taiki.jpg
+5|terre-neuve > File:Newfoundland dog Smoky.jpg
+5|setter irlandais|setter > File:Can Setter dog GFDL.jpg
+5|braque de Weimar > File:Weimaraner Freika-2.jpg
+5|épagneul breton > File:Brittany Spaniel standing.jpg
+5|lévrier afghan > File:AKC Helena Fall Dog Show 2011.jpg
+5|barzoï > File:Borzoi 600.jpg
+5|komondor > File:Komondor - GCH Quintessential Chauncey5 (16601210641).jpg
+5|chien chinois à crête|chien nu chinois > File:IndyStands.jpg
+
+## pho_meteo | Phénomènes météo | P18
+1|arc-en-ciel > File:WhereRainbowRises.jpg
+1|éclair|foudre|orage > File:Lightning 14.07.2009 20-42-33.JPG
+1|neige > File:Düsseldorf Hofgarten 2009.jpg
+1|nuage|cumulus > File:White Cumulus Clouds against Blue Sky (4).jpg
+1|pluie|averse > File:Monsoon rain in Shanghai - 20090730 2171.jpg
+1|tornade > File:F5 tornado Elie Manitoba 2007.jpg
+1|brouillard|brume|mer de nuages > File:Vallee-brouillard.jpg
+1|flocon de neige|flocon > File:Snowflake macro photography 1.jpg
+2|inondation|crue > File:Flooded building and tree trunk in the muddy water of the Mekong in Si Phan Don, Laos, September 2019.jpg
+2|sécheresse > File:CSIRO ScienceImage 607 Effects of Drought on the Soil.jpg
+2|ouragan|cyclone|typhon > File:Dennis 2005-07-07 1550Z.jpg
+2|grêle|grêlons > File:Grêle.jpg
+2|vent > File:Baum Sardinien.jpg
+2|tempête > File:Storm Surge at Newhaven Lighthouse, East Sussex, UK.jpg
+2|stalactites de glace|glaçons > File:Icicles hanging from roof 20180326.jpg
+2|rosée > File:Dew drops on blade of grass in the morning.jpg
+3|aurore boréale|aurore polaire > File:Northern lights in Tromsoe.jpg
+3|givre|gelée blanche > File:Dülmen, Kirchspiel, Börnste -- 2016 -- 5648.jpg
+3|tempête de sable > File:Approaching sandstorm in Riyadh (3344193989).jpg
+3|mer de nuages|mer de brouillard|brouillard > File:Wuyi Mountains Sea of clouds 1.jpg
+3|verglas|pluie verglaçante > File:Tree branch after ice storm.JPG
+3|traînée de condensation|traînée d’avion > File:Contrails in the sky at sunset.jpg
+3|trombe marine|trombe > File:Waterspout at sea (4499796325).jpg
+3|rayons crépusculaires|rayons de soleil > File:Crepuscular rays over Plymouth Sound crop.jpg
+4|cumulonimbus > File:Cumulonimbus cloud over Italy.jpg
+4|cirrus > File:Wolken cirrus (3).jpg
+4|halo|halo solaire > File:Sun halo 22.jpg
+4|tourbillon de poussière|diable de poussière > File:Dust devil.jpg
+4|congère > File:Snowdrifts and footprints at night Somerville MA Dec 2024.jpg
+4|altocumulus|ciel moutonné > File:Altocumulus clouds - 2004.jpg
+4|orage volcanique|foudre volcanique > File:Galunggung.jpg
+4|supercellule|orage supercellulaire > File:Supercell-thunderstorm-in-Kansas.jpg
+5|parhélie|faux soleil > File:Fargo Sundogs 2 18 09.jpg
+5|mammatus > File:Mammatus-clouds-Tulsa-1973.png
+5|nuage lenticulaire|lenticulaire > File:Mont Blanc from Les Arcs 1950.jpg
+5|arcus > File:Shelf cloud arcus.jpg
+5|gloire|spectre de Brocken > File:Solar glory from Crib Goch 1.jpg
+5|nuages noctulescents > File:Noctilucent-clouds-msu-6817.jpg
+5|colonnes de lumière|colonne lumineuse > File:Light Pillars and Diamond Dust in London Ontario Canada.jpg
+5|pénitents > File:Penitentes-Aconcagua.jpg
+
+## pho_epices | Épices et condiments | P18
+1|poivre|poivre noir > File:Black Peppercorns (4422070187).jpg
+1|ail > File:Garlic bulbs and cloves.jpg
+1|ketchup > File:French fries in a ketchup bowl (49175621297).jpg
+1|moutarde > File:Mustard.JPG
+1|piment|piment rouge > File:Shan Hills, Myanmar, Red chili pepper plant.jpg
+1|cornichons|cornichon > File:Polish style pickled cucumbers IMGP0413.jpg
+1|cannelle > File:Canelle Cinnamomum burmanni Luc Viatour.jpg
+1|basilic > File:L Basil 1.jpg
+2|vanille > File:Vanilla 6beans.JPG
+2|gingembre > File:Ginger (29114).jpg
+2|menthe > File:Mint leaves (Mentha spicata).jpg
+2|persil > File:Parsley leaves.jpg
+2|curry > File:Nahrungsmittel 2012-07-08-9517.jpg
+2|safran > File:Iran saffron threads.jpg
+2|échalote|échalotes > File:Shallots-Whole.jpg
+2|sauce soja > File:Soy sauce 2.jpg
+3|paprika > File:Aleva paprika.jpg
+3|curcuma > File:Turmeric Root and Turmeric Powder.jpg
+3|laurier|feuilles de laurier > File:Dried bay leaves.jpg
+3|clous de girofle|girofle > File:Cloves.JPG
+3|anis étoilé|badiane > File:Dried Star Anise Fruit Seeds.jpg
+3|wasabi > File:Wasabi-2024-07-27.jpg
+3|pesto > File:BasilPesto.JPG
+3|romarin > File:Rosemary sprigs on bush.jpg
+4|noix de muscade|muscade > File:Nutmeg from Kerala.jpg
+4|câpres > File:Pickled capers.jpg
+4|ciboulette > File:Chives for sale.jpg
+4|cardamome > File:Green Cardamom Pods.jpg
+4|sésame|graines de sésame > File:Sa white sesame seeds.jpg
+4|pavot|graines de pavot > File:Poppy seeds 2.jpg
+4|cumin > File:Dried cumin seeds.jpg
+4|harissa > File:Harissa Sauce.JPG
+5|baies roses|poivre rose > File:Pink peppercorn.jpg
+5|citronnelle > File:Cymbopogon flexuosus (East Indian lemongrass), harvested stalks (SaatPilot).jpg
+5|fèves tonka|fève tonka > File:Tonka Beans.jpg
+5|macis|fleur de muscade > File:Macis-1.jpg
+5|poivre du Sichuan > File:Poivre fond blanc.jpg
+5|galanga > File:Galangal.jpg
+5|raifort > File:Gemüsestand am Viktualienmarkt München 04.jpg
+5|coriandre|graines de coriandre > File:Coriander Seeds.jpg
+
+## pho_medical | Matériel médical | P18
+1|seringue > File:Syringe reusable1.jpg
+1|stéthoscope > File:Stethoscope-2.jpg
+1|thermomètre > File:2023 Rtęciowy termometr lekarski.jpg
+1|béquilles > File:M0354 1951-45-061 2.jpg
+1|fauteuil roulant > File:UNAwheel Mini Basic wheelchair power add-on 02.jpg
+1|masque chirurgical|masque > File:A surgical mask (2017).jpg
+2|gant|gant en latex > File:PVC-Handschuh.jpg
+2|plâtre > File:Orthopedic Cast 001.jpg
+2|comprimés|cachets|pilules > File:Medicine Drug Pills on Plate.png
+2|gélules > File:Xarelto.jpg
+3|tensiomètre > File:1-Sphygmomanometer-aniroid type.jpg
+2|scalpel|bistouri > File:Scalpel on black background.jpg
+2|lit d’hôpital|lit médicalisé > File:Hospital Bed 2011.JPG
+3|défibrillateur > File:Automated External Defibrillator - Orange and Black - With Screen - Mindray Brand.jpg
+1|radiographie|radio > File:X-ray of normal hand by dorsoplantar projection.jpg
+3|IRM|appareil d’IRM > File:MRI-Philips.JPG
+3|déambulateur > File:Walker folded.JPG
+3|brancard|civière > File:Stretcher in back of ambulance, EMS Museum, Heritage Village, Kingsville, Ontario, 2026-10-04.jpg
+2|cotons-tiges > File:Cotton swabs (or cotton buds) -in round container.jpg
+5|otoscope > File:Otoscope 001.jpg
+3|inhalateur|ventoline > File:Asthma Inhaler (29142961342).jpg
+4|oxymètre|oxymètre de pouls > File:Wrist-oximeter.jpg
+2|microscope > File:Laboratory Optical Microscope.jpg
+3|appareil auditif|prothèse auditive|sonotone > File:Oticon hearing aid top view.jpg
+4|pacemaker|stimulateur cardiaque > File:St Jude Medical pacemaker with ruler.jpg
+4|lecteur de glycémie|glucomètre > File:(20250417) Blood glucose meter 07.jpg
+5|garrot > File:Model of a Morell-type tourniquet, London, England, 1925-193 Wellcome L0057847.jpg
+5|forceps > File:Copy of Chamberlen obstetric forceps 2.jpg
+4|abaisse-langue > File:Mundspatel.jpg
+5|cathéter|perfusion > File:Intravenous cannula 03.JPG
+4|tube à prélèvement|tube de sang > File:Blood Collection Tube 02.JPG
+4|échographe > File:GE ultrasound machine at RMC Safet Mujic, Mostar (2026)-bs.jpg
+5|respirateur > File:Medical ventilator 001.jpg
+4|couveuse|incubateur > File:Incubator 04.jpg
+4|miroir dentaire|miroir de dentiste > File:Dental mirror.jpg
+1|dentier > File:Full dentures.jpg
+3|pilulier > File:Pill box with pills.JPG
+5|ophtalmoscope > File:Haine Miroflex 2 Oftamoskop.JPG
+5|laryngoscope > File:Laryngoscope (1).JPG
+5|marteau à réflexes > File:Reflex hammer.jpg
+
+## pho_tiroir | Le tiroir à bazar | P18
+1|pile|piles > File:AA Batteries (51825378856).jpg
+1|trombone|trombones > File:Büroklammern -- 2021 -- 6481.jpg
+1|élastique|élastiques > File:Rubber bands - Colors - Studio photo 2011.jpg
+1|stylo|stylo à bille > File:Ballpoint Pen DS.jpg
+1|ampoule > File:Gluehlampe 01 KMJ.jpg
+1|lampe de poche|lampe torche > File:Flashlight.jpg
+1|dés|dé à jouer > File:Spielwürfel.jpg
+1|allumettes|allumette > File:Safety matches Independence.jpg
+2|gomme > File:Pelikan Radiergummi.jpg
+2|calculatrice > File:Citizen SLD-100NR calculator.jpg
+2|taille-crayon > File:Red pencil sharpener.jpg
+2|agrafeuse > File:2017 Zszywacz biurowy.jpg
+2|bâton de colle|colle > File:Glue stick (46244472364).jpg
+2|pince à linge > File:Red clothespin.JPG
+2|lunettes > File:Reading-Glasses.jpg
+2|ruban adhésif|scotch > File:Adhesive tapes clear.JPG
+3|boussole > File:Plastic-compass.jpg
+3|sifflet > File:Pea Whistle.jpg
+3|billes|bille > File:Several marbles.jpg
+3|cure-dents > File:2023 Wykałaczki (1).jpg
+3|bouchons de liège|bouchon > File:Wine corks, Rostov-on-Don, Russia.jpg
+3|couteau suisse|canif > File:Swiss army knife open 20050612 (cropped).jpg
+3|épingles à nourrice|épingle à nourrice|épingle de sûreté > File:2023 Agrafki.jpg
+3|punaises|punaise > File:Day 188 Cy365 To The Point (76397335).jpeg
+4|ouvre-boîte > File:Kitchen-Modern-Can-Opener.jpg
+4|porte-clés > File:Sandal keychain.jpg
+4|coupe-ongles > File:Nail clipper (4435949846).jpg
+4|notes adhésives|post-it > File:Sticky Notes in different colors.jpg
+4|rallonge|rallonge électrique > File:Europlug extension cord.jpg
+4|loupe > File:Magnifying glass with focus on paper.png
+4|décapsuleur > File:Fs beer bottle opener 20220421 144319.jpg
+4|minuteur > File:Mechanical egg timer.jpg
+5|dé à coudre > File:Thimble.jpg
+5|attaches parisiennes|attache parisienne > File:Split Pins.jpg
+5|clés Allen|clé Allen|clé six pans > File:Set of eight hex allen keys on ring on table.jpg
+5|liens torsadés|attaches de sachet > File:Twist-ties.jpg
+5|mousqueton|mousquetons > File:Cheap carabiners.JPG
+5|pinces double clip|pince à dessin > File:Binder clips.JPG
+5|adaptateur|adaptateur de voyage > File:Two AC Converter Adapters.jpg
+5|ruban de gaffeur|gros scotch|chatterton > File:Duct tape 2016.jpg
 ## pho_vetements | Vêtements et accessoires | P18
 1|chapeau
 1|chaussette

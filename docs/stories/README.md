@@ -211,7 +211,8 @@ Plans `plans/retours-tests-noel-2026.md` et `plans/nouvelles-categories-lot-2.md
 | [17.5](17.5-mobile-paysage.md) | Écran du jeu sur un téléphone en paysage : plateau, duel, finale et sacre sans défiler, avec et sans 3D | — | Faite (PR #32) |
 | [17.6](17.6-plein-ecran.md) | Plein écran, jeu ouvert comme une application depuis l'écran d'accueil, écran qui ne se met plus en veille | 17.5 | En revue |
 | [17.7](17.7-nouvelles-categories-en.md) | Édition anglaise : 21 catégories texte des lots 2 et 3, réécrites pour un public britannique (74 catégories en anglais) | 17.2 à 17.4 | En revue (PR #34) |
-| [17.8](17.8-photos-fromages.md) | « Fromages en photo » en français et en anglais (40), et chaîne photo sans Mac par une tâche GitHub | — | En revue |
+| [17.8](17.8-photos-fromages.md) | « Fromages en photo » en français et en anglais (40), et chaîne photo sans Mac par une tâche GitHub | — | Faite (PR #36) |
+| [17.9](17.9-cinq-categories-photo.md) | Cinq catégories photo en français et en anglais (races de chiens, phénomènes météo, épices et condiments, matériel médical, tiroir à bazar) ; « Nature et météo » devient « Nature » | 17.8 | En revue |
 
 ## Correctifs
 | Correctif | Titre | Statut |
