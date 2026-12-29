@@ -125,7 +125,9 @@ async function ouvrirEcranEtRegie(env,{horloge=true,guide=false,params='',lancem
 const etape=txt=>{if(process.env.VERBEUX)console.log('· '+txt)};
 
 // Plateau (story 5.3) : les boutons « Lancer le duel », « Retourner sur le sol »… sont dans le panneau « Détails », fermé par défaut.
-async function ouvrirDetails(jeu){if(await jeu.isHidden('#gdetails'))await jeu.click('#gdet')}
+// Boutons effacés après 3 s sans geste (html.slc-repos) : on bouge la souris avant de cliquer, comme un joueur.
+async function reveiller(p){await p.mouse.move(5,400);await p.mouse.move(9,404)}
+async function ouvrirDetails(jeu){await reveiller(jeu);if(await jeu.isHidden('#gdetails'))await jeu.click('#gdet')}
 /* Ouverture du plateau (story 7.1) : laisse le plateau s'allumer (horloge avancée), puis lance le tirage du premier
    attaquant avec « Lancer le tirage » : sur la régie si elle est donnée, sinon par le bouton de « Détails » de l'écran. */
 async function allumerEtTirer(jeu,regie){
@@ -137,4 +139,4 @@ async function allumerEtTirer(jeu,regie){
 }
 // Réglages compacts de la régie (correctif du 18/12) : ouvre le panneau de la ligne de résumé visible, s'il est fermé.
 const ouvrirReglages=p=>p.evaluate(()=>{const l=[...document.querySelectorAll('.rres')].find(b=>b.offsetParent&&b.getAttribute('aria-expanded')!=='true');if(l)l.click()});
-module.exports={ouvrirReglages,demarrer,lancer,pause,etape,ouvrirEcranEtRegie,ouvrirDetails,allumerEtTirer,RACINE};
+module.exports={reveiller,ouvrirReglages,demarrer,lancer,pause,etape,ouvrirEcranEtRegie,ouvrirDetails,allumerEtTirer,RACINE};

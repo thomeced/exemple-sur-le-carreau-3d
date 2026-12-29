@@ -4,14 +4,15 @@
 
    Vérifie :
    - bouton : présent sur l'écran du jeu, au moins 40 px, sans recouvrir celui des sons ; absent de la régie, d'une TV et du
-     jeu ouvert comme une application ; un appui entre en plein écran, un autre en sort ; il s'efface après 3 s, revient au
-     premier geste ;
+     jeu ouvert comme une application ; un appui entre en plein écran, un autre en sort ;
+   - repos : plein écran ou non, les boutons (sons, plein écran, « Détails » fermé) et le pointeur s'effacent après 3 s et
+     reviennent à la souris, au clavier ou au doigt ; un appui sur un bouton effacé ne le déclenche pas ; aussi sur une TV ;
    - téléphone Android simulé : écran bloqué en paysage à l'entrée en plein écran ;
    - iPhone simulé (pas de plein écran) : le bouton ouvre l'aide, qui tient en 667×375, fermée par « Compris » et Échap ;
    - anti-veille : rien sur l'accueil, demandé dès que la régie est reliée, redemandé au retour sur la page, rendu à la fin ;
      sur la régie, demandé pendant la partie ;
    - manifest.webmanifest lisible, icônes présentes, à la bonne taille. */
-const {lancer,ouvrirEcranEtRegie,pause,etape}=require('./serveur.js');
+const {lancer,ouvrirEcranEtRegie,pause,etape,reveiller}=require('./serveur.js');
 const attendu=(ok,msg)=>{if(!ok)throw new Error(msg)};
 // Faux verrou de veille, compté dans window.V.
 const VEILLE=()=>{window.V={n:0,actif:0,dernier:null};Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:async()=>{V.n++;V.actif++;const e=new EventTarget();let fini=false;e.release=async()=>{if(fini)return;fini=true;V.actif--;e.dispatchEvent(new Event('release'))};V.dernier=e;return e}}})};
@@ -23,6 +24,8 @@ const ANDROID=()=>{const m=window.matchMedia.bind(window);window.matchMedia=q=>/
 
 lancer('plein-ecran',async env=>{
   const ouvrir=async(nom,prepa,suite='index.html?mode=serieux')=>{const p=await env.page(nom);if(prepa)await p.addInitScript(prepa);await p.goto(env.url+suite);await p.waitForFunction(()=>typeof isArb!=='undefined'&&document.readyState==='complete');await pause(150);return p};
+  const repos=async p=>{await p.waitForSelector('html.slc-repos',{state:'attached',timeout:6000});await pause(500)};
+  const visibles=async(p,quoi,oui)=>{await pause(600);const l=await p.evaluate(()=>['.slc-fs-btn','.slc-snd-btn','#gdet:not(.on)'].map(s=>document.querySelector(s)).filter(Boolean).map(e=>getComputedStyle(e).opacity));attendu(l.length&&l.every(v=>v===(oui?'1':'0')),'Boutons '+(oui?'effacés':'affichés')+' ('+quoi+') : '+l)};
   const plein=p=>p.evaluate(()=>!!document.fullscreenElement);
 
   etape('bouton');
@@ -32,10 +35,24 @@ lancer('plein-ecran',async env=>{
   attendu(await o.getAttribute('.slc-fs-btn','aria-label')==='Plein écran','Nom du bouton');
   await o.click('.slc-fs-btn');await o.waitForFunction(()=>!!document.fullscreenElement);
   await o.waitForFunction(()=>document.querySelector('.slc-fs-btn').getAttribute('aria-label')==='Quitter le plein écran');
-  await o.waitForSelector('.slc-fs-btn.repos',{state:'attached',timeout:6000});
-  await o.mouse.move(300,300);await o.waitForSelector('.slc-fs-btn:not(.repos)');await pause(500);
+  await repos(o);await reveiller(o);await visibles(o,'plein écran',true);
   await o.click('.slc-fs-btn');await o.waitForFunction(()=>!document.fullscreenElement);
+  etape('repos hors plein écran');
+  await repos(o);await visibles(o,'fenêtre',false);
+  attendu(await o.evaluate(()=>getComputedStyle(document.body).cursor)==='none','Pointeur encore visible');
+  await o.evaluate(()=>dispatchEvent(new PointerEvent('pointermove',{screenX:9,screenY:404})));
+  await o.evaluate(()=>dispatchEvent(new PointerEvent('pointermove',{screenX:9,screenY:404})));await repos(o);
+  await o.evaluate(()=>dispatchEvent(new PointerEvent('pointermove',{screenX:9,screenY:404})));
+  attendu(await o.evaluate(()=>document.documentElement.classList.contains('slc-repos')),'Boutons réveillés sans mouvement');
+  await o.keyboard.press('Shift');await visibles(o,'clavier',true);
   await o.close();
+  const tv=await ouvrir('TV au repos',TV);await repos(tv);await tv.keyboard.press('ArrowDown');await visibles(tv,'TV',true);await tv.close();
+  const tc=await env.navigateur.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),t=await tc.newPage();
+  await t.route(u=>!u.href.startsWith(env.url),r=>r.fulfill({status:200,body:''}));
+  await t.goto(env.url+'index.html?mode=serieux&3d=0');await repos(t);
+  const son=()=>t.getAttribute('.slc-snd-btn','aria-pressed'),av=await son(),bs=await t.evaluate(()=>{const r=document.querySelector('.slc-snd-btn').getBoundingClientRect();return[r.left+20,r.top+20]});
+  await t.touchscreen.tap(...bs);await visibles(t,'doigt',true);attendu(await son()===av,'Appui passé sur un bouton effacé');
+  await t.touchscreen.tap(...bs);await pause(100);attendu(await son()!==av,'Bouton des sons sans effet au doigt');await tc.close();
 
   etape('pas de bouton : régie, TV, application');
   for(const [n,p,s] of [['régie',null,'index.html#arbitre'],['TV',TV],['application',APPLI]]){
@@ -68,6 +85,10 @@ lancer('plein-ecran',async env=>{
   await regie.selectOption('#gsize','2');await regie.click('#pdraw');await regie.click('#gosubmit');
   await jeu.waitForSelector('#grid:not([hidden])');
   await regie.waitForFunction(()=>V.actif===1,null,{timeout:8000});
+  await repos(jeu);await visibles(jeu,'plateau',false);
+  await reveiller(jeu);await jeu.click('#gdet');await repos(jeu);
+  attendu(await jeu.evaluate(()=>getComputedStyle(document.getElementById('gdet')).opacity)==='1','« Masquer les détails » effacé, panneau ouvert');
+  attendu(!await regie.evaluate(()=>document.documentElement.classList.contains('slc-repos')),'Repos sur la régie');
   attendu(await jeu.evaluate(()=>V.actif)===1,'Écran : veille rendue pendant la partie');
 
   etape('manifeste et icônes');
