@@ -217,6 +217,7 @@ Plans `plans/retours-tests-noel-2026.md` et `plans/nouvelles-categories-lot-2.md
 | Correctif | Titre | Statut |
 |---|---|---|
 | Régie et joueurs (plan `plans/correctif-regie-joueurs.md` du projet claude.ai, 18/12) | Réglages sur une ligne, une ligne par joueur (spécialité ou tirage), récapitulatif replié, tirage sans doublon de thème, deuxième partie avec les mêmes joueurs | En revue |
+| Grand écran de la finale (29/12) | En 3D, écran de taille fixe de la bascule au sacre (plus d'agrandissement à vue) ; textes et photos du duel incrustés dans l'écran, taille et perspective comprises, dans tous les duels ; test `finale3d.js` | En revue |
 
 ## Ordre de passage
 0.1 → 0.2 → 0.3 → 1.1 → 1.2 → 1.3 → 1.4 → E2 → E3 (3.1 seule) → E4.

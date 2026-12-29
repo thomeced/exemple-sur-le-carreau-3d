@@ -432,12 +432,12 @@ html.slc3d-grid body::before,html.slc3d-grid body::after,html.slc3d-grid #grid::
 html.slc3d-grid #grid{z-index:1}
 html.slc3d-grid #gboard svg{opacity:0;pointer-events:none}
 /* Vue Duel (story 14.6) : la salle 3D reste derrière le duel. Le contenu de l'écran (.dscreen : attente, compte à rebours,
-   élément, fin) est posé exactement sur le grand écran 3D (--e3l/t/w/h, js/salle3d.js), sans son cadre 2D ; le logo est celui
+   élément, fin) est incrusté dans le grand écran 3D, perspective comprise (--e3w, --e3h, --e3m, js/salle3d.js), sans son cadre 2D ; le logo est celui
    de l'écran 3D. Écran et bandeau apparaissent en fondu quand la caméra est arrivée (html.slc3d-pose). */
 html.slc3d-duel .dstage::before,html.slc3d-duel .dstage::after{display:none}
 html.slc3d-duel #game{position:relative;z-index:1}
 html.slc3d-duel .dstage{justify-content:flex-end}
-html.slc3d-duel #game .dscreen{position:fixed;left:var(--e3l);top:var(--e3t);width:var(--e3w);height:var(--e3h);flex:none;margin:0;background:none;border:0;border-radius:0;box-shadow:none;padding:2%;opacity:0}
+html.slc3d-duel #game .dscreen{position:fixed;left:0;top:0;width:var(--e3w);height:var(--e3h);transform-origin:0 0;transform:var(--e3m);flex:none;margin:0;background:none;border:0;border-radius:0;box-shadow:none;padding:2%;opacity:0}
 html.slc3d-duel #game .dlogo{visibility:hidden}
 html.slc3d-duel #game .dband{opacity:0}
 /* Correctif du 18/12 (flashs du bandeau) : pas de transition tant que la caméra n'est pas arrivée. Sinon le bandeau, dessiné
