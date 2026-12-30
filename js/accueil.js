@@ -225,20 +225,22 @@ if(!isArb){
   modeRender();
 }
 // État de la grille pour la régie : qui a la main, adversaires possibles, choix en cours, case d'or.
+// Dimensions du mini-plateau ; plan : forme particulière (moulinet, dessinée par .rmini.m5 dans style.css).
+const gminiDim=()=>G.plan?{n:3,r:3,plan:G.plan.cle}:{n:G.size,r:G.rows};
 function gridState(){
   if(!G||$('grid').hidden&&G.lit!==false)return null;
   if(G.over)return{over:1};
   if(G.fin)return{fin:gfinState()}; // finale (story 16.1)
   // Ouverture du plateau (story 7.1) : allumage (pret 0), puis attente de « Lancer le tirage » (pret 1).
-  if(G.lit!==true)return{attente:1,pret:G.lit==='attente'?1:0,nb:G.players.length,mini:{n:G.size,r:G.rows,c:G.cells.map(c=>c.owner),or:G.players.map(()=>0)},
+  if(G.lit!==true)return{attente:1,pret:G.lit==='attente'?1:0,nb:G.players.length,serie:gserie(),mini:{...gminiDim(),c:G.cells.map(c=>c.owner),or:G.players.map(()=>0)},
     spec:G.players.map((p,i)=>p.spec?[p.name,(DATA[G.cells[i].cat]||{}).label||'']:null).filter(Boolean)}; // spécialistes à présenter (story 9.1)
   if(G.draw)return{draw:1};
   const P=G.players,cat=q=>{const c=DATA[G.cells[q].cat]||{};return[c.label||'',c.type?(TYPES[c.type]||{}).icone||'':'']};
   return{ch:G.ch,name:P[G.ch].name,sel:G.sel,
     foes:gfoes().map(q=>[q,P[q].name,...cat(q),!!P[q].gold]),
     gold:G.sel==null?[]:[G.ch,G.sel].filter(q=>P[q].gold).map(q=>[q,P[q].name,G.use.has(q)]),
-    sol:G.sel==null&&gdrawPool().pool.length>0,hold:!!P[G.ch].gold,streak:P[G.ch].streak||0,
-    mini:{n:G.size,r:G.rows,c:G.cells.map(c=>c.owner),or:P.map(p=>p.alive&&p.gold?1:0)}}; // mini-plateau de la régie (story 5.4)
+    sol:G.sel==null&&gdrawPool().pool.length>0,hold:!!P[G.ch].gold,streak:P[G.ch].streak||0,serie:gserie(),
+    mini:{...gminiDim(),c:G.cells.map(c=>c.owner),or:P.map(p=>p.alive&&p.gold?1:0)}}; // mini-plateau de la régie (story 5.4)
 }
 const persoList=()=>Object.keys(DATA).filter(k=>DATA[k].perso).map(k=>[k,DATA[k].label,DATA[k].type,DATA[k].items.length]);
 let GSK='',GST=0;

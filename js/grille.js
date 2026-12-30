@@ -10,17 +10,33 @@ let G=null;
    Retourner sur le sol remet la série à zéro. Un seul bonus à la fois : une 3e victoire en le détenant déjà est
    sans effet (sauf s'il vient de servir dans ce duel). Le bonus est consommé à la fin du duel où il a servi ; il disparaît avec son détenteur s'il est éliminé. */
 const GOLD_STREAK=3,GOLD_SEC=5;
+// Moulinet (story 12.3) : 2 victoires suffisent, il n'y a que trois duels avant la finale.
+const gserie=()=>G&&G.plan?G.plan.serie:GOLD_STREAK;
 // Le gagnant de ce duel obtiendrait-il la case d'or ? (Pas lors du dernier duel : la partie est finie ; ni lors de celui qui mène à la finale, où le bonus est interdit.)
-function goldEarns(w){if(!G||w==null)return false;const p=G.players[w],spent=S&&S.goldUse&&S.goldUse.includes(w);return(!p.gold||spent)&&(p.streak||0)+1>=GOLD_STREAK&&G.players.filter(q=>q.alive).length>(FINALE?3:2)} // ni avant la finale (story 16.1)
+function goldEarns(w){if(!G||w==null)return false;const p=G.players[w],spent=S&&S.goldUse&&S.goldUse.includes(w);return(!p.gold||spent)&&(p.streak||0)+1>=gserie()&&G.players.filter(q=>q.alive).length>(FINALE?3:2)} // ni avant la finale (story 16.1)
 /* Tailles de grille : valeur de #gsize → [colonnes, rangs]. 4×3 = 12 joueurs (4 colonnes, 3 rangs, plus large que
    profonde : elle remplit mieux un écran 16:9) ; 5×4 = 20 joueurs. G.size = nombre de colonnes (longueur d'un rang), G.rows = nombre de rangs ;
    la case i est au rang floor(i / G.size), colonne i % G.size. */
-const GTAILLES={'2':[2,2],'3':[3,3],'4x3':[4,3],'4':[4,4],'5x4':[5,4]},GORDRE=['2','3','4x3','4','5x4']; // ordre d'affichage (les clés numériques passent sinon en tête)
+const GTAILLES={'2':[2,2],'3':[3,3],'4x3':[4,3],'4':[4,4],'5x4':[5,4],'m5':[5,1]},GORDRE=['2','m5','3','4x3','4','5x4']; // ordre d'affichage (les clés numériques passent sinon en tête)
 const gdim=v=>GTAILLES[String(v)]||null;
-const gdimNom=v=>{const d=gdim(v)||[2,2];return d[0]+'×'+d[1]};
+/* Plateau « moulinet » à 5 joueurs (story 12.3, valeur 'm5') : une case carrée au centre et quatre rectangles qui tournent
+   autour, tous de surface 1 (A = nombre d'or, B = 1/A, côté du sol A + B = √5). G.plan le décrit ; null pour une grille.
+     rects : [x, y, largeur, profondeur] de chaque case (0 fond, 1 droite, 2 avant, 3 gauche, 4 centre ; y = 0 au fond) ;
+     bords : [case a, case b ou -1, x1, y1, x2, y2] ; ordre : ordre d'allumage (et d'extinction en finale) ;
+     nom : cases préférées pour le nom d'un finaliste ; serie : victoires d'affilée pour la case d'or. G.size = G.rows = cote. */
+const GPLANS={m5:(()=>{const A=(1+Math.sqrt(5))/2,B=A-1,C=A+B;return{cle:'m5',libelle:'taille.m5',forme:'taille.m5.forme',cote:C,serie:2,ordre:[2,3,0,1,4],nom:[2,4,1,3,0],
+  rects:[[0,0,A,B],[A,0,B,A],[B,A,A,B],[0,B,B,A],[B,B,1,1]],
+  bords:[[0,1,A,0,A,B],[1,2,A,A,C,A],[3,2,B,A,B,C],[0,3,0,B,B,B],[0,4,B,B,A,B],[4,1,A,B,A,A],[4,2,B,A,A,A],[3,4,B,B,B,A],
+    [-1,0,0,0,A,0],[-1,0,0,0,0,B],[-1,1,A,0,C,0],[1,-1,C,0,C,A],[2,-1,C,A,C,C],[2,-1,B,C,C,C],[3,-1,0,C,B,C],[-1,3,0,B,0,C]]}})()};
+// Deux cases voisines (un côté en commun), sur une grille ou sur un plan.
+const gvoisin=(i,j)=>G.plan?G.plan.bords.some(b=>b[0]===i&&b[1]===j||b[0]===j&&b[1]===i):gadj(G.size,i,j);
+// Allumage : nombre d'étapes (rangs, ou cases d'un plan) et étape de la case i (0 = la première, à l'avant).
+const grangs=()=>G.plan?G.plan.ordre.length:G.rows||G.size;
+const grangDe=i=>G.plan?G.plan.ordre.indexOf(i):grangs()-1-Math.floor(i/G.size);
+const gdimNom=v=>{if(GPLANS[v])return T(GPLANS[v].libelle);const d=gdim(v)||[2,2];return d[0]+'×'+d[1]};
 const gadj=(size,a,b)=>Math.abs(Math.floor(a/size)-Math.floor(b/size))+Math.abs(a%size-b%size)===1;
 // Adversaires possibles : joueurs dont le territoire touche celui du joueur en cours.
-function gfoes(){const f=new Set();G.cells.forEach((c,i)=>{if(c.owner!==G.ch&&G.cells.some((d,j)=>d.owner===G.ch&&gadj(G.size,i,j)))f.add(c.owner)});return[...f]}
+function gfoes(){const f=new Set();G.cells.forEach((c,i)=>{if(c.owner!==G.ch&&G.cells.some((d,j)=>d.owner===G.ch&&gvoisin(i,j)))f.add(c.owner)});return[...f]}
 // Cases cliquables : toutes les cases de ces adversaires (on attaque un joueur, pas une case).
 function gtargets(){const f=gfoes();return G.cells.map((_,i)=>i).filter(i=>f.includes(G.cells[i].owner))}
 /* ---------- Joueurs et spécialités (story 9.1) ----------
