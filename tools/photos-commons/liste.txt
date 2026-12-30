@@ -134,38 +134,98 @@
 1|Russie
 1|Pays-Bas|Hollande > Pays-Bas
 1|Maroc
-2|Allemagne
-2|Espagne
-2|Canada
-2|Brésil
+1|Allemagne
+1|Espagne
+1|Canada
+1|Brésil
 2|Belgique
 2|Irlande > Irlande (pays)
 2|Australie
 2|Algérie
-3|Suisse
-3|Portugal
-3|Chine
+2|Suisse
+2|Portugal
+2|Chine
+2|Turquie
+2|Suède
+2|Grèce
+2|Argentine
+2|Danemark
+2|Tunisie > File:Flag of Tunisia.svg
+2|Ukraine > File:Flag of Ukraine.svg
 3|Mexique
-3|Grèce
 3|Pologne
 3|Égypte
-3|Danemark
-4|Inde
-4|Argentine
-4|Suède
-4|Corée du Sud
-4|Turquie
-4|Norvège
-4|Afrique du Sud
+3|Inde
+3|Corée du Sud
+3|Norvège
+3|Afrique du Sud
+3|Jamaïque
+3|Finlande > File:Flag of Finland.svg
+3|Autriche > File:Flag of Austria.svg
+3|Sénégal > File:Flag of Senegal.svg
+3|Cameroun > File:Flag of Cameroon.svg
+3|Côte d’Ivoire > File:Flag of Côte d'Ivoire.svg
+3|Cuba > File:Flag of Cuba.svg
+3|Arabie saoudite > File:Flag of Saudi Arabia.svg
+3|Liban > File:Flag of Lebanon.svg
+3|Croatie > File:Flag of Croatia.svg
+3|Colombie > File:Flag of Colombia.svg
 4|Pérou
-5|Népal
-5|Kenya
-5|Jamaïque
+4|Népal
+4|Viêt Nam|Vietnam > Viêt Nam
+4|Kenya
+4|Roumanie|Tchad > File:Flag of Romania.svg
+4|Hongrie > File:Flag of Hungary.svg
+4|Bulgarie > File:Flag of Bulgaria.svg
+4|République tchèque|Tchéquie > File:Flag of the Czech Republic.svg
+4|Chili > File:Flag of Chile.svg
+4|Uruguay > File:Flag of Uruguay.svg
+4|Islande > File:Flag of Iceland.svg
+4|Nouvelle-Zélande > File:Flag of New Zealand.svg
+4|Mali > File:Flag of Mali.svg
+4|Nigeria|Nigéria > File:Flag of Nigeria.svg
+4|Ghana > File:Flag of Ghana.svg
+4|Iran > File:Flag of Iran.svg
+4|Pakistan > File:Flag of Pakistan.svg
+4|Thaïlande > File:Flag of Thailand.svg
+4|Indonésie|Monaco > File:Flag of Indonesia.svg
+4|Chypre > File:Flag of Cyprus.svg
 5|Sri Lanka
 5|Bhoutan
 5|Mongolie
-5|Viêt Nam|Vietnam > Viêt Nam
 5|Kazakhstan
+5|Slovaquie > File:Flag of Slovakia.svg
+5|Slovénie > File:Flag of Slovenia.svg
+5|Serbie > File:Flag of Serbia.svg
+5|Albanie > File:Flag of Albania.svg
+5|Bosnie-Herzégovine|Bosnie > File:Flag of Bosnia and Herzegovina.svg
+5|Macédoine du Nord|Macédoine > File:Flag of North Macedonia.svg
+5|Estonie > File:Flag of Estonia.svg
+5|Lettonie > File:Flag of Latvia.svg
+5|Lituanie > File:Flag of Lithuania.svg
+5|Géorgie > File:Flag of Georgia.svg
+5|Arménie > File:Flag of Armenia.svg
+5|Azerbaïdjan > File:Flag of Azerbaijan.svg
+5|Malte > File:Flag of Malta.svg
+5|Éthiopie > File:Flag of Ethiopia.svg
+5|Tanzanie > File:Flag of Tanzania.svg
+5|Ouganda > File:Flag of Uganda.svg
+5|Angola > File:Flag of Angola.svg
+5|Mozambique > File:Flag of Mozambique.svg
+5|Madagascar > File:Flag of Madagascar.svg
+5|Zimbabwe > File:Flag of Zimbabwe.svg
+5|Namibie > File:Flag of Namibia.svg
+5|Bangladesh > File:Flag of Bangladesh.svg
+5|Cambodge > File:Flag of Cambodia.svg
+5|Malaisie > File:Flag of Malaysia.svg
+5|Singapour > File:Flag of Singapore.svg
+5|Philippines > File:Flag of the Philippines.svg
+5|Ouzbékistan > File:Flag of Uzbekistan.svg
+5|Qatar > File:Flag of Qatar.svg
+5|Venezuela > File:Flag of Venezuela.svg
+5|Équateur > File:Flag of Ecuador.svg
+5|Panama > File:Flag of Panama.svg
+5|Barbade > File:Flag of Barbados.svg
 ## pho_sports | Sports et loisirs | P18
 1|ballon de football|ballon de foot > Ballon de football
 1|ballon de basket > Ballon de basket-ball

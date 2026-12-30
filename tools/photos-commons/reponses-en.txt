@@ -140,40 +140,100 @@ japon.png ; 1 ; Japan
 royaume-uni.png ; 1 ; United Kingdom|UK|Union Jack|Great Britain
 etats-unis.png ; 1 ; United States|USA|US|America
 russie.png ; 1 ; Russia
-pays-bas.png ; 1 ; Netherlands|Holland
-maroc.png ; 1 ; Morocco
-allemagne.png ; 2 ; Germany
-espagne.png ; 2 ; Spain
-canada.png ; 2 ; Canada
-bresil.png ; 2 ; Brazil
+canada.png ; 1 ; Canada
+allemagne.png ; 1 ; Germany
+espagne.png ; 1 ; Spain
+irlande.png ; 1 ; Ireland
+australie.png ; 1 ; Australia
+bresil.png ; 1 ; Brazil
 belgique.png ; 2 ; Belgium
-irlande.png ; 2 ; Ireland
-australie.png ; 2 ; Australia
-algerie.png ; 2 ; Algeria
-suisse.png ; 3 ; Switzerland
-portugal.png ; 3 ; Portugal
-chine.png ; 3 ; China
-mexique.png ; 3 ; Mexico
-grece.png ; 3 ; Greece
-jamaique.png ; 3 ; Jamaica
+pays-bas.png ; 2 ; Netherlands|Holland
+suisse.png ; 2 ; Switzerland
+chine.png ; 2 ; China
+portugal.png ; 2 ; Portugal
+grece.png ; 2 ; Greece
+suede.png ; 2 ; Sweden
+jamaique.png ; 2 ; Jamaica
+afrique-du-sud.png ; 2 ; South Africa
+nouvelle-zelande.png ; 2 ; New Zealand
+turquie.png ; 2 ; Turkey|Türkiye
+inde.png ; 2 ; India
+danemark.png ; 2 ; Denmark
+ukraine.png ; 2 ; Ukraine
+maroc.png ; 3 ; Morocco
+algerie.png ; 3 ; Algeria
 egypte.png ; 3 ; Egypt
-danemark.png ; 3 ; Denmark
-inde.png ; 4 ; India
-argentine.png ; 4 ; Argentina
-suede.png ; 4 ; Sweden
-coree-du-sud.png ; 4 ; South Korea|Korea
-turquie.png ; 4 ; Turkey|Türkiye
-norvege.png ; 4 ; Norway
-afrique-du-sud.png ; 4 ; South Africa
+mexique.png ; 3 ; Mexico
+argentine.png ; 3 ; Argentina
+norvege.png ; 3 ; Norway
+coree-du-sud.png ; 3 ; South Korea|Korea
+pologne.png ; 3 ; Poland
+finlande.png ; 3 ; Finland
+autriche.png ; 3 ; Austria
+cuba.png ; 3 ; Cuba
+croatie.png ; 3 ; Croatia
+colombie.png ; 3 ; Colombia
+arabie-saoudite.png ; 3 ; Saudi Arabia
+pakistan.png ; 3 ; Pakistan
+nigeria.png ; 3 ; Nigeria
+chypre.png ; 3 ; Cyprus
+kenya.png ; 3 ; Kenya
 perou.png ; 4 ; Peru
-nepal.png ; 5 ; Nepal
-kenya.png ; 5 ; Kenya
-pologne.png ; 5 ; Poland
+nepal.png ; 4 ; Nepal
+viet-nam.png ; 4 ; Vietnam|Viet Nam
+tunisie.png ; 4 ; Tunisia
+liban.png ; 4 ; Lebanon
+cameroun.png ; 4 ; Cameroon
+senegal.png ; 4 ; Senegal
+cote-d-ivoire.png ; 4 ; Ivory Coast|Côte d'Ivoire
+ghana.png ; 4 ; Ghana
+roumanie.png ; 4 ; Romania|Chad
+hongrie.png ; 4 ; Hungary
+bulgarie.png ; 4 ; Bulgaria
+republique-tcheque.png ; 4 ; Czech Republic|Czechia
+chili.png ; 4 ; Chile
+uruguay.png ; 4 ; Uruguay
+islande.png ; 4 ; Iceland
+iran.png ; 4 ; Iran
+thailande.png ; 4 ; Thailand
+indonesie.png ; 4 ; Indonesia|Monaco
+barbade.png ; 4 ; Barbados
+mali.png ; 5 ; Mali
 sri-lanka.png ; 5 ; Sri Lanka
 bhoutan.png ; 5 ; Bhutan
 mongolie.png ; 5 ; Mongolia
-viet-nam.png ; 5 ; Vietnam|Viet Nam
 kazakhstan.png ; 5 ; Kazakhstan
+slovaquie.png ; 5 ; Slovakia
+slovenie.png ; 5 ; Slovenia
+serbie.png ; 5 ; Serbia
+albanie.png ; 5 ; Albania
+bosnie-herzegovine.png ; 5 ; Bosnia and Herzegovina|Bosnia
+macedoine-du-nord.png ; 5 ; North Macedonia|Macedonia
+estonie.png ; 5 ; Estonia
+lettonie.png ; 5 ; Latvia
+lituanie.png ; 5 ; Lithuania
+georgie.png ; 5 ; Georgia
+armenie.png ; 5 ; Armenia
+azerbaidjan.png ; 5 ; Azerbaijan
+malte.png ; 5 ; Malta
+ethiopie.png ; 5 ; Ethiopia
+tanzanie.png ; 5 ; Tanzania
+ouganda.png ; 5 ; Uganda
+angola.png ; 5 ; Angola
+mozambique.png ; 5 ; Mozambique
+madagascar.png ; 5 ; Madagascar
+zimbabwe.png ; 5 ; Zimbabwe
+namibie.png ; 5 ; Namibia
+bangladesh.png ; 5 ; Bangladesh
+cambodge.png ; 5 ; Cambodia
+malaisie.png ; 5 ; Malaysia
+singapour.png ; 5 ; Singapore
+philippines.png ; 5 ; Philippines
+ouzbekistan.png ; 5 ; Uzbekistan
+qatar.png ; 5 ; Qatar
+venezuela.png ; 5 ; Venezuela
+equateur.png ; 5 ; Ecuador
+panama.png ; 5 ; Panama
 
 ## en_pho_sports | Sport and games | pho_sports | sport
 ballon-de-football.jpg ; 1 ; football
