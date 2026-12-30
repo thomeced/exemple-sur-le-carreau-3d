@@ -58,7 +58,7 @@ function animCtx(){
     }
     const vivants=g.mini?new Set(g.mini.c).size:0;
     if(vivants===2)return{k:'dernier',...v};
-    if(g.hold&&g.streak===GOLD_STREAK)return{k:'or',suite:'choix',...v};
+    if(g.hold&&g.streak===(g.serie||GOLD_STREAK))return{k:'or',suite:'choix',...v};
     return{k:g.sol&&g.streak>0?'choixSol':'choix',...v};
   }
   if(!R||GS.duel&&R.over)return null; // un nouveau duel s'ouvre : on attend son premier message
@@ -71,7 +71,9 @@ function animCtx(){
 const animTemps=()=>typeof GS!=='undefined'&&GS&&GS.temps&&(GS.phase==='play'||GS.phase==='over')?GS.temps:TEMPS;
 const ANIMST={k:'',n:0,vus:{},rendu:'',cache:false};
 try{ANIMST.cache=localStorage.getItem('slc-anim')==='0'}catch(e){}
-const animFill=(m,v)=>{let ok=true;const s=m.replace(/\{(\w+)\}/g,(_,x)=>{if(v[x]==null||v[x]==='')ok=false;return v[x]==null?'':v[x]});return ok?tempsTxt(s,animTemps()):null};
+// Plateau à 5 joueurs (story 12.3) : la case d'or s'y gagne en deux duels, pas en trois.
+const animSerie=s=>typeof GS!=='undefined'&&GS&&GS.grid&&GS.grid.serie===2?s.replace(/trois (duels|victoires)/gi,(m,x)=>(m[0]==='T'?'Deux ':'deux ')+x).replace(/three (duels|wins|in a row)/gi,(m,x)=>(m[0]==='T'?'Two ':'two ')+x):s;
+const animFill=(m,v)=>{let ok=true;const s=m.replace(/\{(\w+)\}/g,(_,x)=>{if(v[x]==null||v[x]==='')ok=false;return v[x]==null?'':v[x]});return ok?animSerie(tempsTxt(s,animTemps())):null};
 // Ordre tiré au hasard une fois par soirée, liste par liste : tout passe avant de revenir, et la soirée suivante diffère (story 1.6).
 const ANIMORD=new WeakMap();
 const animOrdre=l=>{if(!l||l.length<2)return l||[];if(!ANIMORD.has(l))ANIMORD.set(l,shuffle(l.slice()));return ANIMORD.get(l)};

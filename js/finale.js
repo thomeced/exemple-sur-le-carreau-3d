@@ -27,7 +27,7 @@ const gfinNom=i=>G.players[i].name;
 const gfinRouge=()=>gfinActive()&&!!G.fin.rouge;
 // Case éteinte : rang déjà éteint, ou territoire pas encore rallumé (js/plateau.js, gdark).
 const gfinNoire=i=>{if(!gfinActive())return false;const F=G.fin;
-  if(F.rouge)return!F.on[G.cells[i].owner===F.a?0:1];return Math.floor(i/G.size)>=(G.rows||G.size)-F.et};
+  if(F.rouge)return!F.on[G.cells[i].owner===F.a?0:1];return grangDe(i)<F.et};
 const gfinLabel=k=>(DATA[k]||{}).label||'';
 const gfinManche=F=>F.m>=2?T('fin.decisive'):T('fin.manche',{n:F.m+1});
 
@@ -52,7 +52,7 @@ function gfinPeindre(){if(GV&&!$('grid').hidden)gpaint(i=>G.cells[i].owner);gfin
    montre qu'après « Finale ». Mouvement réduit : fondu au noir, puis au rouge. */
 function gfinale(){
   if(!G||!G.fin||G.fin.ph!=='bascule')return;
-  const F=G.fin,R=document.documentElement.classList,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,ny=G.rows||G.size;
+  const F=G.fin,R=document.documentElement.classList,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,ny=grangs();
   gfinTStop();F.ph='ordre';
   const rouge=()=>{F.rouge=true;F.ecran=true;R.add('slc-finale')};
   const titre=()=>{F.on=[true,true];F.tFin=performance.now();F.msg=true;R.remove('slc-fin-noir','slc-fin-bat')};
@@ -121,7 +121,7 @@ function gfinApres(){
   if(F.sc[iw]>=2){
     // Finale gagnée : le vainqueur prend le territoire de l'autre (dernière vague), puis le sacre (gcapture).
     const cells=[];let from=[-1,-1];
-    G.cells.forEach((c,i)=>{if(from[0]<0&&c.owner===l){const j=G.cells.findIndex((e,k)=>e.owner===w&&gadj(G.size,i,k));if(j>=0)from=[i,j]}});
+    G.cells.forEach((c,i)=>{if(from[0]<0&&c.owner===l){const j=G.cells.findIndex((e,k)=>e.owner===w&&gvoisin(i,k));if(j>=0)from=[i,j]}});
     G.cells.forEach((c,i)=>{if(c.owner===l){c.owner=w;cells.push(i)}});
     G.anim={cells,old:l,to:w,from};
     G.players[l].alive=false;G.ch=w;G.sel=null;G.over=true;F.ph='fin';
@@ -146,6 +146,7 @@ function gfinPips(n){return'●●'.slice(0,n)+'○○'.slice(0,2-n)}
 const gfinPoints=o=>gfinPips(G.fin.vus[o===G.fin.a?0:1]);
 // Case du territoire du joueur o où écrire son nom sans 3D : celle qui a le plus de voisines à lui, la plus en avant.
 function gfinCase(o){
+  if(G.plan)return G.plan.nom.find(i=>G.cells[i].owner===o)??o;
   const n=G.size,N=G.cells.length,moi=j=>j>=0&&j<N&&G.cells[j].owner===o;let best=o,sc=-1;
   for(let i=0;i<N;i++){if(!moi(i))continue;const x=i%n;let s=i/N*.5;
     if(x>0&&moi(i-1))s++;if(x<n-1&&moi(i+1))s++;if(moi(i-n))s++;if(moi(i+n))s++;if(s>sc){sc=s;best=i}}

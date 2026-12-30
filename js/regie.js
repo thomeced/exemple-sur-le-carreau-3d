@@ -102,7 +102,7 @@ function gridView(g){
   const btn=(txt,cl,f,on)=>{const b=el('button',txt,cl);b.type='button';b.dataset.f=f;b.onclick=on;return b};
   // Mini-plateau aux couleurs de la TV (story 5.4) : où sont le joueur en cours et ses adversaires possibles.
   if(g.mini){
-    const m=el('div',null,'rmini'),foes=(g.foes||[]).map(x=>x[0]);m.style.gridTemplateColumns='repeat('+g.mini.n+',minmax(0,1fr))';m.style.aspectRatio=g.mini.n+' / '+(g.mini.r||g.mini.n);
+    const m=el('div',null,'rmini'),foes=(g.foes||[]).map(x=>x[0]);if(g.mini.plan)m.classList.add(g.mini.plan);else{m.style.gridTemplateColumns='repeat('+g.mini.n+',minmax(0,1fr))';m.style.aspectRatio=g.mini.n+' / '+(g.mini.r||g.mini.n)}
     m.setAttribute('role','img');m.setAttribute('aria-label',g.attente?T('regie.mini.attente',{n:g.nb}):T('regie.mini',{nom:g.name}));
     g.mini.c.forEach(o=>{const c=el('span');c.className=o===g.ch?'me':o===g.sel?'sel':g.mini.or[o]?'or':foes.includes(o)?'foe':'';m.append(c)});
     const top=el('div',null,'rgtop');top.append(m);
@@ -125,7 +125,7 @@ function gridView(g){
     }
     box.append(l);
     if(g.hold)box.append(el('p',T('regie.or.detient',{nom:g.name,s:GOLD_SEC})));
-    else if(g.streak)box.append(el('p',T(g.streak>1?'regie.serie.n':'regie.serie',{k:g.streak,reste:GOLD_STREAK-g.streak})));
+    else if(g.streak)box.append(el('p',T(g.streak>1?'regie.serie.n':'regie.serie',{k:g.streak,reste:(g.serie||GOLD_STREAK)-g.streak})));
     if(g.sol)box.append(btn(T('plateau.sol'),'alt','sol',()=>cmd('sol')));
   }else{
     const f=g.foes.find(x=>x[0]===g.sel);
@@ -261,7 +261,7 @@ if(isArb){
     const s=$(sel),box=document.createElement('div');box.className='seg segw';box.setAttribute('role','group');
     s.classList.add('sr');s.closest('label').after(box);
     const build=()=>{box.setAttribute('aria-label',T(lab));box.textContent='';[...s.options].forEach(o=>{
-      const b=document.createElement('button');b.type='button';b.textContent=sel==='gsize'?gdimNom(o.value):o.textContent;b.disabled=o.disabled;
+      const b=document.createElement('button');b.type='button';b.textContent=sel==='gsize'?gdimNom(o.value):o.textContent;b.disabled=o.disabled;if(GPLANS[o.value])b.className='forme';
       b.setAttribute('aria-pressed',String(o.value===s.value));
       b.onclick=()=>{if(s.value===o.value)return;s.value=o.value;s.dispatchEvent(new Event('change'));build()};box.append(b)})};
     s.addEventListener('change',build);new MutationObserver(build).observe(s,{childList:true});build();
