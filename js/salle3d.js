@@ -185,15 +185,17 @@ export function monter(S3){
      comme une texture (mipmaps, filtrage anisotrope), au lieu de fines barres 3D qui crénelaient vues de loin. Traits de
      même épaisseur partout ; le contour du joueur en cours est à peine plus épais, avec une lueur douce. Le plateau reste plat. */
   const PXC=320; // pixels par case
-  function construirePlateau(nx,ny){
+  function construirePlateau(nx,ny,plan){
     vider(plat);
-    const W=nx*S,D=ny*S,hT=.12,top=hT/2,pos=i=>new THREE.Vector3((i%nx-(nx-1)/2)*S,0,(Math.floor(i/nx)-(ny-1)/2)*S);
+    // Rectangle [x, y, l, p] de chaque case, en unités de plateau : carrés d'une grille, ou cases d'un plan (moulinet, story 12.3).
+    const RC=plan?plan.rects:Array.from({length:nx*ny},(_,i)=>[i%nx,Math.floor(i/nx),1,1]);
+    const W=nx*S,D=ny*S,hT=.12,top=hT/2,pos=i=>{const[x,y,l,p]=RC[i];return new THREE.Vector3((x+l/2-nx/2)*S,0,(y+p/2-ny/2)*S)};
     const metalS=new THREE.MeshStandardMaterial({color:0x0B1030,roughness:.35,metalness:.8});
     const lit=new THREE.Mesh(new THREE.BoxGeometry(W+.5,.1,D+.5),metalS);lit.position.y=-.07;plat.add(lit);
     const b=.14,hb=.1;
     for(const[x,z,lx,lz]of[[0,-D/2-b/2,W+2*b,b],[0,D/2+b/2,W+2*b,b],[-W/2-b/2,0,b,D],[W/2+b/2,0,b,D]]){const r=new THREE.Mesh(new THREE.BoxGeometry(lx,hb,lz),metalS);r.position.set(x,top-hb/2+.02,z);plat.add(r)}
     const geoD=new THREE.BoxGeometry(S,hT,S),dalles=[];
-    for(let i=0;i<nx*ny;i++){const m=new THREE.Mesh(geoD,matCase());
+    for(let i=0;i<RC.length;i++){const m=new THREE.Mesh(plan?new THREE.BoxGeometry(RC[i][2]*S,hT,RC[i][3]*S):geoD,matCase());
       m.position.copy(pos(i));m.userData={i,de:new THREE.Color(0x0B1548),vers:new THREE.Color(0x0B1548),t0:0,d:0,fond:1,fl:0,pk:0,py:0};plat.add(m);dalles.push(m)}
     // Calque des traits : une image de la taille du plateau (plus une marge pour le bord), redessinée seulement quand les traits changent.
     // Un trait par bord de la grille, dans l'ordre de GV.E (js/plateau.js : bords horizontaux, puis verticaux).
@@ -201,20 +203,22 @@ export function monter(S3){
     const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=R.capabilities.getMaxAnisotropy();tx.generateMipmaps=true;tx.minFilter=THREE.LinearMipmapLinearFilter;
     const calque=new THREE.Mesh(new THREE.PlaneGeometry(W+2*pad,D+2*pad),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1}));
     calque.rotation.x=-Math.PI/2;calque.position.y=top+.002;calque.renderOrder=2;plat.add(calque);
-    const traits=[];for(let y=0;y<=ny;y++)for(let x=0;x<nx;x++)traits.push({h:1,x,y,visible:false,contour:false,pale:false});
-    for(let y=0;y<ny;y++)for(let x=0;x<=nx;x++)traits.push({h:0,x,y,visible:false,contour:false,pale:false});
+    const traits=[],trait=(h,x,y,x2,y2)=>traits.push({h,x,y,x2,y2,visible:false,contour:false,pale:false});
+    if(plan)plan.bords.forEach(b=>trait(b[3]===b[5]?1:0,b[2],b[3],b[4],b[5]));else{
+    for(let y=0;y<=ny;y++)for(let x=0;x<nx;x++)trait(1,x,y,x+1,y);
+    for(let y=0;y<ny;y++)for(let x=0;x<=nx;x++)trait(0,x,y,x,y+1)}
     // Liseré violet : fin tube néon sur le rebord.
     const neon=new THREE.MeshBasicMaterial({color:new THREE.Color(0xA77BE0).multiplyScalar(.95),toneMapped:false}),rt=.016,yN=top+.02+rt*.6,o=b/2;
     // Deux demi-tubes partant de l'avant au centre et se rejoignant au fond : l'allumage révèle leur longueur (story 14.3).
     const X=W/2+o,Z=D/2+o,demi=sx=>{const c=new THREE.CurvePath(),q=[[0,Z],[sx*X,Z],[sx*X,-Z],[0,-Z]].map(([x,z])=>new THREE.Vector3(x,yN,z));
       for(let k=0;k<3;k++)c.add(new THREE.LineCurve3(q[k],q[k+1]));const m=new THREE.Mesh(new THREE.TubeGeometry(c,600,rt,8,false),neon);plat.add(m);return m};
     const neons=[demi(-1),demi(1)];
-    P={nx,ny,W,D,top,pos,dalles,traits,calque:{cv,tx,pad},focusI:null,sigT:'',neons,etiq:new Map(),sortants:new Set(),vue:'gradins',use:new Set(),fOld:1,gain:null,plus:null,vk:null};
+    P={nx,ny,plan,rects:RC,W,D,top,pos,dalles,traits,calque:{cv,tx,pad},focusI:null,sigT:'',neons,etiq:new Map(),sortants:new Set(),vue:'gradins',use:new Set(),fOld:1,gain:null,plus:null,vk:null};
   }
   // Étiquette posée à plat sur la case, comme imprimée dans le sol.
   function etiquette(nom,lignes){
     const c=document.createElement('canvas'),k=2;c.width=512*k;c.height=256*k;const x=c.getContext('2d');x.scale(k,k);x.textAlign='center';x.textBaseline='middle';
-    const ecrit=(t,y,px,poids,col)=>{x.font=poids+' '+px+'px Poppins, sans-serif';let p=px;while(x.measureText(t).width>470&&p>20){p-=2;x.font=poids+' '+p+'px Poppins, sans-serif'}
+    let lt=0;const ecrit=(t,y,px,poids,col)=>{x.font=poids+' '+px+'px Poppins, sans-serif';let p=px;while(x.measureText(t).width>470&&p>20){p-=2;x.font=poids+' '+p+'px Poppins, sans-serif'}lt=Math.max(lt,x.measureText(t).width/512);
       x.shadowColor='rgba(3,6,30,.85)';x.shadowBlur=16;x.shadowOffsetY=4;x.lineJoin='round';x.lineWidth=p*.14;x.strokeStyle='rgba(6,12,52,.55)';x.strokeText(t,256,y);x.shadowColor='transparent';x.fillStyle=col;x.fillText(t,256,y)};
     // Finale (story 16.2) : pastilles du score sous le nom, un point plein par manche gagnée.
     if(/^[●○]+$/.test(lignes[0]||'')){ecrit(nom,92,104,800,'#FFFFFF');
@@ -223,13 +227,13 @@ export function monter(S3){
     const l=lignes.slice(0,2),h=80+l.length*58,y0=128-h/2;ecrit(nom,y0+40,80,700,'#FFFFFF');l.forEach((t,i)=>ecrit(t,y0+108+i*60,54,600,'#E4EBFF'))}
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();t.userData.jetable=true;
     const m=new THREE.Mesh(new THREE.PlaneGeometry(S*.98,S*.49),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2}));
-    m.rotation.x=-Math.PI/2;m.renderOrder=3;return m;
+    m.material.userData.lt=lt;m.rotation.x=-Math.PI/2;m.renderOrder=3;return m;
   }
 
   function dessinerTraits(){
     const{cv,tx,pad}=P.calque,x=cv.getContext('2d'),k=PXC/S,o=pad*k,L=.03*k;
     x.clearRect(0,0,cv.width,cv.height);x.lineCap='round';
-    const seg=(t,w,a)=>{x.globalAlpha=a;x.lineWidth=w;x.beginPath();if(t.h){x.moveTo(o+t.x*PXC,o+t.y*PXC);x.lineTo(o+(t.x+1)*PXC,o+t.y*PXC)}else{x.moveTo(o+t.x*PXC,o+t.y*PXC);x.lineTo(o+t.x*PXC,o+(t.y+1)*PXC)}x.stroke()};
+    const seg=(t,w,a)=>{x.globalAlpha=a;x.lineWidth=w;x.beginPath();x.moveTo(o+t.x*PXC,o+t.y*PXC);x.lineTo(o+t.x2*PXC,o+t.y2*PXC);x.stroke()};
     x.strokeStyle='#E9EDF8';
     // Cases encore éteintes (allumage) : leurs bords restent dessinés, pâles, pour garder la forme du plateau.
     for(const t of P.traits)if(t.pale&&!t.visible)seg(t,L*.8,.22);
@@ -238,8 +242,8 @@ export function monter(S3){
     x.save();x.shadowColor='rgba(255,255,255,.7)';x.shadowBlur=L*1.6;x.strokeStyle='#FFFFFF';
     for(const t of P.traits)if(t.contour)seg(t,L*1.3,1);x.restore();
     // Focus clavier : cadre arrondi à l'intérieur de la case.
-    if(P.focusI!=null){const i=P.focusI,cx=o+(i%P.nx)*PXC,cy=o+Math.floor(i/P.nx)*PXC,m=L*1.6;x.globalAlpha=1;x.strokeStyle='#FFFFFF';x.lineWidth=L*.9;
-      x.beginPath();x.roundRect(cx+m,cy+m,PXC-2*m,PXC-2*m,L*1.5);x.stroke()}
+    if(P.focusI!=null){const r=P.rects[P.focusI],cx=o+r[0]*PXC,cy=o+r[1]*PXC,m=L*1.6;x.globalAlpha=1;x.strokeStyle='#FFFFFF';x.lineWidth=L*.9;
+      x.beginPath();x.roundRect(cx+m,cy+m,r[2]*PXC-2*m,r[3]*PXC-2*m,L*1.5);x.stroke()}
     x.globalAlpha=1;tx.needsUpdate=true;
   }
 
@@ -253,7 +257,7 @@ export function monter(S3){
   function recopier(){
     if(typeof GV==='undefined'||!GV||typeof G==='undefined'||!G)return;
     const nx=G.size,ny=G.rows||G.size;
-    if(!P||P.nx!==nx||P.ny!==ny)disposer(nx,ny);
+    if(!P||P.nx!==nx||P.ny!==ny)disposer(nx,ny,G.plan||null);
     const now=performance.now();
     const sombre=(GC.dark||'#0B1548').toLowerCase(),V=G.vague||G.anim,retenue=gainRetenu(V);
     GV.zones.forEach((z,i)=>{const d=P.dalles[i];if(!d)return;d.userData.pk=z.classList.contains('pick')?1:0;
@@ -268,7 +272,7 @@ export function monter(S3){
     // Étapes de l'allumage lues dans G (js/plateau.js) : liseré tracé, puis cascade des lumières une fois tous les rangs allumés.
     if(G.lit===false&&!G.litTrace){P.ts=0;P.cs=0}
     if(G.lit===false&&G.litTrace&&!P.ts)P.ts=now;
-    if(G.lit===false&&(G.litRows||0)>=ny&&!P.cs)P.cs=now;
+    if(G.lit===false&&(G.litRows||0)>=grangs()&&!P.cs)P.cs=now;
     const noire=i=>i>=0&&P.dalles[i]&&(P.dalles[i].userData.f||'').toLowerCase()===sombre;
     GV.E.forEach((e,k)=>{const t=P.traits[k];if(!t)return;const cl=e.el.getAttribute('class')||'';t.visible=/\b(fr|bd)\b/.test(cl);t.contour=e.ol.classList.contains('on');t.pale=G.lit===false&&(noire(e.a)||noire(e.b))});
     // Étiquettes : une par texte de GV.gl (case d'origine de chaque joueur en lice), masquée tant que sa case est éteinte.
@@ -311,6 +315,7 @@ export function monter(S3){
      tous les 1/8 de case ; mis en cache par forme de territoire. */
   const CENTRES=new Map();
   function centreNom(o){
+    if(P.plan){const p=placePlan(o);return new THREE.Vector3((p[0]-P.nx/2)*S,P.top+.004,(p[1]-P.ny/2)*S)}
     const nx=P.nx,ny=P.ny,cs=[];for(let i=0;i<nx*ny;i++)if(G.cells[i]&&proprio(i)===o)cs.push(i);
     if(!cs.length)cs.push(o);
     const cle=nx+'x'+ny+':'+cs.join(',');let p=CENTRES.get(cle);
@@ -322,8 +327,29 @@ export function monter(S3){
       CENTRES.set(cle,p)}
     return new THREE.Vector3((p[0]-nx/2)*S,P.top+.004,(p[1]-ny/2)*S);
   }
+  /* Plan (moulinet, story 12.3, maquette https://claude.ai/artifact/TMLP4qdfFsRatQwiYpV8Ki) : place du nom dans le territoire
+     de o, [x, y, largeur libre, profondeur libre]. Point le plus loin des autres cases (un nom est deux fois plus large que
+     haut), un peu tiré vers l'avant quand le territoire a plusieurs cases ; puis recentré dans la place libre. */
+  function placePlan(o){
+    const cs=P.rects.map((_,i)=>i).filter(i=>G.cells[i]&&proprio(i)===o);if(!cs.length)cs.push(o);
+    const cle=P.plan.cle+':'+cs.join(',');let p=CENTRES.get(cle);if(p)return p;
+    const N=40,pas=P.nx/N,dans=(x,y)=>cs.some(i=>{const[a,b,l,h]=P.rects[i];return x>=a&&x<=a+l&&y>=b&&y<=b+h}),ins=[],hors=[];
+    for(let i=-1;i<=N;i++)for(let j=-1;j<=N;j++){const q=[(i+.5)*pas,(j+.5)*pas];(dans(...q)?ins:hors).push(q)}
+    const gx=ins.reduce((s,q)=>s+q[0],0)/ins.length,gy=ins.reduce((s,q)=>s+q[1],0)/ins.length;let b=ins[0],sc=-1e9;
+    for(const q of ins){let d=1e9;for(const h of hors)d=Math.min(d,Math.max(Math.abs(q[0]-h[0])/2,Math.abs(q[1]-h[1])));
+      const v=d+(cs.length>1?.05*q[1]:0)-.02*Math.hypot(q[0]-gx,q[1]-gy);if(v>sc){sc=v;b=q}}
+    let[x0,y0]=b,[x1,y1]=b;const e=.01;while(dans(x0-e,b[1]))x0-=e;while(dans(x1+e,b[1]))x1+=e;while(dans(b[0],y0-e))y0-=e;while(dans(b[0],y1+e))y1+=e;
+    CENTRES.set(cle,p=[(x0+x1)/2,(y0+y1)/2,x1-x0,y1-y0]);return p;
+  }
+  // Taille du nom sur un plan : le texte (lt : part de l'étiquette qu'il occupe) tient dans la place libre.
+  function taillePlan(o,m){
+    if(m.userData.fx&&!gfinRouge())return; // en plein fondu : la taille change avec la place
+    const p=placePlan(o),f=gfinRouge(),lt=m.material.userData.lt||.92,v=f?1.45:1,e=Math.min(p[2]*.9/(.98*lt),p[3]*.88/(.42*v),f?1.9:1.15);
+    m.scale.set(e,e*v,1);
+  }
   // Finale : noms agrandis à la mesure du territoire, et étirés vers le fond (la caméra est basse).
   function tailleNom(o,m){
+    if(P.plan)return taillePlan(o,m);
     const f=gfinRouge();if(!f){m.scale.set(1,1,1);return}
     let cs=[];for(let i=0;i<P.nx*P.ny;i++)if(G.cells[i]&&proprio(i)===o)cs.push(i);
     const p=CENTRES.get(P.nx+'x'+P.ny+':'+cs.join(',')),e=Math.max(1,Math.min(2.4,(p?p[2]:.5)/.46));m.scale.set(e,e*1.45,1);
@@ -479,7 +505,7 @@ export function monter(S3){
       if(u.d){const p=Math.min(1,Math.max(0,(now-u.t0)/u.d));appliquer(d,ease(p));if(p<1)actif=true;else u.d=0}
       // Plateau toujours plat. Allumage : la case sort du noir par un éclair blanc qui s'éteint en 0,9 s, avec un léger
       // décalage du centre vers les bords du rang. Case tirée : lumière qui pulse doucement.
-      const dec=Math.abs((u.i%P.nx)-(P.nx-1)/2)*70,fl=u.fl?(now-u.fl-dec)/900:9;
+      const dec=P.plan?0:Math.abs((u.i%P.nx)-(P.nx-1)/2)*70,fl=u.fl?(now-u.fl-dec)/900:9;
       if(fl<0){couleur.set(gfinActive()?FNOIR:GC.dark||'#0B1548');d.material.color.copy(couleur).multiplyScalar(u.fond);d.material.emissive.copy(couleur);d.material.emissiveIntensity=.06;actif=true}
       else if(fl<1){const f=Math.pow(1-fl,1.8);if(!u.d){couleur.copy(u.vers);d.material.color.copy(couleur).lerp(blanc,f*.7).multiplyScalar(u.fond);d.material.emissive.copy(couleur).lerp(blanc,f)}
         d.material.emissiveIntensity=.06+f*.8;actif=true}
@@ -491,7 +517,7 @@ export function monter(S3){
        il revenait un quart de seconde à la fin de la vague, le temps que le joueur sorte de la liste et parte en fondu. */
     if(vagueAnim(now))actif=true;
     P.etiq.forEach(m0=>{let m=m0;const t=m.userData.t,fx=m.userData.fx;let o=t?ease((now-t-200)/600):0;if(P.vk&&m.userData.i===P.vk.old)m.userData.fOld=Math.min(m.userData.fOld==null?1:m.userData.fOld,P.fOld);if(m.userData.fOld!=null)o*=m.userData.fOld;
-      if(fx){const e=now-fx.t0;if(e<300)o*=1-ease(e/300);else{if(fx.nouv){m=remplacer(m,fx.nouv);fx.nouv=null}m.position.copy(fx.vers);o*=ease((e-300)/400);if(e>=700)m.userData.fx=null}actif=true}
+      if(fx){const e=now-fx.t0;if(e<300)o*=1-ease(e/300);else{if(fx.nouv){m=remplacer(m,fx.nouv);fx.nouv=null}m.position.copy(fx.vers);if(P.plan&&!fx.pose){fx.pose=1;m.userData.fx=null;taillePlan(m.userData.i,m);m.userData.fx=fx}o*=ease((e-300)/400);if(e>=700)m.userData.fx=null}actif=true}
       m.visible=o>0;m.material.opacity=o;if(t&&o<1)actif=true});
     // Étiquettes des joueurs éliminés : fondu sortant de 0,3 s depuis leur opacité du moment, puis libérées.
     P.sortants.forEach(m=>{const e=now-m.userData.sort;if(e>=300){P.sortants.delete(m);jeter(m);return}
@@ -530,7 +556,9 @@ export function monter(S3){
     const V=typeof G!=='undefined'&&G&&G.vague;
     if(!V){if(P.vk){P.vk=null;VG.uR.value=0;P.dalles.forEach(d=>d.material.userData.cap.value=0)}return false}
     if(P.vk!==V){P.vk=V;const a=P.pos(V.from[0]>=0?V.from[0]:V.cells[0]),b=V.from[1]>=0?P.pos(V.from[1]):a;VG.uO.value.set((a.x+b.x)/2,(a.z+b.z)/2);
-      let R=0;V.cells.forEach(i=>{const p=P.pos(i);for(const dx of[-.5,.5])for(const dz of[-.5,.5])R=Math.max(R,Math.hypot(p.x+dx*S-VG.uO.value.x,p.z+dz*S-VG.uO.value.y))});P.vR=R/.67+.05;
+      // Plan : cases de tailles différentes, la vague part du milieu du bord commun.
+      const bc=P.plan&&P.plan.bords.find(q=>q[0]===V.from[0]&&q[1]===V.from[1]||q[0]===V.from[1]&&q[1]===V.from[0]);if(bc)VG.uO.value.set(((bc[2]+bc[4])/2-P.nx/2)*S,((bc[3]+bc[5])/2-P.ny/2)*S);
+      let R=0;V.cells.forEach(i=>{const p=P.pos(i),rc=P.rects[i];for(const dx of[-.5,.5])for(const dz of[-.5,.5])R=Math.max(R,Math.hypot(p.x+dx*S*rc[2]-VG.uO.value.x,p.z+dz*S*rc[3]-VG.uO.value.y))});P.vR=R/.67+.05;
       const rg=pseudo((G.seed||1)^(V.cells.length*7919+V.to+1));VG.uPh.value.set(rg()*6.28,rg()*6.28,rg()*6.28,rg()*6.28);VG.uNew.value.set(V.col);
       P.dalles.forEach((d,i)=>d.material.userData.cap.value=V.cells.includes(i)?1:0)}
     const u=Math.max(0,Math.min(1,(now-V.t0)/V.dur)),r=P.vR*(1-Math.cos(Math.PI*u))/2;VG.uR.value=r;VG.uT.value=(now-V.t0)/1000;VG.uCr.value=u<.8?1:(1-u)/.2;
@@ -565,7 +593,7 @@ export function monter(S3){
   const pmat=new THREE.PointsMaterial({map:halo,color:new THREE.Color(0xFFD27A).multiplyScalar(2),size:.16,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,opacity:0});
   const PAIL=new THREE.Points(pg,pmat);PAIL.visible=false;PAIL.frustumCulled=false;scene.add(PAIL);
   function paillettes(now,g){
-    if(!g.p){const rg=pseudo(11);g.p=[];for(let n=0;n<NP;n++){const p=P.pos(g.terr[Math.floor(rg()*g.terr.length)]);g.p.push([p.x+(rg()-.5)*S,P.top+rg()*.2,p.z+(rg()-.5)*S,.5+rg()*1.2,rg()*.5])}}
+    if(!g.p){const rg=pseudo(11);g.p=[];for(let n=0;n<NP;n++){const i=g.terr[Math.floor(rg()*g.terr.length)],p=P.pos(i),rc=P.rects[i];g.p.push([p.x+(rg()-.5)*S*rc[2],P.top+rg()*.2,p.z+(rg()-.5)*S*rc[3],.5+rg()*1.2,rg()*.5])}}
     const u=(now-g.t0-1300)/2200;PAIL.visible=u>0&&u<1;if(!PAIL.visible)return;
     g.p.forEach(([x,y,z,v,d],n)=>pp.set([x,y+Math.max(0,u-d*.4)*v*1.6,z],n*3));pg.attributes.position.needsUpdate=true;pmat.opacity=u<.15?u/.15:1-ease((u-.4)/.6);
   }
@@ -641,9 +669,9 @@ export function monter(S3){
     const l=1+GROS*FB.gros;for(const[m,x]of LARGES){if(x)m.position.x=x*l;else m.scale.x=l}}
   // Échelle et centre du grand écran, à sa taille du moment (agrandi en finale, posé sur le même bas).
   function mesureEcran(){const g=GROS*FB.gros,c=P.ec.clone();c.y+=g*ECH/2*P.k;return{k:P.k*(1+g),c}}
-  function disposer(nx,ny){
+  function disposer(nx,ny,plan){
     const k=Math.max(nx,ny)/4,W=nx*S,D=ny*S,zS=-D/2-4.2*k;
-    LUM=[];construirePlateau(nx,ny);construireDuel(k);construireSalle(W,D,zS,k);
+    LUM=[];construirePlateau(nx,ny,plan);construireDuel(k);construireSalle(W,D,zS,k);
     duel.position.z=zS;P.k=k;P.ec=new THREE.Vector3(0,2.75*k,zS-3.3*k);tailleEcran();
     P.zS=zS;P.vue=vueVoulue();anc=0;cadrer();
   }

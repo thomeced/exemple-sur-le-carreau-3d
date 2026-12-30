@@ -644,6 +644,7 @@ html.slc-arb #form{display:grid;gap:12px}
 .segw{display:flex;width:100%;box-sizing:border-box;border-radius:14px;margin-top:6px}
 .segw button{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;border-radius:10px;min-height:48px;font-size:.95rem}
 .segw button:disabled{opacity:.4}
+.segw button.forme{flex-grow:1.35;font-size:.8rem;line-height:1.15} /* « 5 joueurs », sur deux lignes (story 12.3) */
 html.slc-arb .chips{display:grid;gap:6px}
 html.slc-arb .chip{display:flex;min-height:48px;padding:0 4px 0 12px;border-radius:10px;background:#0B1550;border-color:rgba(255,255,255,.18)}
 html.slc-arb .chip .cn{flex:1 1 auto}
@@ -655,6 +656,9 @@ html.slc-arb #gosubmit{position:sticky;bottom:12px;z-index:5;min-height:60px;fon
 .rgtop{display:flex;align-items:center;gap:14px}
 .rmini{flex:0 0 auto;width:96px;aspect-ratio:1;display:grid;gap:3px;padding:4px;border-radius:10px;background:#fff;box-sizing:border-box}
 .rmini span{border-radius:3px;background:#2457D6}
+/* Moulinet à 5 joueurs (story 12.3) : fond, droite, avant, gauche, centre. */
+.rmini.m5{grid-template:minmax(0,.618fr) minmax(0,1fr) minmax(0,.618fr)/minmax(0,.618fr) minmax(0,1fr) minmax(0,.618fr)}
+.rmini.m5 :nth-child(1){grid-area:1/1/2/3}.rmini.m5 :nth-child(2){grid-area:1/3/3/4}.rmini.m5 :nth-child(3){grid-area:3/2/4/4}.rmini.m5 :nth-child(4){grid-area:2/1/4/2}.rmini.m5 :nth-child(5){grid-area:2/2/3/3}
 .rmini .me{background:#7A3FD8}.rmini .foe{background:#5B95F5}.rmini .sel{background:#A9C8FF;box-shadow:inset 0 0 0 2px #101B4D}.rmini .or{background:#E0AC22}
 #rgrid .rgtop h3{margin:0;font:800 1.3rem/1.2 var(--disp);opacity:1}
 .rme{color:#C9A6FF}

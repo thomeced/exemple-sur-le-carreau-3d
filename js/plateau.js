@@ -67,15 +67,18 @@ function gboardBuild(tg){
   // Un bord : de A à B, deux points de contrôle décalés perpendiculairement (forme en S).
   const edge=(A,B,o)=>{const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1,px=-dy/L,py=dx/L;
     return[A,[A[0]+dx/3+px*o[0],A[1]+dy/3+py*o[0]],[A[0]+2*dx/3+px*o[1],A[1]+2*dy/3+py*o[1]],B].map(pt)};
-  const E=[],cellE=[...Array(n*ny)].map(()=>[]);
+  const E=[],cellE=G.cells.map(()=>[]);
   const addE=(c,a,b)=>{const e={c,a,b,d:'M'+c[0].map(f)+'C'+c[1].map(f)+' '+c[2].map(f)+' '+c[3].map(f)};E.push(e);if(a>=0)cellE[a].push(e);if(b>=0)cellE[b].push(e);return e};
-  const hE=[],vE=[];
+  const hE=[],vE=[],pl=G.plan;
+  // Plan (moulinet, story 12.3) : un bord par trait de G.plan.bords, une case par rectangle. Même suite qu'en grille ensuite.
+  if(pl)pl.bords.forEach(([a,b,x1,y1,x2,y2])=>addE(edge([x1,y1],[x2,y2],[0,0]),a,b));else{
   for(let y=0;y<=ny;y++){hE[y]=[];for(let x=0;x<n;x++)hE[y][x]=addE(edge(P[y][x],P[y][x+1],H[y][x]),y>0?(y-1)*n+x:-1,y<ny?y*n+x:-1)}
   for(let y=0;y<ny;y++){vE[y]=[];for(let x=0;x<=n;x++)vE[y][x]=addE(edge(P[y][x],P[y+1][x],V[y][x]),x>0?y*n+x-1:-1,x<n?y*n+x:-1)}
+  }
   const seg=(e,rev)=>{const c=rev?[...e.c].reverse():e.c;return'C'+c[1].map(f)+' '+c[2].map(f)+' '+c[3].map(f)};
   const cells=G.cells.map((_,i)=>{
-    const y=Math.floor(i/n),x=i%n,co=[P[y][x],P[y][x+1],P[y+1][x+1],P[y+1][x]].map(pt);
-    return{d:'M'+co[0].map(f)+seg(hE[y][x])+seg(vE[y][x+1])+seg(hE[y+1][x],1)+seg(vE[y][x],1)+'Z',
+    const y=Math.floor(i/n),x=i%n,r=pl&&pl.rects[i],co=(r?[[r[0],r[1]],[r[0]+r[2],r[1]],[r[0]+r[2],r[1]+r[3]],[r[0],r[1]+r[3]]]:[P[y][x],P[y][x+1],P[y+1][x+1],P[y+1][x]]).map(pt);
+    return{d:pl?'M'+co.map(q=>q.map(f)).join('L')+'Z':'M'+co[0].map(f)+seg(hE[y][x])+seg(vE[y][x+1])+seg(hE[y+1][x],1)+seg(vE[y][x],1)+'Z',
       cx:co.reduce((a,q)=>a+q[0],0)/4,cy:co.reduce((a,q)=>a+q[1],0)/4,
       w:(co[1][0]-co[0][0]+co[2][0]-co[3][0])/2,h:co[3][1]-co[0][1]}; // largeur et hauteur de la case à l'écran
   });
@@ -90,10 +93,11 @@ function gboardBuild(tg){
   // Rang du fond légèrement assombri (profondeur).
   const lg=sv('linearGradient',{id:'gsheen',x1:0,y1:0,x2:0,y2:1},defs);
   sv('stop',{offset:0,'stop-color':'#03040E','stop-opacity':.5},lg);sv('stop',{offset:.45,'stop-color':'#03040E','stop-opacity':0},lg);
+  const mb=pl?.06:.12; // marge du liseré, en cases (celles du moulinet sont plus grandes)
   // Liseré violet néon autour du sol (halo flou hors mode allégé).
   const poly=m=>[[-m,-m],[n+m,-m],[n+m,ny+m],[-m,ny+m]].map(q=>pt(q).map(f).join(',')).join(' ');
-  sv('polygon',{points:poly(.12),fill:'none',stroke:'#A24DFF','stroke-width':Math.max(8,Wd*.012),'stroke-opacity':.85,filter:'url(#gglow)',class:'gneon',pathLength:1},svg);
-  sv('polygon',{points:poly(.12),fill:'#0E1E66',stroke:'#C07BFF','stroke-width':Math.max(3,Wd*.004),'stroke-linejoin':'round',class:'gbed',pathLength:1},svg);
+  sv('polygon',{points:poly(mb),fill:'none',stroke:'#A24DFF','stroke-width':Math.max(8,Wd*.012),'stroke-opacity':.85,filter:'url(#gglow)',class:'gneon',pathLength:1},svg);
+  sv('polygon',{points:poly(mb),fill:'#0E1E66',stroke:'#C07BFF','stroke-width':Math.max(3,Wd*.004),'stroke-linejoin':'round',class:'gbed',pathLength:1},svg);
   const gz=sv('g',{},svg),gsh=sv('polygon',{points:poly(0),fill:'url(#gsheen)','pointer-events':'none'},svg);
   // Éclairs blancs de l'allumage, un par case (seulement pendant l'allumage, hors mode allégé).
   const fl=G.lit===false&&!LITE?cells.map(c=>sv('path',{d:c.d,class:'gfl'},svg)):null;
@@ -115,7 +119,7 @@ function gboardBuild(tg){
 }
 // Couleurs, frontières, contours et étiquettes, d'après own(i).
 // Allumage (story 7.1) : une case est encore éteinte tant que son rang n'est pas allumé (G.litRows rangs, depuis l'avant).
-const gdark=i=>G.lit===false&&Math.floor(i/G.size)<(G.rows||G.size)-(G.litRows||0)||gfinNoire(i); // ou éteinte par la bascule en finale (story 16.2)
+const gdark=i=>G.lit===false&&grangDe(i)>=(G.litRows||0)||gfinNoire(i); // ou éteinte par la bascule en finale (story 16.2)
 function gedges(own){
   const lit=G.lit===true;
   GV.E.forEach(e=>{
@@ -135,18 +139,19 @@ function gpaint(own){
   const now=performance.now(),prev=GLCLE&&GLCLE.g===G?GLCLE:null,suiv={g:G,cle:new Map(),t:new Map()};GLCLE=suiv;
   const size={};G.cells.forEach((_,i)=>{size[own(i)]=(size[own(i)]||0)+1});
   // Tailles d'après la largeur de la case à l'écran (plus petites au fond) : 44 et 30 px au premier rang en 4×4 sur une TV.
-  const near=V0.Wd/G.size,base=Math.min(48,near*.115);
+  const near=V0.Wd/G.size,base=Math.min(G.plan?64:48,near*.115),hn=G.plan?.36:.26,hc=G.plan?.24:.17; // moulinet : cinq noms, donc plus grands
   G.cells.forEach((c,i)=>{
     const o=own(i);
     V0.zones[i].setAttribute('aria-label',G.players[o].name+', '+DATA[G.cells[o].cat].label+(G.players[o].gold?T('plateau.case.or'):'')+(V0.zones[i].classList.contains('t')?T('plateau.case.adversaire'):''));
     if(o!==i)return;
     // Finale (story 16.2) : nom en grand, sur la case la mieux entourée de son territoire, pastilles du score dessous.
-    const FN=gfinRouge(),C=V0.cells[FN?gfinCase(i):i],k=Math.pow(C.w/near,.6),max=C.w*(FN?.94:.84);
-    let cp=Math.max(11,Math.min(C.h*.17,base*.68*k)),cat=FN?[gfinPoints(i)]:gwrap(DATA[c.cat].label,cp,500,max,2); // en finale : les pastilles du score
-    let np=Math.max(13,Math.min(C.h*.26,base*k))*Math.min(1.35,1+.08*(size[o]-1));
-    if(FN)np=C.h*.46;
+    const FN=gfinRouge(),C=V0.cells[FN?gfinCase(i):i],k=Math.pow(C.w/near,G.plan?.3:.6),max=C.w*(FN?.94:.84);
+    let cp=Math.max(11,Math.min(C.h*hc,base*.68*k)),cat=FN?[gfinPoints(i)]:gwrap(DATA[c.cat].label,cp,500,max,2); // en finale : les pastilles du score
+    let np=Math.max(13,Math.min(C.h*hn,base*k))*Math.min(1.35,1+.08*(size[o]-1));
+    if(FN)np=G.plan?Math.min(C.h*.46,V0.Wd*.07):C.h*.46;
     const full=G.players[o].name;while(np>11&&gmeasure(full,np,700)>max)np-=.5;const nm=gfit(full,np,700,max);
-    if(FN)cp=Math.min(np*.8,C.h*.34);
+    if(FN)cp=Math.min(np*.8,C.h*.34);// Moulinet : catégorie jamais coupée dans une case étroite, on la rapetisse plutôt.
+    while(G.plan&&!FN&&cp>11&&cat.join(' ')!==DATA[c.cat].label){cp-=.5;cat=gwrap(DATA[c.cat].label,cp,500,max,2)}
     const tot=np*1.15+4+cat.length*cp*1.2;let y=C.cy-tot/2;
     const cle=full+'|'+cat.join('/'),t0=prev&&prev.cle.has(i)?(prev.cle.get(i)!==cle&&G.lit===true?now:prev.t.get(i)):0;suiv.cle.set(i,cle);suiv.t.set(i,t0);
     const t=sv('text',{class:'gl','stroke-width':4,'data-i':i},V0.gl);if(gdark(i))t.style.opacity='0';
@@ -267,7 +272,7 @@ const LIT0={noir:800,pause:500,trace:950,rang:320,fin:500};
 const LIT3D={noir:800,pause:700,trace:1800,rang:600,fin:2700};
 const g3d=()=>!!(window.SLC3D&&SLC3D.pret&&SLC3D.plateau);
 function gallumage(){
-  const g0=G,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,n=G.rows||G.size,nx=G.size,noir=$('gnoir'),LIT=g3d()?LIT3D:LIT0;
+  const g0=G,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,n=grangs(),noir=$('gnoir'),LIT=g3d()?LIT3D:LIT0;
   G.lit=false;G.litRows=0;G.litTrace=false;
   const ok=()=>G===g0&&G.lit===false;
   const at=(ms,f)=>{G.litT=setTimeout(()=>{if(ok())f()},ms)};
@@ -283,9 +288,9 @@ function gallumage(){
       G.litTrace=true;GV.svg.setAttribute('class','gtrace');snd('trace');
       at(LIT.trace,()=>{
         const rang=()=>{
-          const y=n-1-G.litRows,V0=GV;G.litRows++;
-          for(let x=0;x<nx;x++){
-            const i=y*nx+x,o=G.cells[i].owner;
+          const r=G.litRows,V0=GV;G.litRows++;
+          for(let i=0;i<G.cells.length;i++){
+            if(grangDe(i)!==r)continue;const o=G.cells[i].owner;
             V0.zones[i].setAttribute('fill',gfill(o,[]));
             if(V0.fl){const f=V0.fl[i];f.classList.remove('on');f.getBoundingClientRect();f.classList.add('on')}
             const t=V0.gl.querySelector('[data-i="'+i+'"]');if(t)t.style.opacity='';
@@ -395,7 +400,7 @@ function gridRender(){
     p.append(t);
     const me=G.players[G.ch],k=me.streak||0,s=document.createElement('p');
     s.textContent=(me.gold?T('or.detient',{nom:me.name,s:GOLD_SEC}):'')+
-      (k&&!me.gold?T(k>1?'or.serie.n':'or.serie',{k,reste:GOLD_STREAK-k}):'');
+      (k&&!me.gold?T(k>1?'or.serie.n':'or.serie',{k,reste:gserie()-k}):'');
     if(s.textContent)p.append(s);
     const b=sol();if(b)p.append(b);
   }
@@ -420,7 +425,7 @@ function gridAfterDuel(){
   if(G.fin&&G.fin.ph==='duel')return gfinApres(); // fin d'une manche de la finale (story 16.1)
   const w=S.winP,l=S.loseP,a=G.ch,d=G.sel,cells=[];
   // Bord du duel : une case du défenseur voisine d'une case de l'attaquant (départ de la vague de capture).
-  let from=[-1,-1];G.cells.forEach((c,i)=>{if(from[0]<0&&c.owner===d){const j=G.cells.findIndex((e,k)=>e.owner===a&&gadj(G.size,i,k));if(j>=0)from=[i,j]}});
+  let from=[-1,-1];G.cells.forEach((c,i)=>{if(from[0]<0&&c.owner===d){const j=G.cells.findIndex((e,k)=>e.owner===a&&gvoisin(i,k));if(j>=0)from=[i,j]}});
   G.played.add(a);G.played.add(d);
   G.cells.forEach((c,i)=>{if(c.owner===l){c.owner=w;cells.push(i)}});
   // Une catégorie ne se joue qu'une fois : celle du duel (case d'origine du défenseur) sort du jeu. Le gagnant garde
@@ -433,7 +438,7 @@ function gridAfterDuel(){
   G.players[l].alive=false;G.players[l].gold=false;G.players[l].streak=0;G.ch=w;G.sel=null;G.use.clear();
   G.over=G.players.filter(p=>p.alive).length===1;
   W.streak=(W.streak||0)+1;G.note=herite?T('plateau.herite',{nom:W.name,cat:DATA[G.cells[d].cat].label}):'';
-  if(W.streak>=GOLD_STREAK){W.streak=0;if(earn){W.gold=true;G.anim.or=true;G.note=(G.note?G.note+' ':'')+T('or.gagne',{nom:W.name,n:GOLD_STREAK,s:GOLD_SEC})}}
+  if(W.streak>=gserie()){W.streak=0;if(earn){W.gold=true;G.anim.or=true;G.note=(G.note?G.note+' ':'')+T('or.gagne',{nom:W.name,n:gserie(),s:GOLD_SEC})}}
   // Deux joueurs restants : la finale se prépare (story 16.1), elle démarre à la fin de la vague (gcapture).
   if(!G.over&&FINALE&&G.players.filter(p=>p.alive).length===2)gfinPrepare();
   aideVictoire(w);

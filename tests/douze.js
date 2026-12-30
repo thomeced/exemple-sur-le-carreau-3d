@@ -33,7 +33,7 @@ lancer('douze',async env=>{
 
   etape('configuration 4×3');
   const tailles=await regie.evaluate(()=>[...document.querySelectorAll('#setup .segw[aria-label="Taille de la grille"] button')].map(b=>b.textContent));
-  attendu(tailles.join('|')==='2×2|3×3|4×3|4×4|5×4','Boutons de taille : '+tailles.join(', '));
+  attendu(tailles.join('|')==='2×2|5 joueurs|3×3|4×3|4×4|5×4','Boutons de taille : '+tailles.join(', '));
   attendu((await regie.evaluate(()=>document.querySelector('#gsize option[value="4x3"]').textContent))==='4×3 (12 joueurs)','Libellé de la liste');
   const taille=t=>regie.locator('#setup .segw[aria-label="Taille de la grille"] button').filter({hasText:t}).click();
   await taille('4×4');await regie.click('#pdraw');
