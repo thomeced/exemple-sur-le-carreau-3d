@@ -7,6 +7,8 @@
    - les répliques de l'animateur suivent le temps, sans toucher aux autres « quarante » ;
    - une catégorie rejouée ne montre d'abord que des éléments jamais vus, aussi après un rechargement ;
      quand tout est vu, les plus anciens reviennent d'abord ;
+   - dans un même duel, aucun élément ne revient tant que la catégorie n'est pas épuisée, même quand un niveau l'est ;
+     ensuite, l'élément affiché ne revient pas aussitôt ; une photo est toujours préchargée avant d'être tirée (story 17.12) ;
    - changer d'adversaire avant le départ ne compte pas l'élément comme vu ;
    - mot à trous : 1re lettre de chaque mot visible, moitié des lettres cachées au plus (niveau 5). */
 const {lancer,ouvrirEcranEtRegie,etape}=require('./serveur.js');
@@ -53,6 +55,17 @@ lancer('temps-vus',async env=>{
     const a=await jouer(k,14),b=await jouer(k,14);
     attendu(new Set([...a,...b]).size===28,k+' : '+(28-new Set([...a,...b]).size)+' élément(s) revenus au 2e duel');
   }
+  etape('pas de répétition dans un même duel');
+  for(const k of ['pho_drapeaux','pho_transports','capitales']){
+    const n=await jeu.evaluate(k=>DATA[k].items.length,k),l=await jouer(k,n+1);
+    attendu(new Set(l.slice(0,n)).size===n,k+' : '+(n-new Set(l.slice(0,n)).size)+' répétition(s) avant la fin de la catégorie');
+    attendu(l[n]!==l[n-1],k+' : le même élément deux fois de suite');
+  }
+  const pre=await jeu.evaluate(()=>{const d=DATA.pho_sports,ko=[];startDuel({names:['A','B'],src:d.items,cat:d.label,type:d.type,T:40000,oral:true});
+    S.started=true;for(let i=1;i<d.items.length;i++){const vu=new Set(PRE.vu);S.joues++;card();if(!vu.has(S.cur[3].img))ko.push(i+1)}S.over=true;return ko});
+  attendu(!pre.length,'Photos tirées sans préchargement : '+pre.join(', '));
+
+  etape('mémoire après rechargement');
   const a=await jouer('films',14);
   await jeu.reload();await jeu.waitForFunction(()=>typeof DATA!=='undefined'&&DATA.films);
   const b=await jouer('films',14);

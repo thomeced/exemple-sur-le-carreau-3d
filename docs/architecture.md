@@ -70,7 +70,7 @@ Nouveaux fichiers des epics suivants : `js/aide.js` (E1 : cartes, bandeau, guide
 ### 4.3 Progressivité (EF23)
 - `LVL_CURVE = [3, 6, 10, 14]` : seuils du nombre d'éléments déjà joués dans le duel. `niveauPour(n)` = 1 + nombre de seuils atteints (`n >= seuil`) : 0 à 2 éléments joués → 1 ; 3 à 5 → 2 ; 6 à 9 → 3 ; 10 à 13 → 4 ; 14 et plus → 5 (soit les éléments 1 à 3 au niveau 1… et le 15e au niveau 5, comme dans le PRD).
 - Nouveau compteur `S.joues` (éléments joués : bonnes réponses, « Passé », « Mauvaise réponse », des deux joueurs), remis à 0 à chaque duel. `lvl()` renvoie `niveauPour(S.joues)` au lieu de lire `S.sc[0] + S.sc[1]`. `LVL_STEP` disparaît. (`S.n` existait déjà : c'est le compteur de ticks du chrono.)
-- Recherche du niveau le plus proche et recyclage d'un niveau épuisé : inchangés.
+- Niveau épuisé (story 17.12) : pas de recyclage, l'élément suivant vient du niveau le plus proche qui a encore des éléments non joués dans ce duel (`niveauPlein`). La catégorie n'est remélangée qu'une fois entièrement passée.
 
 ### 4.4 Stockage local (nouveau)
 | Clé | Où | Contenu |

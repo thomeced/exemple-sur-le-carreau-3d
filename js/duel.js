@@ -1,11 +1,18 @@
 // Sur le carreau : le duel (niveaux, tirage des éléments, cartes, chronos, bonne réponse et « Passé », envoi à la régie).
 const lvl=()=>niveauPour(S.joues); // S.joues : éléments déjà joués dans ce duel (S.n compte les ticks du chrono)
 function fill(){PRE.vu.clear();S.pool=LVLS.map(()=>[]).concat([[]]);for(const it of S.src)S.pool[it[2]].push(it);S.pool.forEach(p=>vusTrier(S.vk,p))}
+/* Niveau où prendre l'élément suivant : celui du moment, sinon le plus proche qui a encore une réserve (0 : plus rien).
+   S.pool ne contient que des éléments pas encore passés dans ce duel : un niveau épuisé n'est donc pas rempli à nouveau,
+   on change de niveau plutôt que de revoir un élément (story 17.12). */
+const niveauPlein=(L,pool=S.pool)=>[L,L-1,L+1,L-2,L+2,L-3,L+3,L-4,L+4].find(l=>l>=1&&l<=LVL_MAX&&pool[l].length)||0;
 function card(){
-  const L=lvl(),order=[L,L-1,L+1,L-2,L+2,L-3,L+3,L-4,L+4].filter(l=>l>=1&&l<=LVL_MAX);
-  if(!S.pool[L].length)S.pool[L]=vusTrier(S.vk,S.src.filter(x=>x[2]===L&&x!==S.cur));
-  let l=order.find(x=>S.pool[x].length);
-  if(!l){fill();l=order.find(x=>S.pool[x].length)}
+  const L=lvl();
+  let l=niveauPlein(L);
+  if(!l){ // toute la catégorie est passée dans ce duel : on recommence, sans remettre tout de suite l'élément affiché
+    fill();
+    if(S.src.length>1)S.pool=S.pool.map(p=>p.filter(x=>x!==S.cur));
+    l=niveauPlein(L);
+  }
   S.cur=S.pool[l].pop();
   S.lvl=S.cur[2]; // niveau affiché : celui de l'élément tiré
   const P=window.SLC_PERSO,t=S.type;
@@ -19,7 +26,10 @@ function card(){
 const PRE={vu:new Set(),im:[]};
 function precharger(){
   if(S.type!=='photo')return;
-  const L=lvl(),up=Math.min(LVL_MAX,L+1),next=[S.cur].concat(S.pool[L].slice(-3).reverse(),up!==L?S.pool[up].slice(-2).reverse():[]);
+  const L=lvl(),up=Math.min(LVL_MAX,L+1),next=[S.cur];
+  const reste=S.pool.map(p=>p.slice()); // les 3 suivantes, dans l'ordre de card(), même si le niveau s'épuise (story 17.12)
+  for(let i=0,l;i<3&&(l=niveauPlein(L,reste));i++)next.push(reste[l].pop());
+  if(up!==L)next.push(...S.pool[up].slice(-2).reverse());
   for(const it of next){
     const src=it&&it[3]&&it[3].img;if(!src||PRE.vu.has(src))continue;
     PRE.vu.add(src);const im=new Image();im.src=src;PRE.im.push(im); // garder une référence : le navigateur ne l'abandonne pas
