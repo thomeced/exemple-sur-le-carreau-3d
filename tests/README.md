@@ -33,6 +33,8 @@ node tests/douze.js
 node tests/vingt.js
 node tests/cinq.js
 node tests/cinq3d.js
+node tests/plans.js
+node tests/plans3d.js
 node tests/paysage.js
 node tests/plein-ecran.js
 node tests/temps-vus.js
@@ -71,6 +73,8 @@ Chaque test sert lui-même le dépôt (`python3 -m http.server` sur un port libr
 | `accueil.js` | Accueil noir (story 15.1) en 1920×1080 : seuls le QR code (23 % de la largeur), le code gris et « Autres options » visibles ; « Autres options » au clavier (contour), ouvre l'ancien accueil, « ← Retour » ramène (focus rendu). Ancien accueil (story 5.1) : logo et QR code, rien à faire défiler, aucun texte sous 28 px, état de la liaison seulement avec `?debug=1` ; bascule « Lancement » (clavier, `aria-pressed`, fond noir en sérieux, gardée après un rechargement) ; téléphone 390×844 ; en sérieux, connexion du téléphone → préparation noire sans intro (réplique, animateur en doré, pulsation de 2,6 s, `aria-live`, textes de 28 px et plus, sans défiler) ; funky choisi sur la régie pendant la préparation : retenu sans rejouer l'intro. | ~3 s |
 | `cinq.js` | Plateau « moulinet » à 5 joueurs (story 12.3) : cinq cases de même surface, 8 paires de voisins ; configuration sur la régie (« 5 joueurs »), allumage case par case, places tirées au sort avec leur catégorie, aucune catégorie coupée, mini-plateau, case d'or en 2 victoires, partie jouée depuis la régie jusqu'à la finale et au sacre, retour au 2×2. `PHOTOS=dossier` garde des captures. | ~20 s |
 | `cinq3d.js` | Le même plateau en 3D : dalles, traits, noms qui restent dans leur territoire (allumage, captures, finale), clic, vague, passage du 2×2 au moulinet et retour. | ~80 s |
+| `plans.js` | Plateaux à 6, 7 et 8 joueurs (story 12.4), un processus par taille (`N=7` pour une seule) : surfaces égales, paires de voisins, configuration sur la régie, allumage case par case, aucune catégorie coupée ni trop haute, mini-plateau, case d'or, partie jouée depuis la régie jusqu'à la finale et au sacre. | ~90 s |
+| `plans3d.js` | Les mêmes plateaux en 3D : dalles, traits, noms qui restent dans leur territoire après chaque capture et en finale, clic, vague, passage du 2×2 au plateau et retour. | ~5 min |
 | `paysage.js` | Écran du jeu sur un téléphone en paysage (story 17.5), de 667×375 à 932×430 : accueil, plateau 4×4 et 5×4, duel, finale et sacre sans défiler ; tous les textes tiennent dans la carte et les noms de catégorie dans l'onglet ; rien de changé en 1920×1080 |
 | `plein-ecran.js` | Plein écran et anti-veille (story 17.6) : bouton de l'écran du jeu, téléphone Android et iPhone simulés, absent de la régie, d'une TV et de l'application ; écran gardé allumé ; manifeste et icônes |
 | `wifi.js` | Régie hors du wifi (story 2.10) : rappel « Téléphone et écran sur le même wifi » sur l'accueil (« Autres options » depuis la story 15.1) (≥ 28 px en 1920×1080) et sur la page 1 du guide seulement ; écran muet plus de 10 s pendant une partie : encadré d'aide et « Réessayer » (≥ 44 px), qui disparaît quand l'écran répond ; régie sur un code sans écran : encadré après 20 s (story 2.11), message « introuvable » si le code est inconnu ; « Réessayer » relance la liaison sur le même code sans recharger, encadré de nouveau après 20 s. | ~6 s |

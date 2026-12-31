@@ -102,9 +102,9 @@ function gridView(g){
   const btn=(txt,cl,f,on)=>{const b=el('button',txt,cl);b.type='button';b.dataset.f=f;b.onclick=on;return b};
   // Mini-plateau aux couleurs de la TV (story 5.4) : où sont le joueur en cours et ses adversaires possibles.
   if(g.mini){
-    const m=el('div',null,'rmini'),foes=(g.foes||[]).map(x=>x[0]);if(g.mini.plan)m.classList.add(g.mini.plan);else{m.style.gridTemplateColumns='repeat('+g.mini.n+',minmax(0,1fr))';m.style.aspectRatio=g.mini.n+' / '+(g.mini.r||g.mini.n)}
+    const m=el('div',null,'rmini'),foes=(g.foes||[]).map(x=>x[0]);const pl=GPLANS[g.mini.plan];if(pl){m.classList.add('plan',pl.cle);m.style.aspectRatio=pl.cote+' / '+pl.rangs}else{m.style.gridTemplateColumns='repeat('+g.mini.n+',minmax(0,1fr))';m.style.aspectRatio=g.mini.n+' / '+(g.mini.r||g.mini.n)}
     m.setAttribute('role','img');m.setAttribute('aria-label',g.attente?T('regie.mini.attente',{n:g.nb}):T('regie.mini',{nom:g.name}));
-    g.mini.c.forEach(o=>{const c=el('span');c.className=o===g.ch?'me':o===g.sel?'sel':g.mini.or[o]?'or':foes.includes(o)?'foe':'';m.append(c)});
+    g.mini.c.forEach((o,i)=>{const c=el('span');if(pl){const q=pl.rects[i],pc=(v,t)=>'calc((100% - 5px)*'+(v/t).toFixed(4);c.style.left=pc(q[0],pl.cote)+' + 4px)';c.style.top=pc(q[1],pl.rangs)+' + 4px)';c.style.width=pc(q[2],pl.cote)+' - 3px)';c.style.height=pc(q[3],pl.rangs)+' - 3px)'}c.className=o===g.ch?'me':o===g.sel?'sel':g.mini.or[o]?'or':foes.includes(o)?'foe':'';m.append(c)});
     const top=el('div',null,'rgtop');top.append(m);
     const h=el('h3',null);
     if(g.attente)h.textContent=g.pret?T('plateau.pret'):T('plateau.allume');
@@ -261,7 +261,7 @@ if(isArb){
     const s=$(sel),box=document.createElement('div');box.className='seg segw';box.setAttribute('role','group');
     s.classList.add('sr');s.closest('label').after(box);
     const build=()=>{box.setAttribute('aria-label',T(lab));box.textContent='';[...s.options].forEach(o=>{
-      const b=document.createElement('button');b.type='button';b.textContent=sel==='gsize'?gdimNom(o.value):o.textContent;b.disabled=o.disabled;if(GPLANS[o.value])b.className='forme';
+      const b=document.createElement('button');b.type='button';b.textContent=sel==='gsize'?gdimNom(o.value):o.textContent;b.disabled=o.disabled;if(GPLANS[o.value])b.className='forme';if(sel==='gsize')box.classList.add('tailles');
       b.setAttribute('aria-pressed',String(o.value===s.value));
       b.onclick=()=>{if(s.value===o.value)return;s.value=o.value;s.dispatchEvent(new Event('change'));build()};box.append(b)})};
     s.addEventListener('change',build);new MutationObserver(build).observe(s,{childList:true});build();

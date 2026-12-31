@@ -71,7 +71,7 @@ function animCtx(){
 const animTemps=()=>typeof GS!=='undefined'&&GS&&GS.temps&&(GS.phase==='play'||GS.phase==='over')?GS.temps:TEMPS;
 const ANIMST={k:'',n:0,vus:{},rendu:'',cache:false};
 try{ANIMST.cache=localStorage.getItem('slc-anim')==='0'}catch(e){}
-// Plateau à 5 joueurs (story 12.3) : la case d'or s'y gagne en deux duels, pas en trois.
+// Plateaux à 5 et 6 joueurs (stories 12.3 et 12.4) : la case d'or s'y gagne en deux duels, pas en trois.
 const animSerie=s=>typeof GS!=='undefined'&&GS&&GS.grid&&GS.grid.serie===2?s.replace(/trois (duels|victoires)/gi,(m,x)=>(m[0]==='T'?'Deux ':'deux ')+x).replace(/three (duels|wins|in a row)/gi,(m,x)=>(m[0]==='T'?'Two ':'two ')+x):s;
 const animFill=(m,v)=>{let ok=true;const s=m.replace(/\{(\w+)\}/g,(_,x)=>{if(v[x]==null||v[x]==='')ok=false;return v[x]==null?'':v[x]});return ok?animSerie(tempsTxt(s,animTemps())):null};
 // Ordre tiré au hasard une fois par soirée, liste par liste : tout passe avant de revenir, et la soirée suivante diffère (story 1.6).

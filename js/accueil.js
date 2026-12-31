@@ -225,7 +225,7 @@ if(!isArb){
   modeRender();
 }
 // État de la grille pour la régie : qui a la main, adversaires possibles, choix en cours, case d'or.
-// Dimensions du mini-plateau ; plan : forme particulière (moulinet, dessinée par .rmini.m5 dans style.css).
+// Dimensions du mini-plateau ; plan : plateau de 5 à 8 joueurs, dessiné par la régie d'après GPLANS.
 const gminiDim=()=>G.plan?{n:3,r:3,plan:G.plan.cle}:{n:G.size,r:G.rows};
 function gridState(){
   if(!G||$('grid').hidden&&G.lit!==false)return null;
