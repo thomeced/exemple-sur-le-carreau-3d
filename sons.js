@@ -11,7 +11,7 @@
  * Les fichiers sont téléchargés dès le chargement et décodés au premier geste ; tant qu'un fichier n'est pas prêt
  * (ou s'il manque), le son synthétisé d'origine joue à sa place.
  *
- * API : SLC_SND.play(nom, [n]), SLC_SND.ambiance(tantQue), SLC_SND.montee(tantQue), SLC_SND.enabled(), SLC_SND.toggle(), SLC_SND.unlocked(),
+ * API : SLC_SND.play(nom, [n]), SLC_SND.montee(tantQue), SLC_SND.enabled(), SLC_SND.toggle(), SLC_SND.unlocked(),
  *  SLC_SND.prets() (fichiers son décodés).
  *  - beep : compte à rebours (n = 3, 2, 1 ; le 1 est plus aigu) ; go : départ ; good : bonne réponse ; pass : « passé » ;
  *    coup : seconde qui tombe pendant un « passé » (n = 1, 2, 3, de plus en plus grave) ;
@@ -19,7 +19,8 @@
  *    trace : liseré de l'allumage ; rang : rang qui s'allume (n = 1 à 5) ; tirage : battement du tirage (n = 0, 1, 2…) ;
  *    tick / tock : battements de la finale et du sacre ; impact : coup final du tirage ; select : adversaire choisi ;
  *    capture : prise de territoire ; gold : case d'or gagnée ; bonus : case d'or utilisée (+5 s) ; win : partie gagnée.
- *  - ambiance(tantQue) : pulsation discrète pendant le duel, tant que la fonction tantQue() renvoie vrai (et que les sons sont actifs).
+ *    pulse : un battement de cœur discret, joué par le chrono du duel à chaque seconde qui tombe (correctif du 31/12 : avant,
+ *    une boucle libre, décalée du chrono).
  *  - montee(tantQue) : montée de 6 s sous le tirage, coupée en fondu dès que tantQue() est faux.
  * Toutes les voix passent par un gain général, un compresseur et une réverbération synthétique (créés au premier son).
  * Réglage retenu dans localStorage (clé « slc-sons », « 1 » ou « 0 »). Sans réglage : actif, sauf en mode sérieux.
@@ -93,6 +94,7 @@
     urgent:s=>{s=Math.max(1,Math.min(5,s||5));const k=5-s;wood(s%2?1600:1200,0,.25+k*.05);if(s<=3)kick(0,.25+k*.08,90);if(s===1)bell(n.G6,.12,.4,.15)},
     end:()=>{v({type:'square',f:98,dur:1.1,vol:.16,a:.01,filt:'lowpass',ff:1400});v({type:'square',f:103.8,dur:1.1,vol:.16,a:.01,filt:'lowpass',ff:1400});v({type:'sawtooth',f:49,dur:1.1,vol:.12,a:.01})},
     coup:()=>SOUNDS.tock(),
+    pulse:()=>{v({f:70,f1:55,dur:.3,vol:.1});v({f:62,f1:50,at:.32,dur:.25,vol:.06})},
     trace:()=>SOUNDS.select(),
     rang:i=>SOUNDS[i%2?'tick':'tock'](),
     tirage:i=>SOUNDS[i%2?'tock':'tick'](),
@@ -135,9 +137,10 @@
     for(const k in RAW)RAW[k].then(b=>b&&ctx.decodeAudioData(b)).then(d=>{if(d)BUF[k]=d})
       .catch(e=>console.warn('Son « '+FICHIERS[k][0]+' » illisible, son synthétisé à la place :',e&&e.message));
   }
+  const DEBUT={pulse:.035}; // silence en tête du fichier, sauté pour que le coup tombe pile sur la seconde
   function joue(k){
     const c=ctx,b=BUF[k];if(!b)return false;
-    const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=FICHIERS[k][1];s.connect(g);g.connect(M);s.start();
+    const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=FICHIERS[k][1];s.connect(g);g.connect(M);s.start(0,DEBUT[k]||0);
     return true;
   }
   function play(name,arg){
@@ -147,36 +150,6 @@
       const k=cle(name,arg);
       if(!(FICHIERS[k]&&joue(k)))SOUNDS[name](arg);
     }catch(e){console.error('Son « '+name+' » :',e)} // signalé (les tests échouent dessus), sans casser le jeu
-  }
-  /* Pulsation pendant le duel (piste « Plateau », 100 battements par minute) : tambour sourd à chaque temps, charleston à
-     contretemps, basse tenue sur deux temps. Volume bas (Ced : « pour qu'on s'entende »). Démarre 0,6 s après l'appel (après
-     le « go ») et s'arrête dès que tantQue() est faux ou que les sons sont coupés. */
-  const AMB=.4; // niveau de la pulsation synthétisée par rapport au banc d'écoute
-  let ambH=null,ambS=null;
-  function ambStop(){if(ambH){clearInterval(ambH);ambH=null}if(ambS){try{ambS.stop()}catch(e){}ambS=null}}
-  function ambiance(tantQue){
-    ambStop();
-    if(!enabled()||typeof tantQue!=='function')return;
-    const c=ac();if(!c)return;decoder();
-    /* Story 6.2 : battement de cœur en boucle (pulsation.wav), volume FICHIERS.pulse, même départ (0,6 s) et même arrêt. */
-    if(BUF.pulse){
-      try{
-        const s=c.createBufferSource(),g=c.createGain();s.buffer=BUF.pulse;s.loop=true;g.gain.value=FICHIERS.pulse[1];
-        s.connect(g);g.connect(M);s.start(c.currentTime+.6);ambS=s;
-        ambH=setInterval(()=>{let ok=false;try{ok=enabled()&&tantQue()}catch(e){}if(!ok)ambStop()},100);
-        return;
-      }catch(e){ambStop();console.error('Pulsation :',e);return}
-    }
-    const beat=60/100;let next=c.currentTime+.6,i=0;
-    ambH=setInterval(()=>{
-      let ok=false;try{ok=enabled()&&tantQue()}catch(e){}
-      if(!ok){clearInterval(ambH);ambH=null;return}
-      try{while(next<c.currentTime+.15){const o=Math.max(0,next-c.currentTime);
-        v({f:70,f1:55,at:o,dur:.3,vol:.25*AMB});
-        v({noise:1,at:o+beat/2,dur:.05,vol:.03*AMB,filt:'highpass',ff:8000});
-        if(i%2===0)v({type:'sawtooth',f:n.C2,at:o,dur:beat*1.8,vol:.07*AMB,filt:'lowpass',ff:300});
-        next+=beat;i++}}catch(e){clearInterval(ambH);ambH=null;console.error('Pulsation :',e)}
-    },25);
   }
   /* Montée de 6 s sous le tirage (story 17.11), seulement en fichier : coupée en 0,1 s si le tirage s'arrête (tantQue() faux). */
   function montee(tantQue){
@@ -219,5 +192,5 @@
   document.addEventListener('slc:mode',show);
   if(document.body)mount();else document.addEventListener('DOMContentLoaded',mount,{once:true});
   // prets() : clés des fichiers son décodés (story 6.2, pour les tests)
-  window.SLC_SND={play,ambiance,montee,enabled,toggle,unlocked,prets:()=>Object.keys(BUF)};
+  window.SLC_SND={play,montee,enabled,toggle,unlocked,prets:()=>Object.keys(BUF)};
 })();

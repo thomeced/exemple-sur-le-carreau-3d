@@ -134,8 +134,6 @@ function push(){
   S.link.send('st',d);
 }
 const snd=(n,a)=>{try{window.SLC_SND&&SLC_SND.play(n,a)}catch(e){}};
-// Pulsation discrète pendant le duel (sons.js) : elle s'arrête d'elle-même dès que le duel n'est plus en cours.
-const ambDuel=()=>{try{window.SLC_SND&&SLC_SND.ambiance&&SLC_SND.ambiance(()=>!!(S&&S.started&&!S.over&&!$('game').hidden))}catch(e){}};
 const RETOUR_MS=4000; // vainqueur affiché avant le retour automatique au plateau (story 7.2)
 function finish(){
   snd('end');S.over=true;clearInterval(S.h);clearInterval(S.cd);
@@ -160,6 +158,12 @@ function finish(){
     S.retourT=setTimeout(()=>{if(S===s0&&!S.retourFait&&!$('end').hidden)gridAfterDuel()},RETOUR_MS);
   }
 }
+/* Battement de cœur et chiffre du chrono ensemble (correctif du 31/12) : tick() passe toutes les 0,1 s ; quand une seconde
+   tombe avant le passage suivant, un passage de plus est prévu pile à ce moment. */
+function tickPile(){
+  const s0=S,r=S.t[S.turn]%1000;clearTimeout(S.hp);
+  if(r>0&&r<100)S.hp=setTimeout(()=>{if(S===s0&&S.started&&!S.over&&!S.fige&&!$('game').hidden)tick()},Math.ceil(r)+1);
+}
 function tick(){
   const n=performance.now(),V=S.lock?S.verdict:null,s0=Math.ceil(S.t[S.turn]/1000);
   // Bonne réponse : chronos figés, puis la main passe (story 17.10).
@@ -169,9 +173,9 @@ function tick(){
   if(S.t[S.turn]<=0){S.t[S.turn]=0;verdictFin();render();return finish()}
   // Tic-tac des 5 dernières secondes : un son à chaque seconde franchie (5, 4, 3, 2, 1) du joueur qui a la main.
   // Pendant un « Passé », chaque seconde qui tombe s'entend et fait battre les lumières.
-  const s1=Math.ceil(S.t[S.turn]/1000);if(s1<s0){if(s1<=5)snd('urgent',s1);else if(V)snd('coup',++V.nb);if(V)V.bat=n}
+  const s1=Math.ceil(S.t[S.turn]/1000);if(s1<s0){if(!$('game').hidden)snd('pulse');if(s1<=5)snd('urgent',s1);else if(V)snd('coup',++V.nb);if(V)V.bat=n}
   if(passe)return suivant();
-  render();if(++S.n%10===0)push();
+  render();tickPile();if(++S.n%10===0)push();
 }
 function launch(){
   if(!S||S.started||S.counting||S.over)return;
@@ -185,7 +189,7 @@ function launch(){
   step();
   S.cd=setInterval(()=>{S.count--;if(S.count>0)return step();clearInterval(S.cd);S.counting=false;S.count=0;begin()},1000);
 }
-function begin(){snd('go');S.started=true;ambDuel();dphase();showCard();S.last=performance.now();S.h=setInterval(tick,100);$('wait').hidden=true;push();$('ans').focus()}
+function begin(){snd('go');S.started=true;dphase();showCard();S.last=performance.now();S.h=setInterval(tick,100);$('wait').hidden=true;push();$('ans').focus()}
 /* Verdicts (story 17.10, d'après l'émission ; maquette validée par Ced le 29/12) :
    - bonne réponse : l'élément et la réponse restent 1 s, chronos figés (S.fige), puis la main passe ;
    - « Passé » : réponse révélée, et le chrono défile de 3 s au lieu de les perdre d'un coup ; s'il tombe à 0, c'est perdu.
