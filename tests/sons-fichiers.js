@@ -9,7 +9,8 @@
      quand ils sont numérotés ; les autres sons (capture, adversaire choisi, battements de la finale…) restent synthétisés ;
    - la montée du tirage s'arrête avec lui ;
    - en jeu : « Passé » joue ses trois secondes, l'allumage un son par rang, le tirage ses battements et sa montée ;
-   - la pulsation du duel joue le battement de cœur en boucle et s'arrête quand le duel s'arrête ;
+   - le battement de cœur tombe avec le chiffre du chrono, une fois par seconde, y compris après une bonne réponse (chrono
+     figé : pas de battement), et s'arrête avec le duel ;
    - fichiers illisibles (ou absents) : les sons synthétisés d'origine jouent à leur place, sans erreur ;
    - la régie (#arbitre) ne télécharge aucun son.
    On n'écoute rien : on observe les nœuds Web Audio démarrés. L'écoute se fait sur la TV (docs/test-reel.md, A1.10).
@@ -47,7 +48,7 @@ lancer('sons-fichiers',async env=>{
   await pause(600); // carillon du déblocage
 
   etape('sons en fichiers');
-  for(const [nom,arg] of [['beep',3],['beep',2],['beep',1],['go'],['good'],['impact'],['gold'],['bonus'],['pass'],['end'],['trace'],
+  for(const [nom,arg] of [['beep',3],['beep',2],['beep',1],['go'],['good'],['impact'],['gold'],['bonus'],['pass'],['end'],['trace'],['pulse'],
     ...[1,2,3].map(n=>['coup',n]),...[5,4,3,2,1].map(n=>['urgent',n]),...[1,2,3,4,5,6].map(n=>['rang',n]),...[0,1,2,3,4].map(n=>['tirage',n])]){
     await zero(jeu);
     await jeu.evaluate(([n,a])=>SLC_SND.play(n,a),[nom,arg]);
@@ -63,20 +64,6 @@ lancer('sons-fichiers',async env=>{
     attendu(r.fic===0&&r.osc>0,`« ${nom} » : ${r.fic} fichier(s), ${r.osc} oscillateur(s) (attendu : synthétisé)`);
   }
 
-  etape('pulsation du duel');
-  await zero(jeu);
-  await jeu.evaluate(()=>{window.__duel=true;SLC_SND.ambiance(()=>window.__duel)});
-  await pause(300);
-  let r=await nd(jeu);
-  attendu(r.boucle===1&&r.osc===0,'Pulsation : '+r.boucle+' boucle(s), '+r.osc+' oscillateur(s)');
-  await jeu.evaluate(()=>{window.__duel=false});await pause(300);
-  attendu((await nd(jeu)).stop===1,'La pulsation ne s’arrête pas avec le duel');
-  await zero(jeu);
-  await jeu.evaluate(()=>{window.__duel=true;SLC_SND.ambiance(()=>window.__duel)});await pause(200);
-  await jeu.evaluate(()=>SLC_SND.toggle());await pause(300); // sons coupés
-  attendu((await nd(jeu)).stop===1,'La pulsation continue après avoir coupé les sons');
-  await jeu.evaluate(()=>{window.__duel=false});
-
   etape('montée du tirage');
   await jeu.evaluate(()=>{if(!SLC_SND.enabled())SLC_SND.toggle()});await pause(100);await zero(jeu);
   await jeu.evaluate(()=>{window.__tir=true;SLC_SND.montee(()=>window.__tir)});await pause(250);
@@ -87,7 +74,7 @@ lancer('sons-fichiers',async env=>{
   etape('en jeu : allumage, tirage, « Passé »');
   await jeu.evaluate(()=>{window.__s=[];const p=SLC_SND.play,m=SLC_SND.montee;
     SLC_SND.play=(n,a)=>{window.__s.push(n+(a==null?'':a));return p(n,a)};SLC_SND.montee=f=>{window.__s.push('montee');return m(f)}});
-  const sons=()=>jeu.evaluate(()=>window.__s.splice(0));
+  const sons=()=>jeu.evaluate(()=>window.__s.splice(0).filter(x=>x!=='pulse')); // battements vérifiés plus bas
   await jeu.evaluate(()=>{window.SLC_INTRO_DONE=true}); // pas d'intro avant la partie
   attendu(!await jeu.evaluate(()=>applyCfg({mode:'grid',size:'3',names:[],keys:catalogue().slice(0,9),pack:PACK})),'Partie refusée');
   await jeu.waitForFunction(()=>G&&G.lit==='attente',null,{timeout:15000});
@@ -102,6 +89,28 @@ lancer('sons-fichiers',async env=>{
   await jeu.evaluate(()=>{S.t[S.turn]=1300;skip()});await jeu.waitForFunction(()=>S.over,null,{timeout:8000});
   l=await sons();attendu(l.join()==='pass,urgent1,end','Sons d’un « Passé » qui fait perdre : '+l);
 
+  etape('battement de cœur calé sur le chrono');
+  await jeu.evaluate(()=>{clearTimeout(S.retourT);S.retourFait=true;clearInterval(S.h)});
+  const m=await jeu.evaluate(async()=>{
+    const B=[],p=SLC_SND.play,dort=t=>new Promise(r=>setTimeout(r,t));
+    SLC_SND.play=(n,a)=>{if(n==='pulse')B.push(performance.now());return p(n,a)};
+    S.over=false;S.t=[30000,30370];S.turn=0;S.lock=S.fige=false;S.verdict=null;render();
+    let der=['30','31'];const lus=[];
+    const R=render;render=()=>{R();const v=[0,1].map(i=>document.getElementById('tm'+i).textContent);if(v.join()!==der.join()){lus.push({t:performance.now(),s:[...S.t]});der=v}};
+    S.last=performance.now();S.h=setInterval(tick,100);
+    await dort(3450);const g0=performance.now();good();await dort(950);const g1=performance.now();await dort(3300);
+    S.over=true;clearInterval(S.h);const n=B.length;await dort(1300);
+    render=R;SLC_SND.play=p;
+    return {B,lus,g0,g1,apres:B.length-n};
+  });
+  attendu(m.B.length>=6,'Battements : '+m.B.length);
+  attendu(m.B.length===m.lus.length,`${m.B.length} battements pour ${m.lus.length} changements de chiffre`);
+  m.B.forEach((b,i)=>attendu(Math.abs(m.lus[i].t-b)<40,`Battement ${i+1} décalé du chiffre de ${Math.round(m.lus[i].t-b)} ms`));
+  // Le chiffre change pile à la seconde (à 40 ms près), pas au passage suivant de tick().
+  m.lus.forEach((x,i)=>{const r=Math.min(...x.s.map(v=>(1000-v%1000)%1000));attendu(r<40,`Chiffre ${i+1} en retard de ${Math.round(r)} ms sur la seconde`)});
+  attendu(!m.B.some(b=>b>m.g0&&b<m.g1),'Battement pendant que les chronos sont figés');
+  attendu(m.apres===0,'Le battement continue après le duel');
+
   etape('fichiers illisibles : sons synthétisés');
   const j2=await env.page('jeu sans fichiers');
   await j2.addInitScript(espion);
@@ -111,16 +120,12 @@ lancer('sons-fichiers',async env=>{
   await j2.waitForSelector('#hncode:text-matches("^[A-Z0-9]{4}$")');
   await j2.mouse.click(5,5);await pause(800);
   attendu((await j2.evaluate(()=>SLC_SND.prets().length))===0,'Des fichiers illisibles sont annoncés prêts');
-  for(const [nom,arg] of [['beep',1],['go'],['good'],['impact'],['gold'],['bonus'],['pass'],['coup',2],['urgent',3],['end'],['trace'],['rang',2],['tirage',1]]){
+  for(const [nom,arg] of [['beep',1],['go'],['good'],['impact'],['gold'],['bonus'],['pass'],['coup',2],['urgent',3],['end'],['trace'],['pulse'],['rang',2],['tirage',1]]){
     await zero(j2);
     await j2.evaluate(([n,a])=>SLC_SND.play(n,a),[nom,arg]);
     const q=await nd(j2);
     attendu(q.fic===0&&q.osc>0,`Sans fichier, « ${nom} » ne joue pas le son synthétisé`);
   }
-  await zero(j2);
-  await j2.evaluate(()=>{window.__duel=true;SLC_SND.ambiance(()=>window.__duel)});await pause(900);
-  attendu((await nd(j2)).osc>0,'Sans fichier, pas de pulsation synthétisée');
-  await j2.evaluate(()=>{window.__duel=false});await pause(200);
 
   etape('la régie ne télécharge pas les sons');
   const regie=await env.page('régie');

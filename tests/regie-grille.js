@@ -51,7 +51,7 @@ lancer('regie-grille',async env=>{
   attendu(await jeu.getAttribute('#home [data-lm="serieux"]','aria-pressed')==='true','La bascule de l’accueil ne suit pas le choix de la régie');
   // Sons remis en marche (le mode sérieux les coupe) et notés, pour vérifier où le jeu les appelle (sons.js).
   await jeu.evaluate(()=>{localStorage.setItem('slc-sons','1');window.SNDLOG=[];
-    const p=SLC_SND.play,a=SLC_SND.ambiance;SLC_SND.play=(n,x)=>{SNDLOG.push(x==null?n:n+x);return p(n,x)};SLC_SND.ambiance=f=>{SNDLOG.push('ambiance');return a(f)}});
+    const p=SLC_SND.play;SLC_SND.play=(n,x)=>{SNDLOG.push(x==null?n:n+x);return p(n,x)}});
   await allumerEtTirer(jeu,regie); // story 7.1 : « Lancer le tirage » sur la régie
 
   let duels=0,solFait=false,changeFait=false;
@@ -122,7 +122,7 @@ lancer('regie-grille',async env=>{
   await jeu.clock.runFor(3000);
   const L=await jeu.evaluate(()=>SNDLOG),nb=k=>L.filter(x=>x===k).length;
   for(const k of ['beep3','beep2','beep1','go','good','end','capture','select','tick','impact','win'])attendu(nb(k)>0,'Son « '+k+' » jamais joué : '+L.join(' '));
-  attendu(nb('ambiance')===3,'Pulsation pas lancée à chacun des 3 duels : '+nb('ambiance'));
+  attendu(nb('pulse')>=1,'Aucun battement de cœur pendant les duels');
   attendu(nb('capture')===3,'Une vague par duel attendue (jamais deux retours) : '+nb('capture'));
   attendu(nb('win')===1,'« Partie gagnée » joué '+nb('win')+' fois');
   attendu(nb('select')>=4,'« Adversaire choisi » attendu à chaque choix (3 duels + 1 changement) : '+nb('select'));
