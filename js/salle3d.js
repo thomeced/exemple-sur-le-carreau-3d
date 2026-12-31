@@ -257,7 +257,7 @@ export function monter(S3){
   function recopier(){
     if(typeof GV==='undefined'||!GV||typeof G==='undefined'||!G)return;
     const nx=G.size,ny=G.rows||G.size;
-    if(!P||P.nx!==nx||P.ny!==ny)disposer(nx,ny,G.plan||null);
+    if(!P||P.nx!==nx||P.ny!==ny||P.plan!==(G.plan||null))disposer(nx,ny,G.plan||null);
     const now=performance.now();
     const sombre=(GC.dark||'#0B1548').toLowerCase(),V=G.vague||G.anim,retenue=gainRetenu(V);
     GV.zones.forEach((z,i)=>{const d=P.dalles[i];if(!d)return;d.userData.pk=z.classList.contains('pick')?1:0;
@@ -335,16 +335,25 @@ export function monter(S3){
     const cle=P.plan.cle+':'+cs.join(',');let p=CENTRES.get(cle);if(p)return p;
     const N=40,pas=P.nx/N,dans=(x,y)=>cs.some(i=>{const[a,b,l,h]=P.rects[i];return x>=a&&x<=a+l&&y>=b&&y<=b+h}),ins=[],hors=[];
     for(let i=-1;i<=N;i++)for(let j=-1;j<=N;j++){const q=[(i+.5)*pas,(j+.5)*pas];(dans(...q)?ins:hors).push(q)}
-    const gx=ins.reduce((s,q)=>s+q[0],0)/ins.length,gy=ins.reduce((s,q)=>s+q[1],0)/ins.length;let b=ins[0],sc=-1e9;
+    const gx=ins.reduce((s,q)=>s+q[0],0)/ins.length,gy=ins.reduce((s,q)=>s+q[1],0)/ins.length;let b=ins[0],sc=-1e9,db=0;
     for(const q of ins){let d=1e9;for(const h of hors)d=Math.min(d,Math.max(Math.abs(q[0]-h[0])/2,Math.abs(q[1]-h[1])));
-      const v=d+(cs.length>1?.05*q[1]:0)-.02*Math.hypot(q[0]-gx,q[1]-gy);if(v>sc){sc=v;b=q}}
+      const v=d+(cs.length>1?.05*q[1]:0)-.02*Math.hypot(q[0]-gx,q[1]-gy);if(v>sc){sc=v;b=q;db=d}}
     let[x0,y0]=b,[x1,y1]=b;const e=.01;while(dans(x0-e,b[1]))x0-=e;while(dans(x1+e,b[1]))x1+=e;while(dans(b[0],y0-e))y0-=e;while(dans(b[0],y1+e))y1+=e;
-    CENTRES.set(cle,p=[(x0+x1)/2,(y0+y1)/2,x1-x0,y1-y0]);return p;
+    p=[(x0+x1)/2,(y0+y1)/2,x1-x0,y1-y0];
+    // Angle rentrant (story 12.4) : si recentrer fait sortir le cadre trouvé (2d × d de part et d'autre), on reste au point trouvé.
+    if(!tientPlan(cs,p[0],p[1],db*1.8,db*.9))p=[b[0],b[1],2*Math.min(b[0]-x0,x1-b[0]),2*Math.min(b[1]-y0,y1-b[1])];
+    p.cs=cs;CENTRES.set(cle,p);return p;
+  }
+  // Le rectangle centré en (x, y), de demi-côtés w et h, est-il tout entier dans les cases cs ?
+  function tientPlan(cs,x,y,w,h){
+    for(let i=-4;i<=4;i++)for(let j=-2;j<=2;j++){const u=x+w*i/4,v=y+h*j/2;if(!cs.some(k=>{const[a,b,l,p]=P.rects[k];return u>=a-.005&&u<=a+l+.005&&v>=b-.005&&v<=b+p+.005}))return false}
+    return true;
   }
   // Taille du nom sur un plan : le texte (lt : part de l'étiquette qu'il occupe) tient dans la place libre.
   function taillePlan(o,m){
     if(m.userData.fx&&!gfinRouge())return; // en plein fondu : la taille change avec la place
-    const p=placePlan(o),f=gfinRouge(),lt=m.material.userData.lt||.92,v=f?1.45:1,e=Math.min(p[2]*.9/(.98*lt),p[3]*.88/(.42*v),f?1.9:1.15);
+    const p=placePlan(o),f=gfinRouge(),lt=m.material.userData.lt||.92,v=f?1.45:1;let e=Math.min(p[2]*.9/(.98*lt),p[3]*.88/(.42*v),f?1.9:1.15);
+    while(e>.3&&!tientPlan(p.cs,p[0],p[1],.49*lt*e,.21*e*v))e*=.96;
     m.scale.set(e,e*v,1);
   }
   // Finale : noms agrandis à la mesure du territoire, et étirés vers le fond (la caméra est basse).

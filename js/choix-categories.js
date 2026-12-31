@@ -188,16 +188,16 @@ function langueMet(l){
   document.dispatchEvent(new CustomEvent('slc:langue',{detail:l}));
   return true;
 }
-// o = {size, names, keys, spec, place} (size : valeur de #gsize, '2', 'm5', '3', '4x3', '4' ou '5x4', voir GTAILLES) : depuis l'écran de départ (gridFromForm) ou depuis la régie (cfg).
+// o = {size, names, keys, spec, place} (size : valeur de #gsize, '2', 'm5' à 'm8', '3', '4x3', '4' ou '5x4', voir GTAILLES) : depuis l'écran de départ (gridFromForm) ou depuis la régie (cfg).
 function startGrid(o){
   if(S){clearInterval(S.h);clearInterval(S.cd)}
   repliquesStop();
-  const d=gdim(o.size)||[2,2],n=d[0]*d[1],plan=GPLANS[o.size]||null,size=plan?plan.cote:d[0],rows=plan?plan.cote:d[1];let names=o.names;
+  const d=gdim(o.size)||[2,2],n=d[0]*d[1],plan=GPLANS[o.size]||null,size=plan?plan.cote:d[0],rows=plan?plan.rangs:d[1];let names=o.names;
   // Spécialistes (story 9.1) : chacun reçoit sa catégorie sur sa case ; les autres catégories sont mélangées sur les autres.
   // Places (correctif du 18/12) : la catégorie tirée de chaque place arrive aussi sur sa case (o.place, vérifié par applyCfg).
   let spec=Array.isArray(o.spec)?o.spec:[];const keys=shuffle(o.keys.filter(k=>!spec.includes(k)));
   let cat=Array.isArray(o.place)&&o.place.length===n?o.place.slice():names.map((_,i)=>spec[i]||keys.shift());
-  // Moulinet (story 12.3) : places tirées au sort, le centre a quatre voisins ; chacun garde sa catégorie.
+  // Plateaux de 5 à 8 joueurs (story 12.3) : places tirées au sort, le centre a plus de voisins ; chacun garde sa catégorie.
   if(plan){const o5=shuffle(names.map((_,i)=>i)),m=a=>o5.map(i=>a[i]);names=m(names);cat=m(cat);spec=m(spec)}
   G={size,rows,n,plan,players:names.map((name,i)=>({name,alive:true,streak:0,gold:false,spec:!!spec[i]})),cells:names.map((_,i)=>({cat:cat[i],owner:i})),
      ch:0,sel:null,anim:null,draw:false,drawOpen:false,drawT:null,played:new Set(),jouees:new Set(),fin:null,use:new Set(),note:'',seed:Math.floor(Math.random()*4294967296),shape:null,over:false,T:TEMPS*1000,oral:true,lit:false,litRows:0,litT:null};

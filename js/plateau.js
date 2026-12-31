@@ -152,6 +152,8 @@ function gpaint(own){
     const full=G.players[o].name;while(np>11&&gmeasure(full,np,700)>max)np-=.5;const nm=gfit(full,np,700,max);
     if(FN)cp=Math.min(np*.8,C.h*.34);// Moulinet : catégorie jamais coupée dans une case étroite, on la rapetisse plutôt.
     while(G.plan&&!FN&&cp>11&&cat.join(' ')!==DATA[c.cat].label){cp-=.5;cat=gwrap(DATA[c.cat].label,cp,500,max,2)}
+    // Cases peu profondes du fond (story 12.4) : nom et catégorie réduits ensemble pour tenir en hauteur.
+    if(G.plan&&!FN){const h=(C.h*.92-4)/(np*1.15+cat.length*cp*1.2);if(h<1){np*=h;cp*=h}}
     const tot=np*1.15+4+cat.length*cp*1.2;let y=C.cy-tot/2;
     const cle=full+'|'+cat.join('/'),t0=prev&&prev.cle.has(i)?(prev.cle.get(i)!==cle&&G.lit===true?now:prev.t.get(i)):0;suiv.cle.set(i,cle);suiv.t.set(i,t0);
     const t=sv('text',{class:'gl','stroke-width':4,'data-i':i},V0.gl);if(gdark(i))t.style.opacity='0';
