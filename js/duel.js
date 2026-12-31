@@ -134,6 +134,14 @@ function push(){
   S.link.send('st',d);
 }
 const snd=(n,a)=>{try{window.SLC_SND&&SLC_SND.play(n,a)}catch(e){}};
+/* Musique du duel (story 17.13, Ced, 31/12) : du départ à la fin du duel. Chronos figés : elle continue plus bas, sans battement
+   de cœur ; dans les 5 dernières secondes, elle s'efface aussi un peu pour laisser la note de basse qui monte. */
+const MUSIQUE={fige:.35,urgent:.5};
+function musiqueDuel(){
+  const s0=S;if(!window.SLC_SND||!SLC_SND.musique)return;
+  SLC_SND.musique(()=>S!==s0||!S.started||S.over||$('game').hidden?null:S.fige?{v:MUSIQUE.fige,reste:null}
+    :(r=>({v:r<=5000?MUSIQUE.urgent:1,reste:r}))(Math.max(0,S.t[S.turn]-(performance.now()-S.last))));
+}
 const RETOUR_MS=4000; // vainqueur affiché avant le retour automatique au plateau (story 7.2)
 function finish(){
   snd('end');S.over=true;clearInterval(S.h);clearInterval(S.cd);
@@ -189,7 +197,7 @@ function launch(){
   step();
   S.cd=setInterval(()=>{S.count--;if(S.count>0)return step();clearInterval(S.cd);S.counting=false;S.count=0;begin()},1000);
 }
-function begin(){snd('go');S.started=true;dphase();showCard();S.last=performance.now();S.h=setInterval(tick,100);$('wait').hidden=true;push();$('ans').focus()}
+function begin(){snd('go');S.started=true;dphase();showCard();S.last=performance.now();S.h=setInterval(tick,100);musiqueDuel();$('wait').hidden=true;push();$('ans').focus()}
 /* Verdicts (story 17.10, d'après l'émission ; maquette validée par Ced le 29/12) :
    - bonne réponse : l'élément et la réponse restent 1 s, chronos figés (S.fige), puis la main passe ;
    - « Passé » : réponse révélée, et le chrono défile de 3 s au lieu de les perdre d'un coup ; s'il tombe à 0, c'est perdu.
