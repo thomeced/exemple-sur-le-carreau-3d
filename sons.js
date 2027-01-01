@@ -8,10 +8,12 @@
  * Story 17.11 (29/12/2026, banc d'écoute https://claude.ai/artifact/8YbTTZYyAhuGDcRYmw4Wz2) : bonne réponse, « Passé »,
  * 5 dernières secondes, temps écoulé, allumage du plateau et tirage en fichiers aussi, de synthèse originale
  * (tools/sons/duel_plateau.py).
+ * Story 17.13 (31/12/2026) : musique du duel, d'après une mélodie chantée par Ced, et nouveau battement de cœur, plus audible
+ * sur de petites enceintes (tools/sons/musique_duel.py).
  * Les fichiers sont téléchargés dès le chargement et décodés au premier geste ; tant qu'un fichier n'est pas prêt
  * (ou s'il manque), le son synthétisé d'origine joue à sa place.
  *
- * API : SLC_SND.play(nom, [n]), SLC_SND.montee(tantQue), SLC_SND.enabled(), SLC_SND.toggle(), SLC_SND.unlocked(),
+ * API : SLC_SND.play(nom, [n]), SLC_SND.montee(tantQue), SLC_SND.musique(etat), SLC_SND.enabled(), SLC_SND.toggle(), SLC_SND.unlocked(),
  *  SLC_SND.prets() (fichiers son décodés).
  *  - beep : compte à rebours (n = 3, 2, 1 ; le 1 est plus aigu) ; go : départ ; good : bonne réponse ; pass : « passé » ;
  *    coup : seconde qui tombe pendant un « passé » (n = 1, 2, 3, de plus en plus grave) ;
@@ -21,6 +23,7 @@
  *    capture : prise de territoire ; gold : case d'or gagnée ; bonus : case d'or utilisée (+5 s) ; win : partie gagnée.
  *    pulse : un battement de cœur discret, joué par le chrono du duel à chaque seconde qui tombe (correctif du 31/12 : avant,
  *    une boucle libre, décalée du chrono).
+ *  - musique(etat) : musique du duel, en boucle, calée sur le chrono (voir plus bas).
  *  - montee(tantQue) : montée de 6 s sous le tirage, coupée en fondu dès que tantQue() est faux.
  * Toutes les voix passent par un gain général, un compresseur et une réverbération synthétique (créés au premier son).
  * Réglage retenu dans localStorage (clé « slc-sons », « 1 » ou « 0 »). Sans réglage : actif, sauf en mode sérieux.
@@ -115,7 +118,7 @@
      et pulsation plus bas (« pour qu'on s'entende »). Sons numérotés (coup, urgent, rang, tirage) : un fichier par numéro. */
   const VOL=1; // sons de la story 17.11 : même niveau mesuré que sur leur banc d'écoute
   const FICHIERS={beep3:['compte.mp3',.5],beep1:['compte-1.mp3',.5],go:['depart.mp3',.8],good:['bonne-reponse.mp3',VOL],
-    impact:['tirage-fin.mp3',.8],gold:['case-or.mp3',.8],bonus:['case-or-bonus.mp3',.8],pulse:['pulsation.wav',.3],
+    impact:['tirage-fin.mp3',.8],gold:['case-or.mp3',.8],bonus:['case-or-bonus.mp3',.8],pulse:['coeur.wav',.24],musique:['musique-duel.mp3',.21],
     pass:['passe.mp3',.85],end:['temps-ecoule.mp3',VOL],trace:['allumage.mp3',.75],montee:['tirage-montee.mp3',.75]};
   [['coup','passe-',3],['urgent','fin-',5],['rang','allumage-',5],['tirage','tirage-',4]].forEach(([k,f,n])=>{for(let i=1;i<=n;i++)FICHIERS[k+i]=[f+i+'.mp3',VOL]});
   // Clé du fichier d'un son : le numéro reste dans les bornes ; les battements du tirage tournent sur leurs 4 toms.
@@ -137,10 +140,9 @@
     for(const k in RAW)RAW[k].then(b=>b&&ctx.decodeAudioData(b)).then(d=>{if(d)BUF[k]=d})
       .catch(e=>console.warn('Son « '+FICHIERS[k][0]+' » illisible, son synthétisé à la place :',e&&e.message));
   }
-  const DEBUT={pulse:.035}; // silence en tête du fichier, sauté pour que le coup tombe pile sur la seconde
   function joue(k){
     const c=ctx,b=BUF[k];if(!b)return false;
-    const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=FICHIERS[k][1];s.connect(g);g.connect(M);s.start(0,DEBUT[k]||0);
+    const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=FICHIERS[k][1];s.connect(g);g.connect(M);s.start();
     return true;
   }
   function play(name,arg){
@@ -160,6 +162,45 @@
         clearInterval(h);g.gain.setTargetAtTime(0,c.currentTime,.03);try{s.stop(c.currentTime+.15)}catch(e){}},100);
       s.onended=()=>clearInterval(h);
     }catch(e){console.error('Montée du tirage :',e)}
+  }
+  /* Musique du duel (story 17.13), seulement en fichier : boucle de 32 s dont chaque seconde commence sur un temps fort.
+     etat() est relu toutes les 40 ms : null arrête la musique en fondu ; sinon {v, reste}, v : volume de 0 à 1 (plus bas chronos
+     figés), reste : millisecondes du chrono qui tourne (null s'il est figé). Le chrono de l'autre joueur ne tombe pas sur la même
+     fraction de seconde : quand un chrono repart, un fondu enchaîné amène la musique au plus proche endroit où son temps fort
+     tombe avec la seconde, donc avec le battement de cœur. Sons coupés en plein duel : silence, puis reprise. */
+  const MUS={debut:1,duree:32}; // le fichier déborde de 1 s de chaque côté de la boucle
+  let musArret=null;
+  function musique(etat){
+    if(musArret)musArret();
+    let s=null,g=null,t0=0,p0=0,fige=true,vol=-1,h=0;
+    const doux=(gain,v,k)=>{const t=ctx.currentTime;gain.cancelScheduledValues(t);gain.setTargetAtTime(v,t,k)};
+    const couper=k=>{if(!s)return;doux(g.gain,0,k);try{s.stop(ctx.currentTime+k*6)}catch(e){}s=null};
+    const pos=()=>((p0+ctx.currentTime-t0)%MUS.duree+MUS.duree)%MUS.duree;
+    const jouer=p=>{
+      p=(p%MUS.duree+MUS.duree)%MUS.duree;couper(.05);
+      s=ctx.createBufferSource();g=ctx.createGain();s.buffer=BUF.musique;s.loop=true;s.loopStart=MUS.debut;s.loopEnd=MUS.debut+MUS.duree;
+      g.gain.value=0;s.connect(g);g.connect(M);s.start(0,MUS.debut+p);t0=ctx.currentTime;p0=p;vol=-1;
+    };
+    const fin=k=>{clearInterval(h);if(musArret===arret)musArret=null;couper(k)},arret=()=>fin(.05);
+    const pas=()=>{
+      let e=null;try{e=etat()}catch(x){}
+      if(!e)return fin(.12);
+      if(!enabled()){couper(.03);fige=true;return}
+      if(!ac())return;decoder();if(!BUF.musique)return;
+      try{
+        const f=e.reste==null;
+        if(!s&&f)return; // rien à caler tant qu'aucun chrono ne tourne
+        if(fige&&!f){ // un chrono (re)part
+          const ph=((1000-e.reste%1000)%1000)/1000,p=s?pos():0,ec=((ph-p)%1+1.5)%1-.5; // écart le plus court, de -0,5 à 0,5 s
+          if(!s||Math.abs(ec)>.015)jouer(p+ec);
+        }
+        fige=f;
+        if(e.v!==vol){vol=e.v;doux(g.gain,FICHIERS.musique[1]*vol,vol<1?.06:.12)}
+      }catch(x){clearInterval(h);console.error('Musique du duel :',x)}
+    };
+    musArret=arret;h=setInterval(pas,40);pas();
+    // pour les tests : position dans la boucle (s), null si rien ne joue
+    musique.pos=()=>s?pos():null;
   }
   // Bandeau « son bloqué » : seulement sur l'écran du jeu, sons actifs, son pas encore permis (masqué pendant l'intro, qui a son bouton).
   function lockShow(){if(!lock)return;const u=unlocked();lock.hidden=!enabled()||u;root.dataset.son=u?'ok':'bloque'}
@@ -192,5 +233,5 @@
   document.addEventListener('slc:mode',show);
   if(document.body)mount();else document.addEventListener('DOMContentLoaded',mount,{once:true});
   // prets() : clés des fichiers son décodés (story 6.2, pour les tests)
-  window.SLC_SND={play,montee,enabled,toggle,unlocked,prets:()=>Object.keys(BUF)};
+  window.SLC_SND={play,montee,musique,enabled,toggle,unlocked,prets:()=>Object.keys(BUF)};
 })();

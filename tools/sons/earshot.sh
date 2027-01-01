@@ -14,6 +14,4 @@ earshot make --sound countdown/go               -o $D/depart.mp3        # dépar
 earshot make --sound boom/wide                  -o $D/tirage-fin.mp3    # fin du tirage au sort
 earshot make --sound power_up/synth             -o $D/case-or.mp3       # case d'or gagnée
 earshot make --sound coin/bright --pitch G6     -o $D/case-or-bonus.mp3 # case d'or utilisée (+5 s)
-# Pulsation du duel : boucle sans couture (pas de MP3, dont le remplissage laisse un trou à la jointure), en mono 22 kHz.
-earshot make --sound heartbeat/pulse -o /tmp/pulsation.wav
-ffmpeg -loglevel error -y -i /tmp/pulsation.wav -ac 1 -ar 22050 -c:a pcm_s16le $D/pulsation.wav
+# Battement de cœur du duel : tools/sons/musique_duel.py depuis la story 17.13.

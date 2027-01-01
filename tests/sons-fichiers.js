@@ -1,9 +1,9 @@
-/* Test des bruitages en fichiers (stories 6.2 et 17.11).
+/* Test des bruitages en fichiers (stories 6.2, 17.11 et 17.13).
    Lancer depuis la racine du dépôt :   node tests/sons-fichiers.js
    (Playwright vient de l'environnement ; rien à installer dans le dépôt. Voir tests/README.md.)
 
    Vérifie :
-   - les 29 fichiers de assets/sons/ sont téléchargés avec la version des fichiers (?v=) et décodés après un geste ;
+   - les 30 fichiers de assets/sons/ sont téléchargés avec la version des fichiers (?v=) et décodés après un geste ;
    - compte à rebours (3, 2 et 1), départ, bonne réponse, fin du tirage, case d'or gagnée et utilisée, « Passé » et ses
      secondes, 5 dernières secondes, temps écoulé, allumage et tirage jouent un fichier, sans oscillateur, chacun le sien
      quand ils sont numérotés ; les autres sons (capture, adversaire choisi, battements de la finale…) restent synthétisés ;
@@ -11,6 +11,8 @@
    - en jeu : « Passé » joue ses trois secondes, l'allumage un son par rang, le tirage ses battements et sa montée ;
    - le battement de cœur tombe avec le chiffre du chrono, une fois par seconde, y compris après une bonne réponse (chrono
      figé : pas de battement), et s'arrête avec le duel ;
+   - la musique du duel (story 17.13) part avec le chrono, garde son temps fort sur chaque battement de cœur, même quand la main
+     passe à un chrono décalé, baisse chronos figés et dans les 5 dernières secondes, se tait sons coupés et s'arrête avec le duel ;
    - fichiers illisibles (ou absents) : les sons synthétisés d'origine jouent à leur place, sans erreur ;
    - la régie (#arbitre) ne télécharge aucun son.
    On n'écoute rien : on observe les nœuds Web Audio démarrés. L'écoute se fait sur la TV (docs/test-reel.md, A1.10).
@@ -40,10 +42,10 @@ lancer('sons-fichiers',async env=>{
   await jeu.goto(env.url+'index.html?mode=funky');
   await jeu.waitForSelector('#hncode:text-matches("^[A-Z0-9]{4}$")');
   const v=await jeu.getAttribute('meta[name="slc-version"]','content');
-  attendu(demandes.length===29,'Fichiers son demandés : '+demandes.length+' au lieu de 29');
+  attendu(demandes.length===30,'Fichiers son demandés : '+demandes.length+' au lieu de 30');
   attendu(demandes.every(u=>u.endsWith('?v='+v)),'Fichier son sans la version des fichiers : '+demandes.find(u=>!u.endsWith('?v='+v)));
   await jeu.mouse.click(5,5); // le geste qui débloque le son et lance le décodage
-  await jeu.waitForFunction(()=>SLC_SND.prets().length===29,null,{timeout:10000})
+  await jeu.waitForFunction(()=>SLC_SND.prets().length===30,null,{timeout:10000})
     .catch(async()=>{throw new Error('Fichiers décodés : '+(await jeu.evaluate(()=>SLC_SND.prets().join(', '))))});
   await pause(600); // carillon du déblocage
 
@@ -110,6 +112,28 @@ lancer('sons-fichiers',async env=>{
   m.lus.forEach((x,i)=>{const r=Math.min(...x.s.map(v=>(1000-v%1000)%1000));attendu(r<40,`Chiffre ${i+1} en retard de ${Math.round(r)} ms sur la seconde`)});
   attendu(!m.B.some(b=>b>m.g0&&b<m.g1),'Battement pendant que les chronos sont figés');
   attendu(m.apres===0,'Le battement continue après le duel');
+
+  etape('musique du duel');
+  const mu=await jeu.evaluate(async()=>{
+    const B=[],V=[],p=SLC_SND.play,dort=t=>new Promise(r=>setTimeout(r,t)),pos=()=>SLC_SND.musique.pos();
+    const A=AudioParam.prototype.setTargetAtTime;AudioParam.prototype.setTargetAtTime=function(v,...a){V.push(v);return A.call(this,v,...a)};
+    SLC_SND.play=(n,a)=>{if(n==='pulse')B.push(pos());return p(n,a)};
+    S.over=false;S.started=true;S.t=[30000,30370];S.turn=0;S.lock=S.fige=false;S.verdict=null;$('game').hidden=false;render();
+    S.last=performance.now();S.h=setInterval(tick,100);musiqueDuel();const depart=pos();
+    await dort(2450);const v0=V.splice(0);good();await dort(500);const figee=pos(),v1=V.splice(0);await dort(2800);const v2=V.splice(0);
+    S.t[S.turn]=5600;await dort(900);const v3=V.splice(0);S.t[S.turn]=20000;await dort(100);
+    SLC_SND.toggle();await dort(150);const muet=pos();SLC_SND.toggle();await dort(1300);const reprise=B[B.length-1];
+    S.over=true;clearInterval(S.h);await dort(150);const apres=pos();
+    AudioParam.prototype.setTargetAtTime=A;SLC_SND.play=p;return {B,depart,figee,v0,v1,v2,v3,muet,reprise,apres};
+  });
+  const ecart=x=>Math.abs(x-Math.round(x)),pres=(v,x)=>v.some(y=>Math.abs(y-x)<.001);
+  attendu(mu.depart!=null&&mu.depart<.1,'La musique ne part pas avec le chrono : '+mu.depart);
+  attendu(mu.B.length>=6&&mu.B.filter(x=>x!=null).length>=6,'Battements avec la musique : '+mu.B);
+  mu.B.slice(0,4).concat(mu.reprise).forEach((x,i)=>attendu(ecart(x)<.06,`Battement ${i+1} décalé de la musique de ${Math.round(ecart(x)*1000)} ms (${mu.B})`));
+  attendu(mu.figee!=null,'La musique s’arrête quand les chronos sont figés');
+  attendu(pres(mu.v0,.21)&&pres(mu.v1,.21*.35)&&pres(mu.v2,.21)&&pres(mu.v3,.105),'Volumes de la musique : '+JSON.stringify([mu.v0,mu.v1,mu.v2,mu.v3]));
+  attendu(mu.muet===null,'La musique continue sons coupés');
+  attendu(mu.apres===null,'La musique continue après le duel');
 
   etape('fichiers illisibles : sons synthétisés');
   const j2=await env.page('jeu sans fichiers');
